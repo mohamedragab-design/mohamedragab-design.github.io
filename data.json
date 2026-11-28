@@ -82,10 +82,10 @@
    "ink": "#f4ecdc",
    "behance": "https://www.behance.net/gallery/259176929/The-Illuminator",
    "images": [
-    "https://mir-s3-cdn-cf.behance.net/project_modules/hd_webp/ddd89b259176929.6b0b3082528a2.jpg",
-    "https://mir-s3-cdn-cf.behance.net/project_modules/hd_webp/eabc90259176929.6b0b30824e1c2.jpg",
-    "https://mir-s3-cdn-cf.behance.net/project_modules/hd_webp/792ba7259176929.6b0b30824f2e0.jpg",
-    "https://mir-s3-cdn-cf.behance.net/project_modules/hd_webp/0652b0259176929.6b0b30824eca1.jpg"
+    "assets/images/illuminator-1.jpg",
+    "assets/images/illuminator-2.jpg",
+    "assets/images/illuminator-3.jpg",
+    "assets/images/illuminator-4.jpg"
    ],
    "num": "01"
   },
