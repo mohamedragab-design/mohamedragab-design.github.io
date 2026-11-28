@@ -2,7 +2,7 @@
 """Move The Illuminator (Behance 259176929) into the featured projects list,
 renumber the chapters, and update the featured-count line in app.js.
 Idempotent: running it twice changes nothing."""
-import json, os, sys
+import json, os, shutil, subprocess, sys, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -38,6 +38,25 @@ ENTRY = {
     "num": "01",
 }
 
+def import_images():
+    """Download the four project images into assets/images and return their paths."""
+    dest = os.path.join(ROOT, "assets", "images")
+    os.makedirs(dest, exist_ok=True)
+    local = []
+    for i, url in enumerate(IMGS, start=1):
+        name = "illuminator-%d.jpg" % i
+        path = os.path.join(dest, name)
+        if not os.path.exists(path):
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (portfolio-import)"})
+            with urllib.request.urlopen(req, timeout=60) as r, open(path, "wb") as f:
+                shutil.copyfileobj(r, f)
+            if shutil.which("convert"):
+                subprocess.run(["convert", path, "-resize", "900x900", "-quality", "82", path], check=False)
+            print("saved", name, os.path.getsize(path), "bytes")
+        local.append("assets/images/" + name)
+    return local
+
+
 def main():
     d = json.load(open(DATA, encoding="utf-8"))
     projs = d["projects"]
@@ -53,7 +72,17 @@ def main():
         changed = True
         print("data.json: added The Illuminator as chapter 01, %d featured, %d archive" % (len(projs), len(d["archive"])))
     else:
-        print("data.json: entry already present, nothing to do")
+        print("data.json: entry already present")
+
+    local = import_images()
+    entry = next(p for p in projs if p.get("id") == "illuminator")
+    if entry.get("images") != local:
+        entry["images"] = local
+        with open(DATA, "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False, indent=1)
+            f.write("\n")
+        changed = True
+        print("data.json: images now local (%d)" % len(local))
 
     s = open(APP, encoding="utf-8").read()
     pairs = [
