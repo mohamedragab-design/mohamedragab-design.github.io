@@ -10,8 +10,8 @@ DATA = os.path.join(ROOT, "data.json")
 APP = os.path.join(ROOT, "app.js")
 
 CDN = "https://mir-s3-cdn-cf.behance.net/project_modules/hd_webp/"
+# three clean designs from the project (the project also holds a phone screenshot, skipped)
 IMGS = [CDN + i + ".jpg" for i in [
-    "ddd89b259176929.6b0b3082528a2",
     "eabc90259176929.6b0b30824e1c2",
     "792ba7259176929.6b0b30824f2e0",
     "0652b0259176929.6b0b30824eca1",
@@ -42,6 +42,9 @@ def import_images():
     """Download the four project images into assets/images and return their paths."""
     dest = os.path.join(ROOT, "assets", "images")
     os.makedirs(dest, exist_ok=True)
+    for old in os.listdir(dest):
+        if old.startswith("illuminator-"):
+            os.remove(os.path.join(dest, old))
     local = []
     for i, url in enumerate(IMGS, start=1):
         name = "illuminator-%d.jpg" % i
