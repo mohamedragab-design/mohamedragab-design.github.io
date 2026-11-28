@@ -17,7 +17,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json app.js assets/images
+          git add -A data.json app.js assets/images
           if git diff --quiet --cached; then echo "no changes to commit"; exit 0; fi
-          git commit -m "Host The Illuminator images in the repo"
+          git commit -m "Use clean Illuminator designs in the featured chapter"
           git push
