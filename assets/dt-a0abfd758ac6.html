@@ -116,23 +116,23 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     </div>
     <div id="bkOut"></div>
     <div class="card" id="srcCard">
-      <h3>مصادر العملاء (بناء استعلامات + دليل القطاعات)</h3>
-      <div class="mut" style="margin-bottom:8px">محركات البحث بتمنع الفحص التلقائي، فالأداة بتبنيلك الاستعلام الجاهز وتفتحه بضغطة. النتايج بتتفتح في المتصفح، والباقي كله جوه الأداة.</div>
-      <input type="text" id="dkSector" placeholder="النشاط (مثال: عيادات أسنان)" autocapitalize="none">
-      <input type="text" id="dkCity" placeholder="المدينة / الدولة (مثال: القاهرة)" style="margin-top:8px">
-      <select id="dkType" style="margin-top:8px"><option value="nosite">شركات من غير موقع</option><option value="fb">صفحات فيسبوك بس (من غير موقع)</option><option value="old">مواقع قديمة (Copyright قديم)</option><option value="wp">مواقع ووردبريس</option><option value="nossl">مواقع من غير https</option><option value="contact">إيميلات تواصل</option><option value="jobs">بتوظف (إشارة نمو)</option><option value="maps">خرائط (Google Maps)</option></select>
+      <h3>مصادر العملاء (كل دول العالم)</h3>
+      <div class="mut" style="margin-bottom:8px">اختار الدولة والنشاط، والأداة بتبنيلك استعلام بحث بنطاق الدولة وبتفتحه. محركات البحث بتمنع الفحص التلقائي فالنتايج بتتفتح في المتصفح.</div>
+      <select id="dkCountry"><option value="">كل العالم</option><option value="US">أمريكا</option><option value="GB">بريطانيا</option><option value="CA">كندا</option><option value="AU">أستراليا</option><option value="DE">ألمانيا</option><option value="FR">فرنسا</option><option value="ES">إسبانيا</option><option value="IT">إيطاليا</option><option value="NL">هولندا</option><option value="SE">السويد</option><option value="TR">تركيا</option><option value="AE">الإمارات</option><option value="SA">السعودية</option><option value="EG">مصر</option><option value="QA">قطر</option><option value="KW">الكويت</option><option value="JO">الأردن</option><option value="MA">المغرب</option><option value="NG">نيجيريا</option><option value="ZA">جنوب أفريقيا</option><option value="KE">كينيا</option><option value="IN">الهند</option><option value="PK">باكستان</option><option value="ID">إندونيسيا</option><option value="MY">ماليزيا</option><option value="SG">سنغافورة</option><option value="PH">الفلبين</option><option value="JP">اليابان</option><option value="KR">كوريا</option><option value="BR">البرازيل</option><option value="MX">المكسيك</option><option value="AR">الأرجنتين</option><option value="CO">كولومبيا</option><option value="PL">بولندا</option><option value="RU">روسيا</option><option value="UA">أوكرانيا</option><option value="NZ">نيوزيلندا</option></select>
+      <input type="text" id="dkSector" placeholder="النشاط بالإنجليزي أو لغة الدولة (مثال: dentist)" autocapitalize="none" style="margin-top:8px">
+      <input type="text" id="dkCity" placeholder="المدينة (اختياري)" style="margin-top:8px">
+      <select id="dkType" style="margin-top:8px"><option value="nosite">شركات من غير موقع</option><option value="fb">صفحات فيسبوك بس</option><option value="old">مواقع قديمة (Copyright قديم)</option><option value="wp">مواقع ووردبريس</option><option value="nossl">مواقع من غير https</option><option value="contact">إيميلات تواصل</option><option value="jobs">بتوظف</option><option value="maps">خرائط</option></select>
       <button class="btn" id="dkGo" style="margin-top:8px">ابني الاستعلام</button>
       <div id="dkOut" style="margin-top:8px"></div>
-      <div class="mut" style="margin-top:10px;line-height:1.9"><b style="color:var(--gold)">دليل المصادر حسب القطاع (مصر والخليج):</b><br>
-      • عيادات وأطباء: Vezeeta، Google Maps، دليل نقابة الأطباء<br>
-      • مطاعم وكافيهات: Talabat، Elmenus، Zomato<br>
-      • عقارات: Property Finder، Bayut، Aqarmap، Dubizzle<br>
-      • شركات ومصانع: دليل الغرف التجارية، Yellow Pages Egypt، Kompass<br>
-      • وظائف (إشارة توظيف): Wuzzuf، LinkedIn Jobs، Bayt، Indeed، Forasna<br>
-      • شركات ناشئة: Wamda، Magnitt، Crunchbase (العام)، Startup.eg<br>
-      • متاجر: Shopify store lists، Jumia وSouq كبائعين<br>
-      • أصحاب إعلانات: Meta Ad Library وGoogle Ads Transparency (بتتفتح بره)، وجوه الأداة: كشف بكسل الإعلانات في تاب التقنيات<br>
-      <b style="color:var(--gold)">خطوات تقييم الدومين:</b> عمر الدومين • طول الاسم وسهولته • امتداد .com • تاريخ الموقع (Wayback) • سمعة وأمان • اقتراحات بحث للاسم • فرص بيع مشابهة (NameBio مش متاح مجاني): النتيجة في كارت "تقدير القيمة".</div>
+      <div id="dkDir" class="mut" style="margin-top:10px;line-height:1.9"></div>
+    </div>
+    <div class="card" id="jobsCard">
+      <h3>وظائف مفتوحة (إشارة إن الشركة بتكبر)</h3>
+      <div class="mut" style="margin-bottom:8px">من Remotive وArbeitnow وRemoteOK (مجانية). شركة بتوظف = عندها ميزانية وغالباً محتاجة موقع أو تسويق.</div>
+      <input type="text" id="jbKw" placeholder="كلمة (مثال: marketing, developer)" autocapitalize="none">
+      <input type="text" id="jbCountry" placeholder="دولة بالإنجليزي (اختياري، مثال: Germany)" autocapitalize="none" style="margin-top:8px">
+      <button class="btn" id="jbGo" style="margin-top:8px">دوّر</button>
+      <div id="jbOut" style="margin-top:8px"></div>
     </div>
   </section>
 
@@ -613,9 +613,17 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     if(!(c.emails&&c.emails.length)){h+='<div class="kv"><b>تخمين إيميل (مش مؤكد)</b><span dir="ltr">info@'+esc(a.domain||a.host)+' • contact@'+esc(a.domain||a.host)+'</span></div>'}
     if(!any)h+='<div class="mut">مالقيتش بيانات تواصل في الصفحة الرئيسية. جرّب صفحة Contact يدوي أو LinkedIn.</div>';
     h+='</div>';
-    h+='<div class="row" style="margin:10px 0"><button class="btn sm" id="auSave">حفظ في الشيت</button><button class="btn ghost sm" id="auRep">نسخ التقرير</button><button class="btn ghost sm" id="auMsgAr">رسالة عربي</button><button class="btn ghost sm" id="auMsgEn">رسالة English</button></div><div id="auMsgBox"></div>';
+    h+='<div class="row" style="margin:10px 0"><button class="btn sm" id="auSave">حفظ في الشيت</button><button class="btn ghost sm" id="auRep">نسخ التقرير</button><button class="btn ghost sm" id="auPdf">PDF / طباعة</button><button class="btn ghost sm" id="auDl">تنزيل HTML</button><button class="btn ghost sm" id="auMsgAr">رسالة عربي</button><button class="btn ghost sm" id="auMsgEn">رسالة English</button></div><div id="auMsgBox"></div>';
     target.innerHTML=h;
     AUD=a;AUDMETA=meta||{};
+    target.querySelector('#auPdf').onclick=function(){
+      var t=reportText(a,meta);var pa=document.getElementById('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa);var st=document.createElement('style');st.textContent='#printArea{display:none}@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important;color:#000;background:#fff;padding:24px;font:15px/1.8 Tahoma,Arial,sans-serif;white-space:pre-wrap;direction:rtl}}';document.head.appendChild(st)}
+      pa.textContent=t;try{window.print()}catch(e){toast('الطباعة مش شغالة هنا، استخدم تنزيل HTML')}
+    };
+    target.querySelector('#auDl').onclick=function(){
+      var t=reportText(a,meta);var doc='<!doctype html><meta charset="utf-8"><title>'+esc(a.host)+'</title><body dir="rtl" style="font:15px/1.9 Tahoma,Arial,sans-serif;max-width:720px;margin:24px auto;white-space:pre-wrap">'+esc(t)+'</body>';
+      var u=URL.createObjectURL(new Blob([doc],{type:'text/html'}));var l=document.createElement('a');l.href=u;l.download='report-'+a.host+'.html';document.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(u);l.remove()},1500);toast('اتنزل (افتحه واطبع PDF من المتصفح)');
+    };
     target.querySelector('#auSave').onclick=function(){saveRow(a,meta);toast('اتحفظ في الشيت')};
     target.querySelector('#auRep').onclick=function(){copy(reportText(a,meta))};
     function showMsg(l){
@@ -854,13 +862,25 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
   };
 
 
+
+  var DIR=[['خرائط وأدلة محلية','Google Maps • Yelp • Yellow Pages (بلد بلد: yellowpages.com / yell.com / pagesjaunes.fr / gelbeseiten.de) • Foursquare • TripAdvisor للفنادق والمطاعم'],['سجلات الشركات الرسمية','OpenCorporates (أكبر سجل مفتوح) • Companies House (بريطانيا) • SEC EDGAR (أمريكا) • Handelsregister (ألمانيا) • سجل الغرف التجارية في كل بلد'],['B2B وخدمات','Clutch • Crunchbase • GoodFirms • Kompass • Alibaba للمصنعين'],['شركات ناشئة','Product Hunt • AngelList/Wellfound • Y Combinator list • Startup Genome • Wamda وMagnitt للمنطقة'],['وظائف (إشارة نمو)','LinkedIn Jobs • Indeed • Glassdoor • Wuzzuf • Bayt • StepStone • وكارت الوظائف اللي فوق شغال جوه الأداة'],['متاجر إلكترونية','قوايم متاجر Shopify/WooCommerce من بحث التقنيات • Trustpilot • Google Shopping'],['إعلانات','Meta Ad Library • Google Ads Transparency • TikTok Creative Center (بتتفتح بره)، وجوه الأداة كشف بكسل الإعلانات في كارت التقنيات'],['خطوات تقييم الدومين','عمر الدومين • طول وسهولة الاسم • امتداد .com • تاريخ Wayback • سمعة وأمان • اقتراحات البحث • كارت تقدير القيمة']];
+  var CTX={US:['us','English'],GB:['uk','English'],CA:['ca','English'],AU:['au','English'],DE:['de','Deutsch'],FR:['fr','Français'],ES:['es','Español'],IT:['it','Italiano'],NL:['nl','Nederlands'],SE:['se','Svenska'],TR:['tr','Türkçe'],AE:['ae','English/العربية'],SA:['sa','العربية'],EG:['eg','العربية'],QA:['qa','English/العربية'],KW:['kw','العربية'],JO:['jo','العربية'],MA:['ma','Français/العربية'],NG:['ng','English'],ZA:['za','English'],KE:['ke','English'],IN:['in','English'],PK:['pk','English/Urdu'],ID:['id','Bahasa'],MY:['my','English/Malay'],SG:['sg','English'],PH:['ph','English'],JP:['jp','日本語'],KR:['kr','한국어'],BR:['br','Português'],MX:['mx','Español'],AR:['ar','Español'],CO:['co','Español'],PL:['pl','Polski'],RU:['ru','Русский'],UA:['ua','Українська'],NZ:['nz','English']};
+  (function(){var h='';DIR.forEach(function(d){h+='<b style="color:var(--gold)">'+d[0]+':</b> '+d[1]+'<br>'});$('#dkDir').innerHTML=h})();
+  $('#jbGo').onclick=function(){
+    var b=$('#jbGo');b.disabled=true;b.innerHTML='<span class="spin"></span> بيدوّر...';
+    api({action:'jobs',keyword:$('#jbKw').value,country:$('#jbCountry').value},60000).then(function(r){
+      var it=r.items||[];
+      $('#jbOut').innerHTML='<div class="mut" style="margin-bottom:6px">'+r.total+' وظيفة من: '+esc((r.sources||[]).join('، ')||'مفيش مصدر رد')+'</div>'+(it.length?it.map(function(x){return '<div class="kv"><b dir="auto" style="color:var(--txt)">'+esc(x.company||'')+'</b><span dir="auto" style="max-width:68%"><a href="'+esc(x.url)+'" target="_blank" style="color:var(--gold)">'+esc(x.title)+'</a><br><span class="mut">'+esc((x.location||'')+' • '+x.source+' • '+(x.date||''))+'</span></span></div>'}).join(''):'<div class="mut">مفيش نتايج. جرّب كلمة تانية.</div>');
+    }).catch(function(e){toast('مشكلة: '+e.message)}).then(function(){b.disabled=false;b.textContent='دوّر'});
+  };
   $('#dkGo').onclick=function(){
-    var sec=$('#dkSector').value.trim(),city=$('#dkCity').value.trim(),t=$('#dkType').value;
+    var cc=$('#dkCountry').value,sec=$('#dkSector').value.trim(),city=$('#dkCity').value.trim(),t=$('#dkType').value;
     if(!sec){toast('اكتب النشاط');return}
-    var q={nosite:sec+' '+city+' "اتصل بنا" -site:facebook.com -site:instagram.com',fb:'site:facebook.com '+sec+' '+city+' "رقم الهاتف"',old:sec+' '+city+' "Copyright © 2015" OR "© 2016" OR "© 2017"',wp:sec+' '+city+' inurl:wp-content',nossl:sec+' '+city+' inurl:http -inurl:https',contact:sec+' '+city+' "@gmail.com" OR "info@"',jobs:sec+' '+city+' "نطلب" OR "hiring" OR "وظائف"',maps:sec+' '+city}[t];
-    var url=t==='maps'?'https://www.google.com/maps/search/'+encodeURIComponent(sec+' '+city):'https://www.google.com/search?q='+encodeURIComponent(q);
+    var cx=CTX[cc],site=cx?' site:.'+cx[0]:'',where=(city+' '+(cx?$('#dkCountry').selectedOptions[0].textContent:'')).trim();
+    var q={nosite:sec+' '+city+site+' "contact" -site:facebook.com -site:instagram.com',fb:'site:facebook.com '+sec+' '+where,old:sec+' '+city+site+' "Copyright © 2015" OR "© 2016" OR "© 2017"',wp:sec+' '+city+site+' inurl:wp-content',nossl:sec+' '+city+site+' inurl:http -inurl:https',contact:sec+' '+city+site+' "@gmail.com" OR "info@"',jobs:sec+' '+city+site+' hiring OR careers OR jobs',maps:sec+' '+where}[t];
+    var url=t==='maps'?'https://www.google.com/maps/search/'+encodeURIComponent(sec+' '+where):'https://www.google.com/search?q='+encodeURIComponent(q)+(cx?'&gl='+cx[0]:'');
     var bing='https://www.bing.com/search?q='+encodeURIComponent(q);
-    $('#dkOut').innerHTML='<div class="kv"><b>الاستعلام</b><span dir="auto">'+esc(q)+'</span></div><div class="row" style="margin-top:8px"><button class="btn sm" id="dkCopy">نسخ</button><a class="btn sm ghost" href="'+url+'" target="_blank">فتح في Google</a><a class="btn sm ghost" href="'+bing+'" target="_blank">فتح في Bing</a></div>';
+    $('#dkOut').innerHTML='<div class="kv"><b>الاستعلام</b><span dir="auto">'+esc(q)+'</span></div>'+(cx?'<div class="mut">لغة الدولة: '+esc(cx[1])+' (جرّب النشاط بلغتها كمان)</div>':'')+'<div class="row" style="margin-top:8px"><button class="btn sm" id="dkCopy">نسخ</button><a class="btn sm ghost" href="'+url+'" target="_blank">فتح في Google</a><a class="btn sm ghost" href="'+bing+'" target="_blank">فتح في Bing</a></div>';
     $('#dkCopy').onclick=function(){try{navigator.clipboard.writeText(q);toast('اتنسخ')}catch(e){toast('انسخ يدوي')}};
   };
   // auto login
