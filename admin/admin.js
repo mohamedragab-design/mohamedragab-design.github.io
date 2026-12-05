@@ -426,9 +426,37 @@
 
   function viewNotify(v) {
     var card = el('div', 'card');
-    card.appendChild(el('h3', null, 'الإشعارات'));
-    card.appendChild(el('p', 'hint', 'قسم الإشعارات زي لوحة زين أرينا محتاج خدمة إشعارات خاصة بالموقع (push). مش متفعّل لسه — هيتضاف قبل تسليم النسخة النهائية.'));
+    card.appendChild(el('h3', null, 'إشعارات للزوار'));
+    card.appendChild(el('p', 'hint', 'الإشعار بيوصل للزوار اللي فعّلوا الإشعارات من الموقع نفسه (زرار «فعّل الإشعارات»). لو محدش فعّل، العدد هيبقى صفر.'));
+    var rowT = el('div', 'row');
+    rowT.appendChild(el('label', null, 'العنوان'));
+    var t = el('input'); t.placeholder = 'مثال: شغل جديد على الموقع'; rowT.appendChild(t);
+    card.appendChild(rowT);
+    var rowB = el('div', 'row');
+    rowB.appendChild(el('label', null, 'النص'));
+    var b = el('textarea'); b.placeholder = 'اكتب الإشعار في سطر أو اتنين'; rowB.appendChild(b);
+    card.appendChild(rowB);
+    var rowU = el('div', 'row');
+    rowU.appendChild(el('label', null, 'اللينك اللي يفتح'));
+    var u = el('input'); u.value = 'https://mohamedragab-design.github.io/'; rowU.appendChild(u);
+    card.appendChild(rowU);
+    var send = el('button', 'btn primary', 'ابعت الإشعار');
+    send.onclick = function () {
+      if (!t.value.trim() || !b.value.trim()) { toast('اكتب العنوان والنص', 'bad'); return; }
+      busy(true, 'بيبعت…');
+      api({ action: 'broadcast', password: PW, title: t.value.trim(), body: b.value.trim(), url: u.value.trim() }).then(function (j) {
+        busy(false);
+        if (j.ok) { toast('اتبعت: ' + (j.result || 'تمام'), 'ok'); return; }
+        if (j.error === 'push not configured') { toast('خدمة الإشعارات مش متظبطة على السيرفر', 'bad'); return; }
+        toast('الفشل: ' + (j.error || 'مشكلة'), 'bad');
+      }).catch(function () { busy(false); toast('مشكلة اتصال', 'bad'); });
+    };
+    card.appendChild(send);
     v.appendChild(card);
+    var c2 = el('div', 'card');
+    c2.appendChild(el('h3', null, 'إزاي الزائر يفعّل الإشعارات'));
+    c2.appendChild(el('p', 'hint', 'لازم يدخل الموقع من المتصفح ويضغط «فعّل الإشعارات» ويوافق. على الآيفون لازم يضيف الموقع للشاشة الرئيسية الأول.'));
+    v.appendChild(c2);
   }
 
 
