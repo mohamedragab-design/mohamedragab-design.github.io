@@ -90,7 +90,7 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     <div class="logo">DT</div>
     <div style="flex:1">
       <h1>تسويق الدومينات</h1>
-      <div class="sub" id="hdrSub">تحليل • عملاء • رسالة</div>
+      <div class="sub" id="hdrSub">دومين • عملاء • فحص شركات • شيت</div>
     </div>
     <button class="copy" id="logout">خروج</button>
   </div>
@@ -107,6 +107,14 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
       <div class="mut" id="aStatus" style="margin-top:8px"></div>
     </div>
     <div id="aOut"></div>
+    <div class="card">
+      <h3>دومينات منتهية / متاحة / فرص</h3>
+      <div class="mut" style="margin-bottom:8px">الصق قائمة دومينات (واحد في كل سطر) أو اكتب كلمة والأداة تولّد أفكار وتشوف المتاح منها. مفيش مصدر مجاني لقوائم المنتهية كلها، فبنفحص اللي إنت تدخله، وبنفتحلك ExpiredDomains في الأدوات تحت.</div>
+      <textarea id="bkList" rows="4" placeholder="example.com&#10;another.net" dir="ltr"></textarea>
+      <input type="text" id="bkKw" placeholder="أو كلمة للأفكار (مثال: nilejobs)" style="margin-top:8px" autocapitalize="none">
+      <button class="btn" id="bkGo">افحص القائمة</button>
+    </div>
+    <div id="bkOut"></div>
   </section>
 
   <!-- عملاء -->
@@ -146,8 +154,57 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     <div id="mOut"></div>
   </section>
 
-  <!-- محفوظ -->
-  <section class="sec" id="s-saved">
+  <!-- فحص مواقع + اكتشاف شركات -->
+  <section class="sec" id="s-sites">
+    <div class="card">
+      <h3>فحص موقع واحد</h3>
+      <label>رابط الموقع أو الدومين</label>
+      <input type="text" id="siteUrl" placeholder="company.com" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <input type="text" id="siteName" placeholder="اسم الشركة (اختياري)" style="margin-top:8px">
+      <button class="btn" id="goAudit">افحص الموقع</button>
+      <div class="mut" id="auStatus" style="margin-top:8px"></div>
+    </div>
+    <div id="auOut"></div>
+
+    <div class="card">
+      <h3>دوّر على شركات محتاجة خدماتك</h3>
+      <div class="mut" style="margin-bottom:8px">الشركات من خريطة OpenStreetMap المفتوحة (مجاني). مش كل شركة موجودة عليها، وبعض الدول فيها بيانات أكتر من غيرها.</div>
+      <label>الدولة</label>
+      <select id="fCountry"></select>
+      <input type="text" id="fCountryCustom" placeholder="أو اكتب كود الدولة (مثال: BR)" maxlength="2" autocapitalize="characters" style="margin-top:8px;display:none">
+      <label style="margin-top:10px">المدينة (اختياري، بالإنجليزي أو العربي)</label>
+      <input type="text" id="fCity" placeholder="Cairo / Riyadh / Dubai">
+      <label style="margin-top:10px">النشاط</label>
+      <select id="fCat"></select>
+      <label style="margin-top:10px">الخدمة اللي بتبيعها</label>
+      <div class="row" id="fSvc">
+        <button class="chip on" data-s="all">الكل</button>
+        <button class="chip" data-s="web">مواقع ومتاجر</button>
+        <button class="chip" data-s="design">تصميم وهوية</button>
+        <button class="chip" data-s="social">سوشيال</button>
+        <button class="chip" data-s="seo">SEO</button>
+        <button class="chip" data-s="domain">دومينات</button>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="chip" id="fNosite">شركات من غير موقع أصلاً</button></div>
+      <button class="btn" id="goFind">هات الشركات</button>
+      <div class="mut" id="fStatus" style="margin-top:8px"></div>
+    </div>
+    <div id="fOut"></div>
+  </section>
+
+  <!-- الشيت -->
+  <section class="sec" id="s-sheet">
+    <div class="card">
+      <h3>شيت العملاء</h3>
+      <div class="mut" id="shInfo">لسه فاضي.</div>
+      <div class="row" style="margin-top:10px">
+        <button class="copy" id="shTsv">نسخ (للصق في Google Sheets)</button>
+        <button class="copy" id="shCsv">تنزيل CSV</button>
+        <button class="copy" id="shClear">مسح الكل</button>
+      </div>
+      <div class="row" style="margin-top:10px" id="shFilter"></div>
+    </div>
+    <div id="shList"></div>
     <div class="card">
       <h3>الدومينات اللي حللتها</h3>
       <div id="savedList" class="mut">لسه مفيش حاجة.</div>
@@ -157,10 +214,11 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
 </div>
 
 <nav>
-  <button class="on" data-tab="analyze"><i>🔍</i>تحليل</button>
-  <button data-tab="leads"><i>👥</i>عملاء</button>
+  <button class="on" data-tab="analyze"><i>🔍</i>دومين</button>
+  <button data-tab="leads"><i>👥</i>مشترين</button>
+  <button data-tab="sites"><i>🏢</i>شركات</button>
+  <button data-tab="sheet"><i>📋</i>الشيت</button>
   <button data-tab="msg"><i>✉️</i>رسالة</button>
-  <button data-tab="saved"><i>🗂️</i>محفوظ</button>
 </nav>
 </div>
 
@@ -229,7 +287,7 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
       $$('.sec').forEach(function(s){s.classList.remove('on')});
       $('#s-'+b.dataset.tab).classList.add('on');
       window.scrollTo(0,0);
-      if(b.dataset.tab==='saved')renderSaved();
+      if(b.dataset.tab==='sheet'){renderSaved();renderSheet()}
     }
   });
 
@@ -318,7 +376,7 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     h+='<div class="row" style="margin:12px 0 4px"><button class="btn ghost sm" id="toLeads">هاتلي عملاء للدومين ده</button><button class="btn ghost sm" id="toMsg">اكتب رسالة بيع</button></div>';
     $('#aOut').innerHTML=h;
     $('#toLeads').onclick=function(){$('#dom2').value=rep.domain;$$('nav button')[1].click()};
-    $('#toMsg').onclick=function(){$('#dom3').value=rep.domain;$$('nav button')[2].click()};
+    $('#toMsg').onclick=function(){$('#dom3').value=rep.domain;$$('nav button')[4].click()};
     localStorage.setItem('dt_last',JSON.stringify({domain:rep.domain,score:sc.total,max:sc.max,when:Date.now()}));
     var hist=[];try{hist=JSON.parse(localStorage.getItem('dt_hist')||'[]')}catch(e){}
     hist=hist.filter(function(x){return x.domain!==rep.domain});
@@ -381,7 +439,7 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
           btn.onclick=function(){
             var l=LEADS[+btn.dataset.msg];
             $('#dom3').value=d;
-            $$('nav button')[2].click();
+            $$('nav button')[4].click();
             genMsg(l);
           }
         });
@@ -423,6 +481,349 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     });
     $('#savedList').innerHTML=h;
   }
+
+  /* ===== v5: sites audit / discover / sheet / domain tools ===== */
+  var COUNTRIES=[['EG','مصر'],['SA','السعودية'],['KW','الكويت'],['AE','الإمارات'],['QA','قطر'],['BH','البحرين'],['OM','عُمان'],['JO','الأردن'],['LB','لبنان'],['IQ','العراق'],['MA','المغرب'],['DZ','الجزائر'],['TN','تونس'],['LY','ليبيا'],['SD','السودان'],['NG','نيجيريا'],['KE','كينيا'],['ZA','جنوب أفريقيا'],['GH','غانا'],['ET','إثيوبيا'],['TR','تركيا'],['GB','بريطانيا'],['US','أمريكا'],['CA','كندا'],['DE','ألمانيا'],['FR','فرنسا'],['IT','إيطاليا'],['ES','إسبانيا'],['IN','الهند'],['PK','باكستان'],['AU','أستراليا'],['OTHER','دولة تانية (اكتب الكود)']];
+  var CATS=[['clinic','عيادات ومراكز طبية'],['realestate','شركات عقارات'],['construction','مقاولات وإنشاءات'],['hotel','فنادق ومنتجعات'],['restaurant','مطاعم وكافيهات'],['factory','مصانع وشركات تجارية'],['school','مدارس وجامعات ومراكز تدريب'],['lawyer','محاماة ومكاتب قانونية'],['accountant','محاسبة واستشارات'],['car','سيارات ومعارض وورش'],['beauty','تجميل وصالونات'],['gym','جيم ونوادي'],['pharmacy','صيدليات'],['travel','سياحة وسفر'],['it','شركات تقنية'],['furniture','أثاث وديكور ومحلات']];
+  var SVCNAME={web:'مواقع ومتاجر وResponsive',design:'تصميم هوية وبروفايل وجرافيك',social:'سوشيال ميديا',seo:'SEO',domain:'دومين'};
+  var SVCTXT={down:'إصلاح/إعادة بناء الموقع',nossl:'تركيب SSL وتأمين الموقع',mobile:'تطوير Responsive للموبايل',seo:'SEO وتحسين الظهور في جوجل',old:'إعادة تصميم الموقع',tables:'إعادة تصميم الموقع',oldhtml:'إعادة تصميم الموقع',bs:'إعادة تصميم الموقع',jq:'تحديث تقنيات الموقع',slow:'تحسين السرعة والاستضافة',psi:'تحسين سرعة الموبايل',heavy:'تحسين الأداء وضغط الصور',gzip:'تحسين الأداء',broken:'إصلاح الروابط المكسورة',nosocial:'إدارة وتصميم سوشيال',noanalytics:'تتبع الزوار وإعلانات مدفوعة',nosm:'SEO تقني',noform:'تصميم صفحات تواصل وخدمات',nocontact:'تصميم صفحة تواصل',mixed:'تأمين الموقع',sec:'تأمين الموقع',nosite:'دومين + موقع جديد + هوية بصرية'};
+  var SVC={all:1};
+  var NOSITE=false, FOFF=0, FLAST=null, AUD=null, AUDMETA=null;
+  function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+  function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('المساحة مليانة، امسح شوية من الشيت')}}
+  $('#fCountry').innerHTML=COUNTRIES.map(function(c){return '<option value="'+c[0]+'">'+c[1]+' ('+(c[0]==='OTHER'?'..':c[0])+')</option>'}).join('');
+  $('#fCat').innerHTML=CATS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join('');
+  $('#fCountry').onchange=function(){$('#fCountryCustom').style.display=this.value==='OTHER'?'block':'none'};
+  $$('#fSvc .chip').forEach(function(c){c.onclick=function(){
+    var s=c.dataset.s;
+    if(s==='all'){SVC={all:1};$$('#fSvc .chip').forEach(function(x){x.classList.toggle('on',x.dataset.s==='all')});return}
+    delete SVC.all;SVC[s]=!SVC[s];c.classList.toggle('on',!!SVC[s]);
+    var any=Object.keys(SVC).some(function(k){return SVC[k]});
+    if(!any){SVC={all:1}}
+    $$('#fSvc .chip').forEach(function(x){x.classList.toggle('on',!!SVC[x.dataset.s])});
+  }});
+  $('#fNosite').onclick=function(){NOSITE=!NOSITE;this.classList.toggle('on',NOSITE)};
+  function selSvc(){return SVC.all?['web','design','social','seo','domain']:Object.keys(SVC).filter(function(k){return SVC[k]})}
+  function levelTag(l){return l==='ساخن'?'bad':l==='دافي'?'warn':'ok'}
+  function problemsOf(a){return (a.problems||[]).slice().sort(function(x,y){return y.w-x.w})}
+  function relevantProblems(a){
+    var s=selSvc();
+    var ps=problemsOf(a).filter(function(p){return p.svc==='design'||s.indexOf(p.svc)>=0||p.id==='nosite'});
+    return ps.length?ps:problemsOf(a);
+  }
+  function svcList(a){
+    var seen={},out=[];
+    relevantProblems(a).slice(0,5).forEach(function(p){var t=SVCTXT[p.id]||SVCNAME[p.svc];if(t&&!seen[t]){seen[t]=1;out.push(t)}});
+    return out;
+  }
+  function contactStr(a){
+    var c=a.contact||{},p=[];
+    if(c.wa&&c.wa[0])p.push('WA '+c.wa[0]);
+    if(c.emails&&c.emails[0])p.push(c.emails[0]);
+    if(c.tel&&c.tel[0])p.push(c.tel[0]);
+    if(a.meta_phone)p.push(a.meta_phone);
+    if(a.meta_email&&p.indexOf(a.meta_email)<0)p.push(a.meta_email);
+    return p.join(' | ');
+  }
+  function offerMsg(a,meta,lang){
+    var ps=relevantProblems(a).slice(0,3).map(function(p){return p.ar});
+    var sv=svcList(a).slice(0,3).join('، ');
+    var nm=(meta&&meta.company)||a.host;
+    if(lang==='en'){
+      var en={nossl:'no SSL certificate',mobile:'not mobile friendly',slow:'slow server response',seo:'weak basic SEO',old:'looks outdated',tables:'outdated layout',broken:'broken links',nosocial:'no social links',psi:'slow on mobile',down:'site does not open',nosite:'no website'};
+      var l=relevantProblems(a).slice(0,3).map(function(p){return en[p.id]||p.id});
+      return 'Hello '+nm+' team,\n\nI am Mohamed Ragab, a web and brand designer. I took a quick look at '+a.host+' and noticed a few things that may be costing you customers:\n- '+l.join('\n- ')+'\n\nI can help with this. If you like, I can send a short free report with the fixes.\n\nBest regards,\nMohamed Ragab';
+    }
+    return 'السلام عليكم فريق '+nm+'،\n\nأنا محمد رجب، مصمم ومطوّر مواقع. بصيت على موقعكم '+a.host+' ولاحظت شوية نقاط ممكن تضيّع عليكم عملاء:\n- '+ps.join('\n- ')+'\n\nأقدر أساعدكم في: '+sv+'.\nلو حابين أبعتلكم تقرير مختصر ومجاني بالحلول.\n\nتحياتي،\nمحمد رجب';
+  }
+  function reportText(a,meta){
+    var L=[];
+    L.push('تقرير فحص: '+((meta&&meta.company)||a.host)+' ('+a.host+')');
+    L.push('درجة الفرصة: '+a.lead_score+'/100 ('+a.lead_level+')');
+    L.push('عمر الدومين: '+(a.domain_age==null?'—':a.domain_age+' سنة'));
+    L.push('SSL: '+(a.ssl?'شغال':'مش شغال')+' | موبايل: '+(a.mobile?'متوافق':'مش متوافق')+' | SEO: '+(a.seo?a.seo.score+'/100':'—'));
+    if(a.psi&&a.psi.performance!=null)L.push('PageSpeed موبايل: '+a.psi.performance+'/100');
+    L.push('');L.push('المشاكل:');
+    problemsOf(a).forEach(function(p){L.push('- '+p.ar+' → '+(SVCTXT[p.id]||SVCNAME[p.svc]))});
+    if(a.tech&&a.tech.length)L.push('\nالتقنيات: '+a.tech.join(', '));
+    return L.join('\n');
+  }
+  function renderAudit(a,meta,target,keep){
+    var h='<div class="hero"><div class="n">'+esc(a.host)+'</div>';
+    if(meta&&meta.company)h+='<div style="margin-top:4px;font-weight:700">'+esc(meta.company)+'</div>';
+    h+='<div style="display:flex;align-items:flex-end;gap:10px;margin-top:8px"><div class="big">'+a.lead_score+'</div><div class="mut">درجة الفرصة من 100 • <span class="tag '+levelTag(a.lead_level)+'">'+esc(a.lead_level)+'</span><br>كل ما الرقم أعلى، الموقع محتاج شغل أكتر (عميل أحسن)</div></div>';
+    h+='<div class="bar r"><i style="width:'+a.lead_score+'%"></i></div></div>';
+    h+='<div class="card"><h3>المشاكل والخدمة المقترحة</h3>';
+    var ps=problemsOf(a);
+    if(!ps.length)h+='<div class="mut">مفيش مشاكل واضحة في الفحص الأساسي. الموقع سليم نسبياً.</div>';
+    ps.forEach(function(p){h+='<div class="kv"><b style="color:var(--txt)">'+esc(p.ar)+'</b><span class="tag">'+esc(SVCTXT[p.id]||SVCNAME[p.svc])+'</span></div>'});
+    h+='</div>';
+    h+='<div class="card"><h3>الفحص الأساسي</h3>';
+    h+='<div class="kv"><b>SSL</b><span>'+(a.down?'—':a.ssl?'<span class="tag ok">شغال</span>':'<span class="tag bad">مش شغال</span>')+'</span></div>';
+    h+='<div class="kv"><b>الموبايل</b><span>'+(a.down?'—':a.mobile?'<span class="tag ok">فيه viewport</span>':'<span class="tag bad">مش متوافق</span>')+'</span></div>';
+    if(a.seo)h+='<div class="kv"><b>SEO الأساسي</b><span>'+a.seo.score+' / 100</span></div>';
+    if(a.seo&&a.seo.title)h+='<div class="kv"><b>Title</b><span dir="auto">'+esc(a.seo.title.slice(0,80))+'</span></div>';
+    if(a.seo&&a.seo.issues&&a.seo.issues.length)h+='<div class="kv"><b>ملاحظات SEO</b><span>'+esc(a.seo.issues.join('، '))+'</span></div>';
+    if(a.load_ms!=null)h+='<div class="kv"><b>استجابة السيرفر</b><span>'+(a.load_ms/1000).toFixed(1)+' ث • '+a.html_kb+' KB</span></div>';
+    if(a.links)h+='<div class="kv"><b>الروابط</b><span>'+a.links.broken+' مكسور من '+a.links.checked+' اتفحصوا</span></div>';
+    if(a.links&&a.links.samples&&a.links.samples.length)h+='<div class="mut" dir="ltr" style="text-align:left">'+a.links.samples.map(esc).join('<br>')+'</div>';
+    if(a.robots!=null)h+='<div class="kv"><b>robots / sitemap</b><span>'+(a.robots?'✓':'✗')+' / '+(a.sitemap?'✓':'✗')+'</span></div>';
+    if(a.copyright)h+='<div class="kv"><b>آخر حقوق نشر</b><span>'+a.copyright+'</span></div>';
+    h+='<div class="kv"><b>عمر الدومين</b><span>'+(a.domain_age==null?'—':a.domain_age+' سنة')+'</span></div>';
+    if(a.registrar)h+='<div class="kv"><b>المسجّل</b><span dir="ltr">'+esc(a.registrar)+'</span></div>';
+    h+='</div>';
+    var ps2=a.psi||{};
+    h+='<div class="card"><h3>Google PageSpeed (موبايل)</h3>';
+    if(ps2.performance!=null){
+      h+='<div class="kv"><b>الأداء</b><span>'+ps2.performance+'</span></div><div class="kv"><b>SEO</b><span>'+ps2.seo+'</span></div><div class="kv"><b>إمكانية الوصول</b><span>'+ps2.accessibility+'</span></div><div class="kv"><b>أفضل الممارسات</b><span>'+ps2.best+'</span></div>';
+      h+='<div class="kv"><b>LCP / CLS / TBT</b><span dir="ltr">'+esc((ps2.lcp||'—')+' / '+(ps2.cls||'—')+' / '+(ps2.tbt||'—'))+'</span></div>';
+    } else h+='<div class="mut">PageSpeed المجاني من جوجل رجّع '+esc(ps2.error||'مفيش نتيجة')+' (حد الاستخدام اليومي للـAPI من غير مفتاح). فاستخدمت قياسي الخاص (سرعة السيرفر وحجم الصفحة). تقدر تفتحه يدوي من الزرار تحت.</div>';
+    h+='<div class="row" style="margin-top:8px"><a class="copy" target="_blank" rel="noopener" href="https://pagespeed.web.dev/analysis?url='+encodeURIComponent(a.url)+'">افتح PageSpeed</a></div></div>';
+    h+='<div class="card"><h3>التقنيات والأمان</h3><div class="row">'+((a.tech||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')||'<span class="mut">ماقدرتش أحدد تقنيات</span>')+'</div>';
+    if(a.sec){h+='<div style="margin-top:8px">'+[['hsts','HSTS'],['csp','CSP'],['xfo','X-Frame'],['xcto','X-Content-Type'],['ref','Referrer']].map(function(k){return '<span class="tag '+(a.sec[k[0]]?'ok':'warn')+'">'+k[1]+(a.sec[k[0]]?' ✓':' ✗')+'</span>'}).join('')+'</div>'}
+    h+='</div>';
+    var c=a.contact||{};
+    h+='<div class="card"><h3>التواصل</h3>';
+    var any=false;
+    (c.emails||[]).forEach(function(e){any=true;h+='<div class="kv"><b>إيميل</b><span dir="ltr">'+esc(e)+'</span></div>'});
+    (c.tel||[]).forEach(function(e){any=true;h+='<div class="kv"><b>تليفون</b><span dir="ltr">'+esc(e)+'</span></div>'});
+    (c.wa||[]).forEach(function(e){any=true;h+='<div class="kv"><b>واتساب</b><span dir="ltr">'+esc(e)+'</span></div>'});
+    Object.keys(c.social||{}).forEach(function(k){any=true;h+='<div class="kv"><b>'+esc(k)+'</b><span dir="ltr" style="font-size:11px"><a href="'+esc(c.social[k])+'" target="_blank" rel="noopener">'+esc(c.social[k].replace(/^https?:\/\/(www\.)?/,''))+'</a></span></div>'});
+    if(meta&&meta.phone){any=true;h+='<div class="kv"><b>تليفون (الخريطة)</b><span dir="ltr">'+esc(meta.phone)+'</span></div>'}
+    if(meta&&meta.email){any=true;h+='<div class="kv"><b>إيميل (الخريطة)</b><span dir="ltr">'+esc(meta.email)+'</span></div>'}
+    if(!any)h+='<div class="mut">مالقيتش بيانات تواصل في الصفحة الرئيسية. جرّب صفحة Contact يدوي أو LinkedIn.</div>';
+    h+='</div>';
+    h+='<div class="row" style="margin:10px 0"><button class="btn sm" id="auSave">حفظ في الشيت</button><button class="btn ghost sm" id="auRep">نسخ التقرير</button><button class="btn ghost sm" id="auMsgAr">رسالة عربي</button><button class="btn ghost sm" id="auMsgEn">رسالة English</button></div><div id="auMsgBox"></div>';
+    target.innerHTML=h;
+    AUD=a;AUDMETA=meta||{};
+    $('#auSave').onclick=function(){saveRow(a,meta);toast('اتحفظ في الشيت')};
+    $('#auRep').onclick=function(){copy(reportText(a,meta))};
+    function showMsg(l){
+      var t=offerMsg(a,meta,l);
+      var ph=((a.contact&&a.contact.wa&&a.contact.wa[0])||(meta&&meta.whatsapp)||'').replace(/[^0-9]/g,'');
+      var em=(a.contact&&a.contact.emails&&a.contact.emails[0])||(meta&&meta.email)||'';
+      var m='<div class="card"><textarea id="offTxt" rows="11" style="line-height:1.8">'+esc(t)+'</textarea><div class="row" style="margin-top:8px"><button class="copy" id="offCp">انسخ</button>';
+      if(ph)m+='<a class="copy" target="_blank" rel="noopener" id="offWa" href="https://wa.me/'+ph+'?text='+encodeURIComponent(t)+'">واتساب</a>';
+      if(em)m+='<a class="copy" href="mailto:'+esc(em)+'?subject='+encodeURIComponent(l==='en'?'About your website':'بخصوص موقعكم')+'&body='+encodeURIComponent(t)+'">إيميل</a>';
+      m+='</div><div class="mut" style="margin-top:6px">راجع الرسالة قبل الإرسال.</div></div>';
+      $('#auMsgBox').innerHTML=m;$('#offCp').onclick=function(){copy($('#offTxt').value)};
+    }
+    $('#auMsgAr').onclick=function(){showMsg('ar')};$('#auMsgEn').onclick=function(){showMsg('en')};
+  }
+  function runAudit(url,meta){
+    return api({action:'audit',url:url},130000).then(function(a){
+      if(a.error)throw new Error(a.error);
+      if(meta){a.meta_phone=meta.phone||'';a.meta_email=meta.email||''}
+      return a;
+    });
+  }
+  $('#goAudit').onclick=function(){
+    var u=$('#siteUrl').value.trim();if(!u){toast('اكتب الموقع');return}
+    var b=$('#goAudit');b.disabled=true;b.innerHTML='<span class="spin"></span> بيفحص...';
+    $('#auStatus').textContent='بفتح الموقع وأفحص SSL والموبايل والسيو والروابط والتقنيات، وبسأل PageSpeed (ممكن ياخد لحد دقيقة)…';
+    $('#auOut').innerHTML='';
+    var meta={company:$('#siteName').value.trim()};
+    runAudit(u,meta).then(function(a){$('#auStatus').textContent='';renderAudit(a,meta,$('#auOut'))})
+      .catch(function(e){$('#auStatus').textContent='';toast('مشكلة: '+e.message)})
+      .then(function(){b.disabled=false;b.textContent='افحص الموقع'});
+  };
+
+  /* sheet */
+  var COLS=['Company Name','Country','Industry','Website','Domain Age','PageSpeed','Mobile','SEO','SSL','Contact','Problem','Suggested Service','Status','Lead Score','Date'];
+  var STATUSES=['جديد','اتبعتله','رد','مهتم','اتقفلت','مش مهتم'];
+  var SHF='';
+  function sheet(){return lsGet('dt_sheet',[])}
+  function rowFrom(a,meta){
+    meta=meta||{};
+    var ps=problemsOf(a).slice(0,3).map(function(p){return p.ar}).join(' • ');
+    return {id:a.host,company:meta.company||a.host,country:meta.country||'',industry:meta.industry||'',website:a.url,age:a.domain_age==null?'':a.domain_age,
+      psi:(a.psi&&a.psi.performance!=null)?a.psi.performance:'',mobile:a.down?'':(a.mobile?'متوافق':'مش متوافق'),seo:a.seo?a.seo.score:'',ssl:a.down?'':(a.ssl?'شغال':'مش شغال'),
+      contact:contactStr(a),problem:ps||(a.down?'الموقع مش بيفتح':''),service:svcList(a).join(' + '),status:'جديد',score:a.lead_score,date:new Date().toISOString().slice(0,10),audit:a,meta:meta};
+  }
+  function saveRow(a,meta){
+    var s=sheet();var r=rowFrom(a,meta);
+    var i=s.findIndex(function(x){return x.id===r.id});
+    if(i>=0){r.status=s[i].status;s[i]=r}else s.unshift(r);
+    lsSet('dt_sheet',s);renderSheet();
+  }
+  function nositeRow(it,meta){
+    return {id:'ns:'+it.name+':'+it.phone,company:it.name,country:meta.country||'',industry:meta.industry||'',website:'',age:'',psi:'',mobile:'',seo:'',ssl:'',contact:[it.phone,it.email,it.whatsapp].filter(Boolean).join(' | '),
+      problem:'مفيش موقع أصلاً',service:SVCTXT.nosite,status:'جديد',score:90,date:new Date().toISOString().slice(0,10),audit:null,meta:{company:it.name,phone:it.phone,email:it.email,whatsapp:it.whatsapp}};
+  }
+  function addRaw(r){var s=sheet();var i=s.findIndex(function(x){return x.id===r.id});if(i>=0)return false;s.unshift(r);lsSet('dt_sheet',s);return true}
+  function csvEsc(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+  function rowArr(r){return [r.company,r.country,r.industry,r.website,r.age,r.psi,r.mobile,r.seo,r.ssl,r.contact,r.problem,r.service,r.status,r.score,r.date]}
+  function renderSheet(){
+    var s=sheet();
+    $('#shInfo').textContent=s.length?(s.length+' شركة في الشيت (محفوظة على الموبايل ده بس)'):'لسه فاضي. افحص شركة واضغط "حفظ في الشيت" أو استخدم "فحص الكل".';
+    var f='<button class="chip'+(SHF===''?' on':'')+'" data-f="">الكل</button>'+STATUSES.map(function(x){return '<button class="chip'+(SHF===x?' on':'')+'" data-f="'+x+'">'+x+'</button>'}).join('');
+    $('#shFilter').innerHTML=f;
+    $$('#shFilter .chip').forEach(function(c){c.onclick=function(){SHF=c.dataset.f;renderSheet()}});
+    var h='';
+    s.filter(function(r){return !SHF||r.status===SHF}).sort(function(a,b){return (b.score||0)-(a.score||0)}).forEach(function(r){
+      var k=s.indexOf(r);
+      h+='<div class="lead"><div class="t">'+esc(r.company)+' <span class="tag '+(r.score>=60?'bad':r.score>=30?'warn':'ok')+'">'+esc(r.score)+'</span></div>';
+      h+='<div class="u">'+esc(r.website||'مفيش موقع')+'</div>';
+      if(r.problem)h+='<div class="sn">'+esc(r.problem)+'</div>';
+      if(r.service)h+='<div style="margin-top:4px"><span class="tag">'+esc(r.service)+'</span></div>';
+      if(r.contact)h+='<div class="mut" dir="ltr" style="text-align:left;margin-top:4px">'+esc(r.contact)+'</div>';
+      h+='<div class="row" style="margin-top:8px;align-items:center"><select data-st="'+k+'" style="width:auto;padding:7px 10px;font-size:13px">'+STATUSES.map(function(x){return '<option'+(x===r.status?' selected':'')+'>'+x+'</option>'}).join('')+'</select>';
+      if(r.audit)h+='<button class="copy" data-rep="'+k+'">التقرير</button>';
+      h+='<button class="copy" data-del="'+k+'">حذف</button></div></div>';
+    });
+    $('#shList').innerHTML=h;
+    $$('#shList [data-st]').forEach(function(sel){sel.onchange=function(){var s2=sheet();s2[+sel.dataset.st].status=sel.value;lsSet('dt_sheet',s2)}});
+    $$('#shList [data-del]').forEach(function(b){b.onclick=function(){var s2=sheet();s2.splice(+b.dataset.del,1);lsSet('dt_sheet',s2);renderSheet()}});
+    $$('#shList [data-rep]').forEach(function(b){b.onclick=function(){var r=sheet()[+b.dataset.rep];$$('nav button')[2].click();$('#siteUrl').value=r.website;renderAudit(r.audit,r.meta,$('#auOut'))}});
+  }
+  $('#shTsv').onclick=function(){var s=sheet();if(!s.length){toast('الشيت فاضي');return}copy([COLS.join('\t')].concat(s.map(function(r){return rowArr(r).map(function(v){return String(v==null?'':v).replace(/[\t\n]/g,' ')}).join('\t')})).join('\n'))};
+  $('#shCsv').onclick=function(){
+    var s=sheet();if(!s.length){toast('الشيت فاضي');return}
+    var t='\ufeff'+[COLS.map(csvEsc).join(',')].concat(s.map(function(r){return rowArr(r).map(csvEsc).join(',')})).join('\r\n');
+    try{var u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));var a=document.createElement('a');a.href=u;a.download='leads-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a)},500);toast('بيتنزل...لو ماتنزلش استخدم زرار النسخ')}catch(e){toast('استخدم زرار النسخ')}
+  };
+  $('#shClear').onclick=function(){if(confirm('تمسح الشيت كله؟')){lsSet('dt_sheet',[]);renderSheet()}};
+
+  /* discover */
+  function fCard(it,i,meta){
+    var h='<div class="lead"><div class="t">'+esc(it.name)+'</div>';
+    h+='<div class="u">'+esc(it.website||'مفيش موقع في الخريطة')+'</div>';
+    var ch=[];if(it.phone)ch.push('<span class="tag">☎ '+esc(it.phone)+'</span>');if(it.email)ch.push('<span class="tag ok">✉ '+esc(it.email)+'</span>');if(it.whatsapp)ch.push('<span class="tag ok">WA</span>');
+    if(ch.length)h+='<div style="margin-top:6px">'+ch.join(' ')+'</div>';
+    h+='<div class="row" style="margin-top:8px">';
+    if(it.website)h+='<button class="copy" data-au="'+i+'">افحص</button>';
+    else h+='<button class="copy" data-ns="'+i+'">حفظ (من غير موقع)</button>';
+    h+='</div></div>';return h;
+  }
+  function doFind(more){
+    var cc=$('#fCountry').value;if(cc==='OTHER')cc=($('#fCountryCustom').value||'').trim().toUpperCase();
+    if(!/^[A-Z]{2}$/.test(cc)){toast('اكتب كود الدولة (حرفين)');return}
+    if(!more)FOFF=0;
+    var b=$('#goFind');b.disabled=true;b.innerHTML='<span class="spin"></span> بيدوّر...';
+    $('#fStatus').textContent='بسأل خريطة OpenStreetMap المفتوحة (ممكن ياخد لحد دقيقة)…';
+    var cat=$('#fCat').value;
+    api({action:'discover',country:cc,city:$('#fCity').value.trim(),cat:cat,nosite:NOSITE,offset:FOFF,limit:20},130000).then(function(r){
+      $('#fStatus').textContent='';
+      var cname=$('#fCountry').selectedOptions[0]?$('#fCountry').selectedOptions[0].textContent.replace(/ \(.*/,''):cc;
+      var meta={country:cname==='دولة تانية'?cc:cname,industry:r.cat};
+      FLAST={items:r.items,meta:meta,total:r.total};
+      if(!r.items.length){$('#fOut').innerHTML='<div class="card mut">'+(more?'مفيش نتايج تانية.':'مفيش نتايج. جرّب مدينة تانية أو نشاط تاني أو شيل "من غير موقع". بيانات OpenStreetMap بتختلف من بلد لبلد.')+'</div>';return}
+      var h='<div class="card"><h3>'+r.total+' شركة ('+esc(r.cat)+') — معروض '+(FOFF+1)+' لـ '+(FOFF+r.items.length)+'</h3>';
+      if(r.note)h+='<div class="mut" style="margin-bottom:8px">'+esc(r.note)+'</div>';h+='<div class="mut" style="margin-bottom:6px">المصدر: '+esc(r.source||'')+'</div>';h+='<div class="row"><button class="btn sm" id="fAll">'+(NOSITE?'احفظ الكل في الشيت':'افحص الكل واحفظهم في الشيت')+'</button>';
+      if(FOFF+r.items.length<r.total)h+='<button class="btn ghost sm" id="fMore">المزيد</button>';
+      h+='</div><div class="mut" id="fProg" style="margin-top:8px"></div></div><div id="fCards">';
+      r.items.forEach(function(it,i){h+=fCard(it,i,meta)});h+='</div><div id="fSub"></div>';
+      $('#fOut').innerHTML=h;
+      $$('#fCards [data-au]').forEach(function(bt){bt.onclick=function(){
+        var it=r.items[+bt.dataset.au];bt.disabled=true;bt.textContent='بيفحص...';
+        var m={company:it.name,country:meta.country,industry:meta.industry,phone:it.phone,email:it.email,whatsapp:it.whatsapp};
+        runAudit(it.website,m).then(function(a){bt.textContent='تم';$('#fSub').innerHTML='<div id="fSubIn"></div>';renderAudit(a,m,$('#fSubIn'));$('#fSub').scrollIntoView()}).catch(function(e){bt.disabled=false;bt.textContent='افحص';toast('فشل: '+e.message)})
+      }});
+      $$('#fCards [data-ns]').forEach(function(bt){bt.onclick=function(){addRaw(nositeRow(r.items[+bt.dataset.ns],meta));renderSheet();bt.textContent='اتحفظ';bt.disabled=true}});
+      if($('#fMore'))$('#fMore').onclick=function(){FOFF+=20;doFind(true)};
+      $('#fAll').onclick=function(){batchAll(r.items,meta)};
+    }).catch(function(e){$('#fStatus').textContent='';toast('مشكلة: '+e.message)}).then(function(){b.disabled=false;b.textContent='هات الشركات'});
+  }
+  $('#goFind').onclick=function(){doFind(false)};
+  function batchAll(items,meta){
+    var ab=$('#fAll');ab.disabled=true;
+    if(NOSITE){var n=0;items.forEach(function(it){if(addRaw(nositeRow(it,meta)))n++});renderSheet();$('#fProg').textContent='اتحفظ '+n+' شركة في الشيت.';ab.disabled=false;return}
+    var q=items.filter(function(it){return it.website}),done=0,ok=0,fail=0,idx=0;
+    function upd(){$('#fProg').textContent='اتفحص '+done+' من '+q.length+' (نجح '+ok+' • فشل '+fail+')'}
+    function next(){
+      if(idx>=q.length)return Promise.resolve();
+      var it=q[idx++];
+      var m={company:it.name,country:meta.country,industry:meta.industry,phone:it.phone,email:it.email,whatsapp:it.whatsapp};
+      return runAudit(it.website,m).then(function(a){saveRow(a,m);ok++}).catch(function(){fail++}).then(function(){done++;upd();return next()});
+    }
+    upd();
+    Promise.all([next(),next()]).then(function(){$('#fProg').textContent='خلص: '+ok+' اتحفظوا في الشيت، '+fail+' فشلوا (مواقع مش بتفتح أو بطيئة). افتح تاب الشيت.';ab.disabled=false;toast('خلص الفحص')});
+  }
+
+  /* domain extras */
+  var LINKS=[
+   ['تسجيل وملكية',[['WHO.IS','https://who.is/whois/{d}'],['ICANN Lookup','https://lookup.icann.org/en/lookup?name={d}'],['ViewDNS Whois','https://viewdns.info/whois/?domain={d}'],['DNSlytics','https://dnslytics.com/domain/{d}']]],
+   ['تاريخ ودي إن إس واستضافة',[['Wayback Machine','https://web.archive.org/web/*/{d}'],['WhatsMyDNS','https://www.whatsmydns.net/#A/{d}'],['Who Hosts This','https://www.whoishostingthis.com/tools/web-hosting-lookup/'],['MXToolbox','https://mxtoolbox.com/SuperTool.aspx?action=mx%3a{d}']]],
+   ['أمان وسمعة',[['SSL Labs','https://www.ssllabs.com/ssltest/analyze.html?d={d}'],['Safe Browsing','https://transparencyreport.google.com/safe-browsing/search?url={d}'],['VirusTotal','https://www.virustotal.com/gui/domain/{d}'],['Spamhaus','https://check.spamhaus.org/results/?query={d}']]],
+   ['SEO وباك لينكس (مجاني جزئياً)',[['Ahrefs Backlinks','https://ahrefs.com/backlink-checker/?input={d}'],['Moz Link Explorer','https://moz.com/link-explorer'],['Majestic','https://majestic.com/reports/site-explorer?q={d}'],['Ubersuggest','https://neilpatel.com/ubersuggest/'],['Seobility','https://www.seobility.net/en/seocheck/'],['SEOptimer','https://www.seoptimer.com/{d}']]],
+   ['أداء وتقنيات وزيارات',[['PageSpeed','https://pagespeed.web.dev/analysis?url=https://{d}'],['W3C Validator','https://validator.w3.org/nu/?doc=https://{d}'],['WebPageTest','https://www.webpagetest.org/'],['GTmetrix','https://gtmetrix.com/'],['Wappalyzer','https://www.wappalyzer.com/lookup/{d}'],['BuiltWith','https://builtwith.com/{d}'],['Similarweb','https://www.similarweb.com/website/{d}/']]],
+   ['دومينات منتهية وسوق وأسعار',[['ExpiredDomains.net','https://www.expireddomains.net/'],['NameBio (مبيعات)','https://namebio.com/'],['Afternic','https://www.afternic.com/search?k={d}'],['Dynadot','https://www.dynadot.com/domain/search?domain={d}'],['Namecheap','https://www.namecheap.com/domains/registration/results/?domain={d}']]]
+  ];
+  function valuation(rep){
+    var n=rep.name||{},pts=0,why=[];
+    var L=(n.sld||'').length,tld=n.tld||'';
+    if(L<=6){pts+=3;why.push('اسم قصير')}else if(L<=10){pts+=2;why.push('اسم متوسط')}else if(L<=14){pts+=1}else why.push('اسم طويل');
+    if(tld==='com'){pts+=3;why.push('.com')}else if(tld==='net'||tld==='org'){pts+=1}else if(tld==='io'||tld==='ai'||tld==='co'){pts+=1}
+    if(n.hyphens||n.digits){pts-=2;why.push('شرطة/أرقام')}
+    if((n.pronounce||0)>=70){pts+=1;why.push('سهل النطق')}
+    if(rep.ageYears!=null&&rep.ageYears>=5){pts+=1;why.push('عمر كبير')}
+    if(rep.wayback&&rep.wayback.has){pts+=1;why.push('له تاريخ موقع')}
+    if((rep.suggest||[]).length>=5){pts+=1;why.push('فيه طلب بحث')}
+    var band=pts<=2?'10 – 30 $':pts<=4?'30 – 100 $':pts<=6?'100 – 300 $':pts<=8?'300 – 800 $':'800 – 2000+ $';
+    return {band:band,why:why};
+  }
+  function extrasCards(rep){
+    var d=rep.domain,h='';
+    var v=valuation(rep);
+    h+='<div class="card"><h3>تقدير تقريبي للقيمة</h3><div class="big" dir="ltr" style="text-align:right">'+esc(v.band)+'</div><div class="mut" style="margin-top:6px">من قواعد عامة: '+esc(v.why.join(' • ')||'—')+'.<br>ده تقدير مش سعر سوق. الأدق إنك تبص على مبيعات مشابهة في NameBio (تحت).</div></div>';
+    h+='<div id="dnsxBox" class="card"><h3>الاستضافة والإيميل</h3><div class="mut"><span class="spin" style="border-color:rgba(214,178,94,.4);border-top-color:#d6b25e"></span> بيفحص...</div></div>';
+    h+='<div class="card"><h3>أدوات مجانية خارجية للدومين ده</h3><div class="mut" style="margin-bottom:6px">بتفتح في المتصفح. بعضها مجاني جزئياً (بيحتاج حساب أو بيحدّد النتايج).</div>';
+    LINKS.forEach(function(g){
+      h+='<div class="mut" style="margin-top:8px;color:var(--gold)">'+g[0]+'</div><div class="row" style="margin-top:4px">';
+      g[1].forEach(function(l){h+='<a class="copy" target="_blank" rel="noopener" href="'+esc(l[1].replace(/\{d\}/g,encodeURIComponent(d)))+'">'+esc(l[0])+'</a>'});
+      h+='</div>';
+    });
+    h+='</div>';
+    return h;
+  }
+  function loadDnsx(rep){
+    api({action:'dnsx',domain:rep.domain},40000).then(function(x){
+      var b=$('#dnsxBox');if(!b)return;
+      var h='<h3>الاستضافة والإيميل</h3>';
+      h+='<div class="kv"><b>الاستضافة</b><span dir="ltr">'+esc(x.hosting||'—')+'</span></div>';
+      h+='<div class="kv"><b>Nameservers</b><span dir="ltr">'+esc((x.ns||[]).slice(0,3).join(', ')||'—')+'</span></div>';
+      h+='<div class="kv"><b>ميل (MX)</b><span dir="ltr">'+esc((x.mx||[]).slice(0,2).join(', ')||'مفيش')+'</span></div>';
+      h+='<div class="kv"><b>SPF</b><span>'+(x.spf?'<span class="tag ok">موجود</span>':'<span class="tag warn">مفيش</span>')+'</span></div>';
+      h+='<div class="kv"><b>DMARC</b><span>'+(x.dmarc?'<span class="tag ok">موجود</span>':'<span class="tag warn">مفيش</span>')+'</span></div>';
+      h+='<div class="kv"><b>CAA</b><span>'+(x.caa?'موجود':'مفيش')+'</span></div>';
+      h+='<div class="mut" style="margin-top:6px">فحص Blacklist/Spamhaus مفتوح من الأدوات تحت (مفيش API مجاني ينفع من السيرفر).</div>';
+      b.innerHTML=h;
+    }).catch(function(){var b=$('#dnsxBox');if(b)b.innerHTML='<h3>الاستضافة والإيميل</h3><div class="mut">الفحص فشل المرة دي.</div>'});
+  }
+  var _ra=renderAnalysis;
+  renderAnalysis=function(rep){_ra(rep);var d=document.createElement('div');d.innerHTML=extrasCards(rep);$('#aOut').appendChild(d);loadDnsx(rep)};
+
+  /* bulk domains */
+  function bulkRender(res){
+    var h='';
+    res.sort(function(a,b){return ((b.drop?3:0)+(b.soon?2:0)+(b.registered===false?1:0))-((a.drop?3:0)+(a.soon?2:0)+(a.registered===false?1:0))});
+    res.forEach(function(r){
+      h+='<div class="kv"><b dir="ltr" style="color:var(--txt)">'+esc(r.domain)+'</b><span>';
+      if(r.error)h+='<span class="tag warn">'+esc(r.error)+'</span>';
+      else if(r.registered===false)h+='<span class="tag ok">متاح للتسجيل</span>';
+      else{h+='<span class="tag">'+(r.age==null?'':r.age+' سنة • ')+(r.days_left==null?'':'ينتهي بعد '+r.days_left+' يوم')+'</span>';
+        if(r.drop)h+=' <span class="tag bad">قرب يتحذف</span>';else if(r.soon)h+=' <span class="tag warn">قرب ينتهي</span>'}
+      h+='</span></div>';
+    });
+    return h;
+  }
+  function genIdeas(kw){
+    kw=kw.toLowerCase().replace(/[^a-z0-9]/g,'');if(!kw)return [];
+    var pre=['','get','my','the','best'],suf=['','hub','pro','jobs','online','world','group','hq'],out=[];
+    pre.forEach(function(p){suf.forEach(function(s){if(p||s){out.push(p+kw+s+'.com')}})});
+    out.push(kw+'.net',kw+'.org',kw+'.io',kw+'.co');
+    return out.slice(0,28);
+  }
+  $('#bkGo').onclick=function(){
+    var list=$('#bkList').value.split(/[\s,;]+/).filter(Boolean);
+    var kw=$('#bkKw').value.trim();
+    if(!list.length&&kw)list=genIdeas(kw);
+    if(!list.length){toast('اكتب دومينات أو كلمة');return}
+    list=list.slice(0,30);
+    var b=$('#bkGo');b.disabled=true;b.innerHTML='<span class="spin"></span> بيفحص '+list.length+'...';
+    api({action:'bulk',domains:list},120000).then(function(r){$('#bkOut').innerHTML='<div class="card">'+bulkRender(r.results||[])+'<div class="mut" style="margin-top:8px">الفحص من سجلات RDAP الرسمية. "قرب ينتهي" = أقل من 45 يوم. الدومين المتاح ممكن يتسجل بسعر عادي من أي registrar.</div></div>'})
+      .catch(function(e){toast('مشكلة: '+e.message)}).then(function(){b.disabled=false;b.textContent='افحص القائمة'});
+  };
 
   // auto login
   var p=localStorage.getItem('dt_pw');
