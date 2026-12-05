@@ -115,6 +115,25 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
       <button class="btn" id="bkGo">افحص القائمة</button>
     </div>
     <div id="bkOut"></div>
+    <div class="card" id="srcCard">
+      <h3>مصادر العملاء (بناء استعلامات + دليل القطاعات)</h3>
+      <div class="mut" style="margin-bottom:8px">محركات البحث بتمنع الفحص التلقائي، فالأداة بتبنيلك الاستعلام الجاهز وتفتحه بضغطة. النتايج بتتفتح في المتصفح، والباقي كله جوه الأداة.</div>
+      <input type="text" id="dkSector" placeholder="النشاط (مثال: عيادات أسنان)" autocapitalize="none">
+      <input type="text" id="dkCity" placeholder="المدينة / الدولة (مثال: القاهرة)" style="margin-top:8px">
+      <select id="dkType" style="margin-top:8px"><option value="nosite">شركات من غير موقع</option><option value="fb">صفحات فيسبوك بس (من غير موقع)</option><option value="old">مواقع قديمة (Copyright قديم)</option><option value="wp">مواقع ووردبريس</option><option value="nossl">مواقع من غير https</option><option value="contact">إيميلات تواصل</option><option value="jobs">بتوظف (إشارة نمو)</option><option value="maps">خرائط (Google Maps)</option></select>
+      <button class="btn" id="dkGo" style="margin-top:8px">ابني الاستعلام</button>
+      <div id="dkOut" style="margin-top:8px"></div>
+      <div class="mut" style="margin-top:10px;line-height:1.9"><b style="color:var(--gold)">دليل المصادر حسب القطاع (مصر والخليج):</b><br>
+      • عيادات وأطباء: Vezeeta، Google Maps، دليل نقابة الأطباء<br>
+      • مطاعم وكافيهات: Talabat، Elmenus، Zomato<br>
+      • عقارات: Property Finder، Bayut، Aqarmap، Dubizzle<br>
+      • شركات ومصانع: دليل الغرف التجارية، Yellow Pages Egypt، Kompass<br>
+      • وظائف (إشارة توظيف): Wuzzuf، LinkedIn Jobs، Bayt، Indeed، Forasna<br>
+      • شركات ناشئة: Wamda، Magnitt، Crunchbase (العام)، Startup.eg<br>
+      • متاجر: Shopify store lists، Jumia وSouq كبائعين<br>
+      • أصحاب إعلانات: Meta Ad Library وGoogle Ads Transparency (بتتفتح بره)، وجوه الأداة: كشف بكسل الإعلانات في تاب التقنيات<br>
+      <b style="color:var(--gold)">خطوات تقييم الدومين:</b> عمر الدومين • طول الاسم وسهولته • امتداد .com • تاريخ الموقع (Wayback) • سمعة وأمان • اقتراحات بحث للاسم • فرص بيع مشابهة (NameBio مش متاح مجاني): النتيجة في كارت "تقدير القيمة".</div>
+    </div>
   </section>
 
   <!-- عملاء -->
@@ -771,7 +790,7 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     h+='<div class="card"><h3>مش متاح مجاناً (بنقولها بصراحة)</h3><div class="mut">• DR/DA/Trust Flow وعدد الباك لينكس الحقيقي (Ahrefs/Moz/Majestic): فهارسهم مدفوعة. بدلها: ترتيب Tranco وروابط ويكيبيديا.<br>• أرقام الزيارات الدقيقة (Similarweb): مدفوعة.<br>• VirusTotal: محتاج مفتاح API بحساب. بدله: Safe Browsing + OpenPhish + القوائم السوداء.<br>• حجم البحث الشهري بالرقم: مدفوع. بدله: اقتراحات جوجل/Bing/YouTube كمؤشر طلب.<br>• مبيعات NameBio: موقعها بيمنع السيرفر. بدلها: تقدير القيمة بالقواعد.<br>• PageSpeed من جوجل: الحد اليومي للـAPI من غير مفتاح بيخلص، فبنجرّب ولو رفض بنستخدم قياسنا.</div></div>';
     return h;
   }
-  var TOOLS=[['whois','WHOIS و ICANN'],['dns','DNS وانتشاره'],['wayback','تاريخ الموقع'],['hosting','الاستضافة'],['mail','الإيميل والقوائم السوداء'],['ssl','SSL Labs'],['safety','الأمان والسمعة'],['rank','الشعبية والباك لينكس'],['keywords','الكلمات المفتاحية'],['market','امتدادات تانية'],['expired','دومينات منتهية']];
+  var TOOLS=[['whois','WHOIS و ICANN'],['dns','DNS وانتشاره'],['wayback','تاريخ الموقع'],['hosting','الاستضافة'],['mail','الإيميل والقوائم السوداء'],['ssl','SSL Labs'],['safety','الأمان والسمعة'],['rank','الشعبية والباك لينكس'],['keywords','الكلمات المفتاحية'],['market','امتدادات تانية'],['expired','دومينات منتهية'],['tech','تقنيات + هيدرز'],['subs','سب دومينات'],['psi','PageSpeed']];
   var TOKEN=0;
   function secHTML(s){
     var h='<div class="card"><h3>'+esc(s.title)+(s.running?' <span class="spin" style="border-color:rgba(214,178,94,.4);border-top-color:#d6b25e;vertical-align:middle"></span>':'')+'</h3>';
@@ -834,6 +853,16 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
       .catch(function(e){toast('مشكلة: '+e.message)}).then(function(){b.disabled=false;b.textContent='افحص القائمة'});
   };
 
+
+  $('#dkGo').onclick=function(){
+    var sec=$('#dkSector').value.trim(),city=$('#dkCity').value.trim(),t=$('#dkType').value;
+    if(!sec){toast('اكتب النشاط');return}
+    var q={nosite:sec+' '+city+' "اتصل بنا" -site:facebook.com -site:instagram.com',fb:'site:facebook.com '+sec+' '+city+' "رقم الهاتف"',old:sec+' '+city+' "Copyright © 2015" OR "© 2016" OR "© 2017"',wp:sec+' '+city+' inurl:wp-content',nossl:sec+' '+city+' inurl:http -inurl:https',contact:sec+' '+city+' "@gmail.com" OR "info@"',jobs:sec+' '+city+' "نطلب" OR "hiring" OR "وظائف"',maps:sec+' '+city}[t];
+    var url=t==='maps'?'https://www.google.com/maps/search/'+encodeURIComponent(sec+' '+city):'https://www.google.com/search?q='+encodeURIComponent(q);
+    var bing='https://www.bing.com/search?q='+encodeURIComponent(q);
+    $('#dkOut').innerHTML='<div class="kv"><b>الاستعلام</b><span dir="auto">'+esc(q)+'</span></div><div class="row" style="margin-top:8px"><button class="btn sm" id="dkCopy">نسخ</button><a class="btn sm ghost" href="'+url+'" target="_blank">فتح في Google</a><a class="btn sm ghost" href="'+bing+'" target="_blank">فتح في Bing</a></div>';
+    $('#dkCopy').onclick=function(){try{navigator.clipboard.writeText(q);toast('اتنسخ')}catch(e){toast('انسخ يدوي')}};
+  };
   // auto login
   var p=localStorage.getItem('dt_pw');
   if(p){PW=p;api({action:'status'},20000).then(function(){start()}).catch(function(){PW='';localStorage.removeItem('dt_pw')})}
