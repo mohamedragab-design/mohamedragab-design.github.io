@@ -418,6 +418,11 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     }).then(function(){b.disabled=false;b.textContent='حلّل الدومين'});
   };
 
+  function leadC(l){return {wa:l.wa?(String(l.wa).charAt(0)==='+'?l.wa:'+'+String(l.wa).replace(/\D/g,'')):'',phone:l.tel||'',email:l.email||'',website:l.url||'',facebook:l.facebook||'',instagram:l.instagram||'',linkedin:l.linkedin||'',x:l.x||'',tiktok:l.tiktok||'',youtube:l.youtube||'',telegram:l.telegram||''}}
+  function loadLeadIcons(){var q=LEADS.map(function(l,i){return i}).filter(function(i){return LEADS[i].url}),k=0;
+    function nx(){if(k>=q.length)return Promise.resolve();var i=q[k++],l=LEADS[i];
+      return api({action:'contacts',website:l.url},40000).then(function(c){var o=leadC(l);mergeC(o,c);Object.keys(o).forEach(function(x){if(o[x]&&!l['_'+x])l['_'+x]=1;});LEADS[i]._c=o;var e=$('#lib-'+i);if(e)e.innerHTML=iconBar(o,'')}).catch(function(){}).then(nx)}
+    nx();nx();nx()}
   function leadCard(l,i){
     var h='<div class="lead">';
     h+='<div class="t">'+esc(l.title||l.host||l.url)+'</div>';
@@ -428,10 +433,8 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     if(l.wa)chips.push('<span class="tag ok">واتساب '+esc(l.wa)+'</span>');
     if(l.tel)chips.push('<span class="tag">☎ '+esc(l.tel)+'</span>');
     if(chips.length)h+='<div style="margin-top:6px">'+chips.join(' ')+'</div>';
+    h+='<div id="lib-'+i+'">'+iconBar(leadC(l),'')+'</div>';
     h+='<div class="row" style="margin-top:8px">';
-    if(l.wa)h+='<a class="copy" href="https://wa.me/'+esc(String(l.wa).replace(/[^0-9]/g,''))+'" target="_blank" rel="noopener">افتح واتساب</a>';
-    if(l.email)h+='<a class="copy" href="mailto:'+esc(l.email)+'">إيميل</a>';
-    if(l.url)h+='<a class="copy" href="'+esc(l.url)+'" target="_blank" rel="noopener">افتح الصفحة</a>';
     h+='<button class="copy" data-msg="'+i+'">رسالة</button>';
     h+='</div></div>';
     return h;
@@ -453,7 +456,7 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
         if(r.notes&&r.notes.length)h+='<div class="mut" style="margin-top:6px">'+esc(r.notes.join(' • '))+'</div>';
         h+='</div>';
         LEADS.forEach(function(l,i){h+=leadCard(l,i)});
-        $('#lOut').innerHTML=h;
+        $('#lOut').innerHTML=h;loadLeadIcons();
         $$('#lOut [data-msg]').forEach(function(btn){
           btn.onclick=function(){
             var l=LEADS[+btn.dataset.msg];
