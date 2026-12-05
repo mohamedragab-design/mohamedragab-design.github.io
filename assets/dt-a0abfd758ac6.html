@@ -64,7 +64,7 @@ details{margin-top:8px}
 summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
 .hr{height:1px;background:var(--line);margin:12px 0}
 .copy{background:#0f1829;border:1px solid var(--line);color:var(--gold);border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700}
-</style>
+.ibar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ibtn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:54px;padding:6px 8px;border-radius:12px;color:#fff;text-decoration:none;font-weight:700;line-height:1.2}.ibtn span{font-size:18px}.ibtn small{font-size:10px;font-weight:600}</style>
 </head>
 <body>
 
@@ -713,11 +713,45 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
   $('#shClear').onclick=function(){if(confirm('تمسح الشيت كله؟')){lsSet('dt_sheet',[]);renderSheet()}};
 
   /* discover */
+  var DIAL={EG:'20',SA:'966',AE:'971',QA:'974',KW:'965',JO:'962',MA:'212',NG:'234',ZA:'27',KE:'254',IN:'91',PK:'92',ID:'62',MY:'60',SG:'65',PH:'63',JP:'81',KR:'82',BR:'55',MX:'52',AR:'54',CO:'57',PL:'48',RU:'7',UA:'380',NZ:'64',US:'1',CA:'1',GB:'44',AU:'61',DE:'49',FR:'33',ES:'34',IT:'39',NL:'31',SE:'46',TR:'90'};
+  function waNum(p,cc){
+    var d=String(p||'').replace(/[^\d+]/g,'');if(!d)return '';
+    if(d.charAt(0)==='+')return d.slice(1).replace(/\D/g,'');
+    d=d.replace(/\D/g,'');if(d.indexOf('00')===0)return d.slice(2);
+    if(d.charAt(0)==='0'&&DIAL[cc])return DIAL[cc]+d.slice(1);
+    if(DIAL[cc]&&d.indexOf(DIAL[cc])===0)return d;
+    return DIAL[cc]?DIAL[cc]+d:d;
+  }
+  function ib(href,ic,lbl,col){return '<a class="ibtn" href="'+esc(href)+'" target="_blank" rel="noopener" title="'+lbl+'" style="background:'+col+'"><span>'+ic+'</span><small>'+lbl+'</small></a>'}
+  function iconBar(c,cc){
+    var b='';
+    var w=c.wa||c.whatsapp,wn=waNum(w||c.phone,cc);
+    if(wn)b+=ib('https://wa.me/'+wn,'💬','واتساب','#1f9d55');
+    if(c.facebook)b+=ib(/^http/.test(c.facebook)?c.facebook:'https://facebook.com/'+c.facebook.replace(/^@/,''),'f','فيسبوك','#1877f2');
+    if(c.instagram)b+=ib(/^http/.test(c.instagram)?c.instagram:'https://instagram.com/'+c.instagram.replace(/^@/,''),'📷','انستجرام','#c13584');
+    if(c.website)b+=ib(c.website,'🌐','الموقع','#3b4a6b');
+    if(c.linkedin)b+=ib(c.linkedin,'in','لينكدإن','#0a66c2');
+    if(c.x)b+=ib(c.x,'𝕏','X','#222');
+    if(c.tiktok)b+=ib(c.tiktok,'♪','تيك توك','#111');
+    if(c.youtube)b+=ib(c.youtube,'▶','يوتيوب','#c4302b');
+    if(c.telegram)b+=ib(c.telegram,'✈','تيليجرام','#229ed9');
+    if(c.email)b+=ib('mailto:'+c.email,'✉','إيميل','#8a6d1d');
+    if(c.phone)b+=ib('tel:'+String(c.phone).replace(/[^\d+]/g,''),'☎','اتصال','#2a6f97');
+    return b?'<div class="ibar">'+b+'</div>':'<div class="mut" style="margin-top:6px">مفيش روابط تواصل ظاهرة</div>';
+  }
+  function mergeC(it,r){
+    var s=r.social||{};
+    ['facebook','instagram','linkedin','x','tiktok','youtube','telegram'].forEach(function(k){if(!it[k]&&s[k])it[k]=s[k]});
+    if(!it.email&&(r.emails||[])[0])it.email=r.emails[0];
+    if(!it.phone&&(r.tel||[])[0])it.phone=r.tel[0];
+    if(!it.wa&&!it.whatsapp&&(r.wa||[])[0])it.wa=r.wa[0];
+  }
   function fCard(it,i,meta){
     var h='<div class="lead"><div class="t">'+esc(it.name)+'</div>';
     h+='<div class="u">'+esc(it.website||'مفيش موقع في الخريطة')+'</div>';
     var ch=[];if(it.phone)ch.push('<span class="tag">☎ '+esc(it.phone)+'</span>');if(it.email)ch.push('<span class="tag ok">✉ '+esc(it.email)+'</span>');if(it.whatsapp)ch.push('<span class="tag ok">WA</span>');
     if(ch.length)h+='<div style="margin-top:6px">'+ch.join(' ')+'</div>';
+    h+='<div id="ib-'+i+'">'+iconBar(it,meta.cc)+(it.website?'<div class="mut" style="margin-top:4px" id="ibs-'+i+'">بيدوّر على روابط تانية في موقعهم...</div>':'')+'</div>';
     h+='<div class="row" style="margin-top:8px">';
     if(it.website)h+='<button class="copy" data-au="'+i+'">افحص</button>';
     else h+='<button class="copy" data-ns="'+i+'">حفظ (من غير موقع)</button>';
@@ -733,7 +767,7 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     api({action:'discover',country:cc,city:$('#fCity').value.trim(),cat:cat,nosite:NOSITE,offset:FOFF,limit:20},130000).then(function(r){
       $('#fStatus').textContent='';
       var cname=$('#fCountry').selectedOptions[0]?$('#fCountry').selectedOptions[0].textContent.replace(/ \(.*/,''):cc;
-      var meta={country:cname==='دولة تانية'?cc:cname,industry:r.cat};
+      var meta={country:cname==='دولة تانية'?cc:cname,industry:r.cat,cc:cc};
       FLAST={items:r.items,meta:meta,total:r.total};
       if(!r.items.length){$('#fOut').innerHTML='<div class="card mut">'+(more?'مفيش نتايج تانية.':'مفيش نتايج. جرّب مدينة تانية أو نشاط تاني أو شيل "من غير موقع". بيانات OpenStreetMap بتختلف من بلد لبلد.')+'</div>';return}
       var h='<div class="card"><h3>'+r.total+' شركة ('+esc(r.cat)+') — معروض '+(FOFF+1)+' لـ '+(FOFF+r.items.length)+'</h3>';
@@ -748,6 +782,10 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
         runAudit(it.website,m).then(function(a){bt.textContent='تم';$('#fSub').innerHTML='<div id="fSubIn"></div>';renderAudit(a,m,$('#fSubIn'));$('#fSub').scrollIntoView()}).catch(function(e){bt.disabled=false;bt.textContent='افحص';toast('فشل: '+e.message)})
       }});
       $$('#fCards [data-ns]').forEach(function(bt){bt.onclick=function(){addRaw(nositeRow(r.items[+bt.dataset.ns],meta));renderSheet();bt.textContent='اتحفظ';bt.disabled=true}});
+      (function(){var q=r.items.map(function(it,i){return i}).filter(function(i){return r.items[i].website}),k=0;
+        function nx(){if(k>=q.length)return Promise.resolve();var i=q[k++],it=r.items[i];
+          return api({action:'contacts',website:it.website},40000).then(function(c){mergeC(it,c);var e=$('#ib-'+i);if(e)e.innerHTML=iconBar(it,meta.cc)}).catch(function(){var e=$('#ibs-'+i);if(e)e.textContent='ماقدرتش أقرا موقعهم'}).then(nx)}
+        nx();nx();nx()})();
       if($('#fMore'))$('#fMore').onclick=function(){FOFF+=20;doFind(true)};
       $('#fAll').onclick=function(){batchAll(r.items,meta)};
     }).catch(function(e){$('#fStatus').textContent='';toast('مشكلة: '+e.message)}).then(function(){b.disabled=false;b.textContent='هات الشركات'});
