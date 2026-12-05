@@ -1,0 +1,10 @@
+{
+ "name": "لوحة محمد رجب",
+ "short_name": "لوحة MR",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#0f1520",
+ "theme_color": "#0f1520",
+ "dir": "rtl",
+ "lang": "ar"
+}
