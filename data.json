@@ -20,7 +20,9 @@
   "drive": "https://drive.google.com/drive/folders/12N8gAYEX7C2Gj0cclxyLqG-EWiQ81wX5",
   "reviews": "https://www.facebook.com/share/p/1ZGjPTKgxn/",
   "instagram": "https://www.instagram.com/zain_arena",
-  "repoEditUrl": "https://github.com/mohamedragab-design/mohamedragab-design.github.io/edit/main/data.json"
+  "repoEditUrl": "https://github.com/mohamedragab-design/mohamedragab-design.github.io/edit/main/data.json",
+  "whatsapp": "https://wa.me/201154871814",
+  "facebook": "https://www.facebook.com/profile.php?id=61581553710773"
  },
  "zain": {
   "title": "ZAIN ARENA",
@@ -2280,5 +2282,177 @@
    "c": "https://mir-s3-cdn-cf.behance.net/projects/808/1ac41a178551395.Y3JvcCwxMDgwLDg0NCwwLDExNw.png",
    "u": "https://www.behance.net/gallery/178551395/Burger-king"
   }
- ]
+ ],
+ "ui": {
+  "en": {
+   "view": "See the work",
+   "hire": "Hire me",
+   "work": "Selected work",
+   "workSub": "Seventeen featured brands, each in its own colors.",
+   "allWork": "All projects on Behance",
+   "allSub": "Every project from my Behance profile, newest first. Tap one to open it.",
+   "more": "Show more",
+   "about": "About me",
+   "open": "Open on Behance",
+   "reel": "Video samples",
+   "reelSub": "Brand reveals and short films. Tap a clip to play it.",
+   "reelBtn": "Open the full folder",
+   "reviews": "What clients wrote",
+   "reviewsSub": "Real comments from my client reviews post on Facebook, word for word.",
+   "reviewsBtn": "Read them on Facebook",
+   "contactBtn": "Message me on Behance",
+   "contact": "Let us build yours.",
+   "contactText": "Tell me about your brand. Logos, identity, social designs, ad films and edits.",
+   "stats": [
+    "Projects completed",
+    "Years in marketing design",
+    "Video samples",
+    "Client reviews"
+   ],
+   "lang": "عربي",
+   "menu": [
+    "Work",
+    "ZAIN ARENA",
+    "Videos",
+    "Reviews",
+    "Contact"
+   ],
+   "by": "Scroll",
+   "zainBtn": "Visit the app website",
+   "zainPlay": "Get it on Google Play",
+   "close": "Close"
+  },
+  "ar": {
+   "view": "شوف الشغل",
+   "hire": "اطلبني",
+   "work": "أعمال مختارة",
+   "workSub": "١٧ علامة مميزة، كل واحدة بألوانها.",
+   "allWork": "كل مشاريعي على بيهانس",
+   "allSub": "كل المشاريع اللي على بروفايلي في بيهانس، من الأحدث. اضغط على أي مشروع لفتحه.",
+   "more": "اعرض أكتر",
+   "about": "نبذة عني",
+   "open": "افتح على بيهانس",
+   "reel": "نماذج فيديو",
+   "reelSub": "كشف علامات وأفلام قصيرة. اضغط على أي فيديو لتشغيله.",
+   "reelBtn": "افتح الفولدر كامل",
+   "reviews": "كلام العملاء",
+   "reviewsSub": "تعليقات حقيقية من بوست ريفيوهات العملاء على فيسبوك، بنصها.",
+   "reviewsBtn": "اقراها على فيسبوك",
+   "contactBtn": "كلمني على بيهانس",
+   "contact": "خلينا نبني شغلك.",
+   "contactText": "احكيلي عن علامتك. شعارات، هوية، تصميمات سوشيال، إعلانات ومونتاج.",
+   "stats": [
+    "مشروع منفذ",
+    "سنين في تصميم التسويق",
+    "نموذج فيديو",
+    "تقييم عميل"
+   ],
+   "lang": "EN",
+   "menu": [
+    "الشغل",
+    "ZAIN ARENA",
+    "الفيديو",
+    "الآراء",
+    "تواصل"
+   ],
+   "by": "انزل",
+   "zainBtn": "افتح موقع التطبيق",
+   "zainPlay": "حمّل التطبيق من جوجل بلاي",
+   "close": "إغلاق"
+  },
+  "es": {
+   "view": "Ver el trabajo",
+   "hire": "Contrátame",
+   "work": "Trabajos seleccionados",
+   "workSub": "Diecisiete marcas, cada una con sus colores.",
+   "allWork": "Todos los proyectos en Behance",
+   "allSub": "Todos los proyectos de mi perfil de Behance, los más nuevos primero.",
+   "more": "Ver más",
+   "about": "Sobre mí",
+   "open": "Abrir en Behance",
+   "reel": "Muestras de vídeo",
+   "reelSub": "Presentaciones de marca y piezas cortas.",
+   "reelBtn": "Abrir la carpeta completa",
+   "reviews": "Lo que dicen los clientes",
+   "reviewsSub": "Comentarios reales de clientes en Facebook.",
+   "reviewsBtn": "Leerlos en Facebook",
+   "contactBtn": "Escríbeme en Behance",
+   "contact": "Construyamos la tuya.",
+   "contactText": "Cuéntame sobre tu marca. Logotipos, identidad, diseño para redes, anuncios y edición.",
+   "stats": [
+    "Proyectos realizados",
+    "Años en diseño de marketing",
+    "Muestras de vídeo",
+    "Opiniones de clientes"
+   ],
+   "lang": "ES",
+   "menu": [
+    "Trabajo",
+    "ZAIN ARENA",
+    "Vídeos",
+    "Opiniones",
+    "Contacto"
+   ],
+   "by": "Scroll",
+   "zainBtn": "Visitar la web de la app",
+   "zainPlay": "Descargar en Google Play",
+   "close": "Cerrar"
+  }
+ },
+ "banner": {
+  "ar": {
+   "kicker": "الخدمات",
+   "title": "إحنا بنعمل كل حاجة تخص الدعاية والإعلان والسوشيال ميديا",
+   "sub": "من اللوجو والهوية البصرية، لتصميمات السوشيال الشهرية، للفيديوهات والمونتاج، للمطبوعات، وإدارة صفحاتك شهر بشهر — وكمان بنعمل تطبيقات ومواقع إلكترونية كاملة (زي تطبيق ZAIN ARENA وموقعه).",
+   "cta": "كلمنا · احجز معانا",
+   "fb": "زوروا صفحتنا على فيسبوك",
+   "chips": [
+    "هوية بصرية",
+    "تصميمات سوشيال ميديا",
+    "باكيج شهري",
+    "فيديوهات ومونتاج",
+    "الباكيج المدمج",
+    "بروفايل كامبين",
+    "مطبوعات",
+    "إدارة صفحات شهرية",
+    "تطبيقات ومواقع إلكترونية"
+   ]
+  },
+  "en": {
+   "kicker": "Services",
+   "title": "Everything advertising, design and social media",
+   "sub": "Logo and brand identity, monthly social designs, video editing, print, and month-by-month page management — plus full apps and websites (like the ZAIN ARENA app and its site).",
+   "cta": "Talk to me · Book now",
+   "fb": "Visit my Facebook page",
+   "chips": [
+    "Brand identity",
+    "Social media design",
+    "Monthly package",
+    "Video editing",
+    "Combined package",
+    "Profile campaign",
+    "Print & stationery",
+    "Page management",
+    "Apps & websites"
+   ]
+  },
+  "es": {
+   "kicker": "Servicios",
+   "title": "Todo en publicidad, diseño y redes sociales",
+   "sub": "Logotipo e identidad visual, diseño mensual para redes, edición de vídeo, impresión y gestión de páginas mes a mes — y también aplicaciones y sitios web completos (como la app ZAIN ARENA y su web).",
+   "cta": "Hablemos · Reserva ahora",
+   "fb": "Visita mi página de Facebook",
+   "chips": [
+    "Identidad visual",
+    "Diseño para redes",
+    "Paquete mensual",
+    "Edición de vídeo",
+    "Paquete combinado",
+    "Campaña de perfil",
+    "Impresión",
+    "Gestión de páginas",
+    "Apps y webs"
+   ]
+  }
+ }
 }
