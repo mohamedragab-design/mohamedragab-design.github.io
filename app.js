@@ -71,12 +71,12 @@
   var FB = 'https://www.facebook.com/profile.php?id=61581553710773';
   var WA = 'https://wa.me/201154871814';
   var BAN = {
-    ar: { kicker: 'الخدمات', title: 'إحنا بنعمل كل حاجة تخص الدعاية والإعلان والسوشيال ميديا', sub: 'من اللوجو والهوية البصرية، لتصميمات السوشيال الشهرية، للفيديوهات والمونتاج، للمطبوعات، وإدارة صفحاتك شهر بشهر — كله في مكان واحد.', cta: 'كلمنا · احجز معانا', fb: 'زوروا صفحتنا على فيسبوك',
-      chips: ['هوية بصرية', 'تصميمات سوشيال ميديا', 'باكيج شهري', 'فيديوهات ومونتاج', 'الباكيج المدمج', 'بروفايل كامبين', 'مطبوعات', 'إدارة صفحات شهرية'] },
-    en: { kicker: 'Services', title: 'Everything advertising, design and social media', sub: 'Logo and brand identity, monthly social designs, video editing, print, and month-by-month page management — all in one place.', cta: 'Talk to me · Book now', fb: 'Visit my Facebook page',
-      chips: ['Brand identity', 'Social media design', 'Monthly package', 'Video editing', 'Combined package', 'Profile campaign', 'Print & stationery', 'Page management'] },
-    es: { kicker: 'Servicios', title: 'Todo en publicidad, diseño y redes sociales', sub: 'Logotipo e identidad visual, diseño mensual para redes, edición de vídeo, impresión y gestión de páginas mes a mes — todo en un solo lugar.', cta: 'Hablemos · Reserva ahora', fb: 'Visita mi página de Facebook',
-      chips: ['Identidad visual', 'Diseño para redes', 'Paquete mensual', 'Edición de vídeo', 'Paquete combinado', 'Campaña de perfil', 'Impresión', 'Gestión de páginas'] }
+    ar: { kicker: 'الخدمات', title: 'إحنا بنعمل كل حاجة تخص الدعاية والإعلان والسوشيال ميديا', sub: 'من اللوجو والهوية البصرية، لتصميمات السوشيال الشهرية، للفيديوهات والمونتاج، للمطبوعات، وإدارة صفحاتك شهر بشهر — وكمان بنعمل تطبيقات ومواقع إلكترونية كاملة (زي تطبيق ZAIN ARENA وموقعه).', cta: 'كلمنا · احجز معانا', fb: 'زوروا صفحتنا على فيسبوك',
+      chips: ['هوية بصرية', 'تصميمات سوشيال ميديا', 'باكيج شهري', 'فيديوهات ومونتاج', 'الباكيج المدمج', 'بروفايل كامبين', 'مطبوعات', 'إدارة صفحات شهرية', 'تطبيقات ومواقع إلكترونية'] },
+    en: { kicker: 'Services', title: 'Everything advertising, design and social media', sub: 'Logo and brand identity, monthly social designs, video editing, print, and month-by-month page management — plus full apps and websites (like the ZAIN ARENA app and its site).', cta: 'Talk to me · Book now', fb: 'Visit my Facebook page',
+      chips: ['Brand identity', 'Social media design', 'Monthly package', 'Video editing', 'Combined package', 'Profile campaign', 'Print & stationery', 'Page management', 'Apps & websites'] },
+    es: { kicker: 'Servicios', title: 'Todo en publicidad, diseño y redes sociales', sub: 'Logotipo e identidad visual, diseño mensual para redes, edición de vídeo, impresión y gestión de páginas mes a mes — y también aplicaciones y sitios web completos (como la app ZAIN ARENA y su web).', cta: 'Hablemos · Reserva ahora', fb: 'Visita mi página de Facebook',
+      chips: ['Identidad visual', 'Diseño para redes', 'Paquete mensual', 'Edición de vídeo', 'Paquete combinado', 'Campaña de perfil', 'Impresión', 'Gestión de páginas', 'Apps y webs'] }
   };
   function bannerHtml(d) {
     var b = BAN[lang] || BAN.en;
