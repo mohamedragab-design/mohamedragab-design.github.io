@@ -93,6 +93,7 @@
     { id: 'links', name: 'الروابط' },
     { id: 'identity', name: 'الهوية' },
     { id: 'seo', name: 'السيو' },
+    { id: 'behance', name: 'بيهانس' },
     { id: 'notify', name: 'إشعارات' }
   ];
   var current = 'texts';
@@ -140,7 +141,7 @@
   function render() {
     var v = $('view'); v.innerHTML = '';
     var fn = { texts: viewTexts, banner: viewBanner, projects: viewProjects, videos: viewVideos,
-      reviews: viewReviews, links: viewLinks, identity: viewIdentity, seo: viewSeo, notify: viewNotify }[current];
+      reviews: viewReviews, links: viewLinks, identity: viewIdentity, seo: viewSeo, behance: viewBehance, notify: viewNotify }[current];
     fn(v);
   }
 
@@ -402,6 +403,25 @@
     seo.appendChild(el('h3', null, 'السيو'));
     seo.appendChild(el('p', 'hint', 'عنوان الصفحة والوصف والكلمات المفتاحية وبيانات جوجل في ملف index.html. جاي في التحديث الجاي للوحة.'));
     v.appendChild(seo);
+  }
+
+
+  function viewBehance(v) {
+    var card = el('div', 'card');
+    card.appendChild(el('h3', null, 'مزامنة بيهانس'));
+    card.appendChild(el('p', 'hint', 'الموقع بيسحب مشاريعك من بيهانس أوتوماتيك كل ساعة، وأي مشروع جديد بيظهر لوحده في قسم «كل المشاريع». مش محتاج تعمل حاجة.'));
+    var n = (DATA.archive || []).length;
+    card.appendChild(el('p', null, 'المشاريع المسحوبة من بيهانس دلوقتي: ' + n));
+    var a = el('a', 'btn sm', 'شوف آخر عمليات المزامنة');
+    a.href = 'https://github.com/mohamedragab-design/mohamedragab-design.github.io/actions/workflows/behance-sync.yml';
+    a.target = '_blank'; a.rel = 'noopener';
+    a.style.display = 'inline-block'; a.style.marginTop = '8px';
+    card.appendChild(a);
+    v.appendChild(card);
+    var card2 = el('div', 'card');
+    card2.appendChild(el('h3', null, 'إضافة مشروع بيهانس بيدك'));
+    card2.appendChild(el('p', 'hint', 'لو عايز تزوّد مشروع قبل المزامنة الجاية: افتح تاب «المشاريع» وضيف مشروع جديد، أو استنى المزامنة الساعة الجاية.'));
+    v.appendChild(card2);
   }
 
   function viewNotify(v) {
