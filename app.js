@@ -60,6 +60,21 @@
     var shots = (d.zain.shots || []).map(function (h, i) { return '<button type="button" class="mr-shot" style="animation-delay:' + (i * 0.7) + 's" data-lb="' + esc(safeUrl(h.src)) + '"><img src="' + esc(safeUrl(h.src)) + '" alt="' + esc(L(h)) + '" loading="lazy"><em>' + esc(L(h)) + '</em></button>'; }).join('');
     var shotsHtml = shots ? '<div class="mr-shots" data-rv><div class="mr-shots-row">' + shots + '</div><p class="mr-shots-note">' + esc(L(d.zain.shotsNote || {})) + '</p></div>' : '';
     var zainImg = d.zain.image ? '<img class="mr-zain-shot" src="' + esc(safeUrl(d.zain.image)) + '" alt="ZAIN ARENA">' : '<div class="mr-deco" aria-hidden="true"><i></i><i></i><i></i><b></b></div>';
+
+  var svc = [
+    {n:'01', ar:'لوجو وهوية بصرية', en:'Logo & brand identity', d:'شعار وهوية كاملة: ألوان، خطوط، وقواعد استخدام.', de:'Logo, colours, type and usage rules.'},
+    {n:'02', ar:'تصميمات سوشيال ميديا', en:'Social media designs', d:'تصميم بتصميم، أو باقة تصميمات شهرية.', de:'Per design, or a monthly design bundle.'},
+    {n:'03', ar:'باكيج شهري — تصميمات', en:'Monthly social designs package', d:'تصميمات الشهر كله بخطة نشر واضحة.', de:'A full month of designs with a posting plan.'},
+    {n:'04', ar:'باكيج شهري — فيديوهات', en:'Monthly video package', d:'ريلز وفيديوهات قصيرة بمونتاج وموشن.', de:'Reels and short videos, edited with motion.'},
+    {n:'05', ar:'الباكيج المدمج', en:'Combined package', d:'التصميمات والفيديوهات مع بعض، بخصم.', de:'Designs and videos together, at a discount.'},
+    {n:'06', ar:'بروفايل كامبين', en:'Profile campaign', d:'تجهيز البروفايل من الصفر: غلاف، هايلايت، وأول سلسلة نشرات.', de:'Cover, highlights and a first content series.'},
+    {n:'07', ar:'مطبوعات', en:'Print & stationery', d:'ليتر هيد، بيزنس كارد، فلاير، ختم، وأي مطبوعات.', de:'Letterhead, business cards, flyers, stamps, any print.'},
+    {n:'08', ar:'إدارة صفحات شهرية', en:'Monthly page management', d:'إدارة الصفحة شهر بشهر: خطة، نشر، وردود.', de:'Month by month: plan, publish and replies.'}
+  ];
+  var svcHtml = '<section id="services" class="mr-svc"><div class="mr-svc-in"><div class="mr-svc-head"><p class="mr-svc-kicker">Services &middot; الخدمات</p><h2>كل حاجة تخص الدعاية والإعلان والسوشيال ميديا</h2><p class="mr-svc-sub">Everything advertising, design and social media — eight things, in one place.</p></div><ol class="mr-svc-grid">' +
+    svc.map(function (x) { return '<li data-rv><span class="mr-svc-n">' + x.n + '</span><div><h3>' + x.ar + ' <em>' + x.en + '</em></h3><p>' + x.d + ' <span>' + x.de + '</span></p></div></li>'; }).join('') +
+    '</ol><div class="mr-svc-cta"><a class="mr-btn mr-svc-btn" href="https://wa.me/201154871814?text=' + encodeURIComponent('أهلاً محمد، شفت الموقع وعايز أعرف تفاصيل الباقات والأسعار') + '" target="_blank" rel="noopener">كلمنا على واتساب &middot; احجز معانا</a><span class="mr-svc-note">رد سريع على واتساب &middot; Quick reply on WhatsApp</span></div></div></section>';
+
     root.innerHTML =
       '<div class="mr-spot" aria-hidden="true"></div><div class="mr-progress" id="mr-prog"></div>' +
       '<header class="mr-nav"><a href="#top" class="mr-brand">' + logo() + '<span>' + esc(s.name) + '</span></a><nav>' +
@@ -68,6 +83,7 @@
       '<div class="mr-hero-copy"><p class="mr-kicker">' + esc(L(s.role)) + '</p><h1><span class="mr-line">' + letters('Mohamed') + '</span><span class="mr-line">' + letters('Ragab') + '</span></h1><p class="mr-ar-hero" dir="rtl">' + esc(s.nameAr) + '</p><p class="mr-hello">' + esc(L(s.tagline)) + '</p>' +
       '<div class="mr-cta"><a class="mr-btn" href="#work">' + t.view + '</a><a class="mr-btn mr-btn-ghost" href="https://wa.me/201154871814" target="_blank" rel="noopener">' + t.hire + '</a></div></div>' +
       '<div class="mr-float" aria-hidden="true">' + floats + '</div><div class="mr-scroll"><span></span>' + t.by + '</div></section>' +
+      svcHtml +
       '<div class="mr-marquee" aria-hidden="true"><div>' + marquee + '</div></div>' +
       '<section id="reviews" class="mr-reviews" aria-label="' + esc(t.reviews) + '"><style>@keyframes mrrv{to{transform:translateX(-50%)}}#reviews{overflow:hidden;padding:30px 0 10px}#reviews .mr-rv-track{display:flex;direction:ltr;gap:18px;width:max-content;animation:mrrv 150s linear infinite}#reviews:hover .mr-rv-track{animation-play-state:paused}#reviews .mr-rvc{flex:0 0 340px;box-sizing:border-box;margin:0;padding:22px 24px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);direction:rtl;text-align:right;white-space:normal}#reviews .mr-rvc blockquote{margin:0 0 12px;font-size:16px;line-height:1.7}#reviews .mr-rvc figcaption{font-size:14px;opacity:.7}@media(max-width:600px){#reviews .mr-rvc{flex-basis:280px}}@media(prefers-reduced-motion:reduce){#reviews{overflow-x:auto}#reviews .mr-rv-track{animation:none}}</style><div class="mr-rv-track">' + rvm + rvm.replace(/<figure /g, '<figure aria-hidden="true" ') + '</div></section>' +
       '<section class="mr-stats" data-rv>' + stats + '</section>' +
