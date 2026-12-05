@@ -20,7 +20,8 @@
       stats: ['Proyectos realizados', 'Años en diseño de marketing', 'Muestras de vídeo', 'Opiniones de clientes'], lang: 'ES', menu: ['Trabajo', 'ZAIN ARENA', 'Vídeos', 'Opiniones', 'Contacto'], by: 'Scroll', zainBtn: 'Visitar la web de la app', zainPlay: 'Descargar en Google Play', close: 'Cerrar' }
   };
   var LANGS = ['ar', 'en', 'es'];
-  var lang = LANGS.indexOf(localStorage.getItem('mr-lang')) >= 0 ? localStorage.getItem('mr-lang') : 'en';
+  var urlLang = (location.search.match(/[?&]lang=(ar|en|es)(?:&|$)/) || [])[1];
+  var lang = urlLang || (LANGS.indexOf(localStorage.getItem('mr-lang')) >= 0 ? localStorage.getItem('mr-lang') : 'en');
   var data, root = document.getElementById('app');
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
