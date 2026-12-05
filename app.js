@@ -79,13 +79,13 @@
       chips: ['Identidad visual', 'Diseño para redes', 'Paquete mensual', 'Edición de vídeo', 'Paquete combinado', 'Campaña de perfil', 'Impresión', 'Gestión de páginas', 'Apps y webs'] }
   };
   function bannerHtml(d) {
-    var b = BAN[lang] || BAN.en;
+    var b = (window.__BAN && window.__BAN[lang]) || BAN[lang] || BAN.en; var WAx = window.__WA || WA, FBx = window.__FB || FB;
     var tiles = [];
     (d.projects || []).forEach(function (p) { var im = (p.images || [])[0]; if (im && tiles.length < 6) tiles.push(im); });
     var art = tiles.map(function (src, i) { return '<figure class="mr-ban-tile" style="--i:' + i + '"><img src="' + esc(safeUrl(src)) + '" alt="" loading="lazy"></figure>'; }).join('');
     return '<section id="services" class="mr-ban"><div class="mr-ban-in"><div class="mr-ban-copy"><p class="mr-ban-kicker">' + esc(b.kicker) + '</p><h2>' + esc(b.title) + '</h2><p class="mr-ban-sub">' + esc(b.sub) + '</p>' +
-      '<div class="mr-ban-cta"><a class="mr-btn mr-ban-btn" href="' + WA + '?text=' + encodeURIComponent(lang === 'ar' ? 'أهلاً محمد، شفت الموقع وعايز أعرف تفاصيل الباقات والأسعار' : 'Hi Mohamed, I saw your site and I would like to know your packages and prices') + '" target="_blank" rel="noopener">' + esc(b.cta) + '</a>' +
-      '<a class="mr-btn mr-btn-ghost" href="' + FB + '" target="_blank" rel="noopener">' + esc(b.fb) + ' &#8599;</a></div></div>' +
+      '<div class="mr-ban-cta"><a class="mr-btn mr-ban-btn" href="' + WAx + '?text=' + encodeURIComponent(lang === 'ar' ? 'أهلاً محمد، شفت الموقع وعايز أعرف تفاصيل الباقات والأسعار' : 'Hi Mohamed, I saw your site and I would like to know your packages and prices') + '" target="_blank" rel="noopener">' + esc(b.cta) + '</a>' +
+      '<a class="mr-btn mr-btn-ghost" href="' + FBx + '" target="_blank" rel="noopener">' + esc(b.fb) + ' &#8599;</a></div></div>' +
       '<div class="mr-ban-art" aria-hidden="true">' + art + '</div></div><ul class="mr-ban-chips">' + b.chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></section>';
   }
 
@@ -142,7 +142,7 @@
     var preview = /[?&]preview=1/.test(location.search), cached = null;
     if (preview) { try { cached = JSON.parse(localStorage.getItem('mr-preview-data')); } catch (e) {} }
     if (cached) { data = cached; render(); return; }
-    fetch('data.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { data = j; if (/[?&]ui=1/.test(location.search)) { try { if (j.ui) { ['en','ar','es'].forEach(function (k) { if (j.ui[k]) for (var kk in j.ui[k]) T[k][kk] = j.ui[k][kk]; }); } if (j.banner) { ['en','ar','es'].forEach(function (k) { if (j.banner[k]) for (var kk in j.banner[k]) BAN[k][kk] = j.banner[k][kk]; }); } if (j.links) { if (j.links.whatsapp) WA = j.links.whatsapp; if (j.links.facebook) FB = j.links.facebook; } } catch (e) { document.title = 'MERR ' + (e && e.message); } } return fetch('vthumbs.json').then(function (r) { return r.json(); }).catch(function () { return {}; }); }).then(function (th) { data.videos.forEach(function (v) { if (!v.thumb && th[v.id]) v.thumb = th[v.id]; }); render(); }).catch(function (e) { document.title = 'MERR ' + (e && (e.message || e)); root.innerHTML = '<p style="padding:40px;color:#fff">Could not load data.json</p>'; });
+    fetch('data.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { data = j; if (/[?&]ui=1/.test(location.search)) { if (j.ui) { ['en','ar','es'].forEach(function (k) { if (j.ui[k]) for (var kk in j.ui[k]) T[k][kk] = j.ui[k][kk]; }); } if (j.banner) window.__BAN = j.banner; if (j.links) { if (j.links.whatsapp) window.__WA = j.links.whatsapp; if (j.links.facebook) window.__FB = j.links.facebook; } } return fetch('vthumbs.json').then(function (r) { return r.json(); }).catch(function () { return {}; }); }).then(function (th) { data.videos.forEach(function (v) { if (!v.thumb && th[v.id]) v.thumb = th[v.id]; }); render(); }).catch(function () { root.innerHTML = '<p style="padding:40px;color:#fff">Could not load data.json</p>'; });
   }
   load();
 })();
