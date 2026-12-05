@@ -64,3 +64,77 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+
+/* --- Web Push: تفعيل إشعارات الموقع --- */
+(function () {
+  'use strict';
+  var API = 'https://ggfszanqfmipjusvmyta.supabase.co/functions/v1/admin-api';
+  var SB = 'https://ggfszanqfmipjusvmyta.supabase.co';
+  var SBKEY = 'sb_publishable_e9vphZwluitGN0wxdQkEGQ_d9tN4Ikg';
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+
+  function b64ToU8(s) {
+    var pad = '='.repeat((4 - s.length % 4) % 4);
+    var b = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    var a = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return a;
+  }
+
+  function hide(btn) { if (btn && btn.parentNode) btn.parentNode.removeChild(btn); }
+
+  function makeBtn(onClick) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = '🔔 فعّل الإشعارات';
+    b.setAttribute('style', 'position:fixed;bottom:16px;left:16px;z-index:9999;background:#d6b25e;color:#10161f;border:0;border-radius:99px;padding:10px 16px;font:600 14px system-ui,Tahoma,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer');
+    b.onclick = onClick;
+    document.body.appendChild(b);
+    return b;
+  }
+
+  function register() {
+    return navigator.serviceWorker.register('/sw.js').then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (sub) {
+        if (sub) return { ok: true, already: true };
+        return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'vapid' }) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (!j.key) throw new Error('no key');
+            return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(j.key) });
+          })
+          .then(function (sub) {
+            var json = sub.toJSON();
+            return fetch(SB + '/rest/v1/push_subscriptions', {
+              method: 'POST',
+              headers: { apikey: SBKEY, Authorization: 'Bearer ' + SBKEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+              body: JSON.stringify([{ endpoint: json.endpoint, keys: json.keys, site: 'port' }])
+            }).then(function (r) {
+              if (!r.ok) throw new Error('db ' + r.status);
+              return { ok: true };
+            });
+          });
+      });
+    });
+  }
+
+  function init() {
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'granted') {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+      return;
+    }
+    if (Notification.permission === 'denied') return;
+    var btn = makeBtn(function () {
+      btn.disabled = true;
+      btn.textContent = 'بيفعّل…';
+      Notification.requestPermission().then(function (p) {
+        if (p !== 'granted') { btn.textContent = 'الإشعارات مرفوضة من المتصفح'; return; }
+        register().then(function () { hide(btn); })
+          .catch(function (e) { btn.disabled = false; btn.textContent = 'مش قادر يفعّل (' + (e && e.message ? e.message : 'خطأ') + ')'; });
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
