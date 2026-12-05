@@ -12,9 +12,15 @@
       reel: 'نماذج فيديو', reelSub: 'كشف علامات وأفلام قصيرة. اضغط على أي فيديو لتشغيله.', reelBtn: 'افتح الفولدر كامل',
       reviews: 'كلام العملاء', reviewsSub: 'تعليقات حقيقية من بوست ريفيوهات العملاء على فيسبوك، بنصها.', reviewsBtn: 'اقراها على فيسبوك',
       contactBtn: 'كلمني على بيهانس', contact: 'خلينا نبني شغلك.', contactText: 'احكيلي عن علامتك. شعارات، هوية، تصميمات سوشيال، إعلانات ومونتاج.',
-      stats: ['مشروع منفذ', 'سنين في تصميم التسويق', 'نموذج فيديو', 'تقييم عميل'], lang: 'EN', menu: ['الشغل', 'ZAIN ARENA', 'الفيديو', 'الآراء', 'تواصل'], by: 'انزل', zainBtn: 'افتح موقع التطبيق', zainPlay: 'حمّل التطبيق من جوجل بلاي', close: 'إغلاق' }
+      stats: ['مشروع منفذ', 'سنين في تصميم التسويق', 'نموذج فيديو', 'تقييم عميل'], lang: 'EN', menu: ['الشغل', 'ZAIN ARENA', 'الفيديو', 'الآراء', 'تواصل'], by: 'انزل', zainBtn: 'افتح موقع التطبيق', zainPlay: 'حمّل التطبيق من جوجل بلاي', close: 'إغلاق' },
+    es: { view: 'Ver el trabajo', hire: 'Contrátame', work: 'Trabajos seleccionados', workSub: 'Diecisiete marcas, cada una con sus colores.', allWork: 'Todos los proyectos en Behance', allSub: 'Todos los proyectos de mi perfil de Behance, los más nuevos primero.', more: 'Ver más', about: 'Sobre mí', open: 'Abrir en Behance',
+      reel: 'Muestras de vídeo', reelSub: 'Presentaciones de marca y piezas cortas.', reelBtn: 'Abrir la carpeta completa',
+      reviews: 'Lo que dicen los clientes', reviewsSub: 'Comentarios reales de clientes en Facebook.', reviewsBtn: 'Leerlos en Facebook',
+      contactBtn: 'Escríbeme en Behance', contact: 'Construyamos la tuya.', contactText: 'Cuéntame sobre tu marca. Logotipos, identidad, diseño para redes, anuncios y edición.',
+      stats: ['Proyectos realizados', 'Años en diseño de marketing', 'Muestras de vídeo', 'Opiniones de clientes'], lang: 'ES', menu: ['Trabajo', 'ZAIN ARENA', 'Vídeos', 'Opiniones', 'Contacto'], by: 'Scroll', zainBtn: 'Visitar la web de la app', zainPlay: 'Descargar en Google Play', close: 'Cerrar' }
   };
-  var lang = (localStorage.getItem('mr-lang') || 'en');
+  var LANGS = ['ar', 'en', 'es'];
+  var lang = LANGS.indexOf(localStorage.getItem('mr-lang')) >= 0 ? localStorage.getItem('mr-lang') : 'en';
   var data, root = document.getElementById('app');
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -31,7 +37,7 @@
     var t = T[lang];
     var imgs = (p.images || []).map(safeUrl);
     var strip = imgs.slice(1).map(function (s, i) { return '<button type="button" class="mr-thumb" style="animation-delay:' + (i * 0.4) + 's" data-lb="' + esc(s) + '"><img src="' + esc(s) + '" alt="' + esc(p.en) + ' ' + (i + 2) + '" loading="lazy"></button>'; }).join('');
-    return '<section class="mr-chapter" id="' + esc(p.id) + '" data-accent="' + color(p.accent, '#d6b25e') + '" data-bg="' + color(p.bg, '#07080b') + '" data-ink="' + color(p.ink, '#f4efe6') + '" style="--c-accent:' + color(p.accent, '#d6b25e') + '">' +
+    return '<section class="mr-chapter" id="' + esc(p.id) + '" data-accent="' + color(p.accent, '#d6b25e') + '" data-bg="' + color(p.bg, '#141a24') + '" data-ink="' + color(p.ink, '#f4efe6') + '" style="--c-accent:' + color(p.accent, '#d6b25e') + '">' +
       '<div class="mr-chapter-num" aria-hidden="true">' + esc(p.num) + '</div>' +
       '<div class="mr-chapter-head" data-rv><span class="mr-chip">' + esc((p.tags || []).join(' · ')) + '</span><h3>' + esc(p.en) + '</h3><p class="mr-ar" dir="rtl">' + esc(p.ar) + '</p><p class="mr-sector">' + esc(L(p.sector)) + '</p><p class="mr-desc">' + esc(L(p.desc)) + '</p>' +
       (p.behance ? '<a class="mr-link" href="' + esc(safeUrl(p.behance)) + '" target="_blank" rel="noopener">' + t.open + ' <span aria-hidden="true">&#8599;</span></a>' : '') + '</div>' +
@@ -61,29 +67,36 @@
     var shotsHtml = shots ? '<div class="mr-shots" data-rv><div class="mr-shots-row">' + shots + '</div><p class="mr-shots-note">' + esc(L(d.zain.shotsNote || {})) + '</p></div>' : '';
     var zainImg = d.zain.image ? '<img class="mr-zain-shot" src="' + esc(safeUrl(d.zain.image)) + '" alt="ZAIN ARENA">' : '<div class="mr-deco" aria-hidden="true"><i></i><i></i><i></i><b></b></div>';
 
-  var svc = [
-    {n:'01', ar:'لوجو وهوية بصرية', en:'Logo & brand identity', d:'شعار وهوية كاملة: ألوان، خطوط، وقواعد استخدام.', de:'Logo, colours, type and usage rules.'},
-    {n:'02', ar:'تصميمات سوشيال ميديا', en:'Social media designs', d:'تصميم بتصميم، أو باقة تصميمات شهرية.', de:'Per design, or a monthly design bundle.'},
-    {n:'03', ar:'باكيج شهري — تصميمات', en:'Monthly social designs package', d:'تصميمات الشهر كله بخطة نشر واضحة.', de:'A full month of designs with a posting plan.'},
-    {n:'04', ar:'باكيج شهري — فيديوهات', en:'Monthly video package', d:'ريلز وفيديوهات قصيرة بمونتاج وموشن.', de:'Reels and short videos, edited with motion.'},
-    {n:'05', ar:'الباكيج المدمج', en:'Combined package', d:'التصميمات والفيديوهات مع بعض، بخصم.', de:'Designs and videos together, at a discount.'},
-    {n:'06', ar:'بروفايل كامبين', en:'Profile campaign', d:'تجهيز البروفايل من الصفر: غلاف، هايلايت، وأول سلسلة نشرات.', de:'Cover, highlights and a first content series.'},
-    {n:'07', ar:'مطبوعات', en:'Print & stationery', d:'ليتر هيد، بيزنس كارد، فلاير، ختم، وأي مطبوعات.', de:'Letterhead, business cards, flyers, stamps, any print.'},
-    {n:'08', ar:'إدارة صفحات شهرية', en:'Monthly page management', d:'إدارة الصفحة شهر بشهر: خطة، نشر، وردود.', de:'Month by month: plan, publish and replies.'}
-  ];
-  var svcHtml = '<section id="services" class="mr-svc"><div class="mr-svc-in"><div class="mr-svc-head"><p class="mr-svc-kicker">Services &middot; الخدمات</p><h2>كل حاجة تخص الدعاية والإعلان والسوشيال ميديا</h2><p class="mr-svc-sub">Everything advertising, design and social media — eight things, in one place.</p></div><ol class="mr-svc-grid">' +
-    svc.map(function (x) { return '<li data-rv><span class="mr-svc-n">' + x.n + '</span><div><h3>' + x.ar + ' <em>' + x.en + '</em></h3><p>' + x.d + ' <span>' + x.de + '</span></p></div></li>'; }).join('') +
-    '</ol><div class="mr-svc-cta"><a class="mr-btn mr-svc-btn" href="https://wa.me/201154871814?text=' + encodeURIComponent('أهلاً محمد، شفت الموقع وعايز أعرف تفاصيل الباقات والأسعار') + '" target="_blank" rel="noopener">كلمنا على واتساب &middot; احجز معانا</a><span class="mr-svc-note">رد سريع على واتساب &middot; Quick reply on WhatsApp</span></div></div></section>';
+  var FB = 'https://www.facebook.com/profile.php?id=61581553710773';
+  var WA = 'https://wa.me/201154871814';
+  var BAN = {
+    ar: { kicker: 'الخدمات', title: 'إحنا بنعمل كل حاجة تخص الدعاية والإعلان والسوشيال ميديا', sub: 'من اللوجو والهوية البصرية، لتصميمات السوشيال الشهرية، للفيديوهات والمونتاج، للمطبوعات، وإدارة صفحاتك شهر بشهر — كله في مكان واحد.', cta: 'كلمنا · احجز معانا', fb: 'زوروا صفحتنا على فيسبوك',
+      chips: ['هوية بصرية', 'تصميمات سوشيال ميديا', 'باكيج شهري', 'فيديوهات ومونتاج', 'الباكيج المدمج', 'بروفايل كامبين', 'مطبوعات', 'إدارة صفحات شهرية'] },
+    en: { kicker: 'Services', title: 'Everything advertising, design and social media', sub: 'Logo and brand identity, monthly social designs, video editing, print, and month-by-month page management — all in one place.', cta: 'Talk to me · Book now', fb: 'Visit my Facebook page',
+      chips: ['Brand identity', 'Social media design', 'Monthly package', 'Video editing', 'Combined package', 'Profile campaign', 'Print & stationery', 'Page management'] },
+    es: { kicker: 'Servicios', title: 'Todo en publicidad, diseño y redes sociales', sub: 'Logotipo e identidad visual, diseño mensual para redes, edición de vídeo, impresión y gestión de páginas mes a mes — todo en un solo lugar.', cta: 'Hablemos · Reserva ahora', fb: 'Visita mi página de Facebook',
+      chips: ['Identidad visual', 'Diseño para redes', 'Paquete mensual', 'Edición de vídeo', 'Paquete combinado', 'Campaña de perfil', 'Impresión', 'Gestión de páginas'] }
+  };
+  function bannerHtml(d) {
+    var b = BAN[lang] || BAN.en;
+    var tiles = [];
+    (d.projects || []).forEach(function (p) { var im = (p.images || [])[0]; if (im && tiles.length < 6) tiles.push(im); });
+    var art = tiles.map(function (src, i) { return '<figure class="mr-ban-tile" style="--i:' + i + '"><img src="' + esc(safeUrl(src)) + '" alt="" loading="lazy"></figure>'; }).join('');
+    return '<section id="services" class="mr-ban"><div class="mr-ban-in"><div class="mr-ban-copy"><p class="mr-ban-kicker">' + esc(b.kicker) + '</p><h2>' + esc(b.title) + '</h2><p class="mr-ban-sub">' + esc(b.sub) + '</p>' +
+      '<div class="mr-ban-cta"><a class="mr-btn mr-ban-btn" href="' + WA + '?text=' + encodeURIComponent(lang === 'ar' ? 'أهلاً محمد، شفت الموقع وعايز أعرف تفاصيل الباقات والأسعار' : 'Hi Mohamed, I saw your site and I would like to know your packages and prices') + '" target="_blank" rel="noopener">' + esc(b.cta) + '</a>' +
+      '<a class="mr-btn mr-btn-ghost" href="' + FB + '" target="_blank" rel="noopener">' + esc(b.fb) + ' &#8599;</a></div></div>' +
+      '<div class="mr-ban-art" aria-hidden="true">' + art + '</div></div><ul class="mr-ban-chips">' + b.chips.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></section>';
+  }
 
     root.innerHTML =
       '<div class="mr-spot" aria-hidden="true"></div><div class="mr-progress" id="mr-prog"></div>' +
       '<header class="mr-nav"><a href="#top" class="mr-brand">' + logo() + '<span>' + esc(s.name) + '</span></a><nav>' +
-      ['#work', '#zain', '#reel', '#reviews', '#contact'].map(function (h, i) { return '<a href="' + h + '">' + t.menu[i] + '</a>'; }).join('') + '</nav><button type="button" class="mr-lang" id="mr-lang">' + t.lang + '</button></header>' +
-      '<section class="mr-hero" id="top" data-accent="#d6b25e" data-bg="#07080b" data-ink="#f4efe6"><div class="mr-orb mr-orb-a"></div><div class="mr-orb mr-orb-b"></div>' +
+      ['#work', '#zain', '#reel', '#reviews', '#contact'].map(function (h, i) { return '<a href="' + h + '">' + t.menu[i] + '</a>'; }).join('') + '</nav><div class="mr-langs" role="group" aria-label="Language">' + LANGS.map(function (l) { return '<button type="button" class="mr-lang' + (l === lang ? ' is-on' : '') + '" data-lang="' + l + '">' + l.toUpperCase() + '</button>'; }).join('') + '</div></header>' +
+      '<section class="mr-hero" id="top" data-accent="#d6b25e" data-bg="#141a24" data-ink="#f4efe6"><div class="mr-orb mr-orb-a"></div><div class="mr-orb mr-orb-b"></div>' +
       '<div class="mr-hero-copy"><p class="mr-kicker">' + esc(L(s.role)) + '</p><h1><span class="mr-line">' + letters('Mohamed') + '</span><span class="mr-line">' + letters('Ragab') + '</span></h1><p class="mr-ar-hero" dir="rtl">' + esc(s.nameAr) + '</p><p class="mr-hello">' + esc(L(s.tagline)) + '</p>' +
       '<div class="mr-cta"><a class="mr-btn" href="#work">' + t.view + '</a><a class="mr-btn mr-btn-ghost" href="https://wa.me/201154871814" target="_blank" rel="noopener">' + t.hire + '</a></div></div>' +
       '<div class="mr-float" aria-hidden="true">' + floats + '</div><div class="mr-scroll"><span></span>' + t.by + '</div></section>' +
-      svcHtml +
+      bannerHtml(d) +
       '<div class="mr-marquee" aria-hidden="true"><div>' + marquee + '</div></div>' +
       '<section id="reviews" class="mr-reviews" aria-label="' + esc(t.reviews) + '"><style>@keyframes mrrv{to{transform:translateX(-50%)}}#reviews{overflow:hidden;padding:30px 0 10px}#reviews .mr-rv-track{display:flex;direction:ltr;gap:18px;width:max-content;animation:mrrv 150s linear infinite}#reviews:hover .mr-rv-track{animation-play-state:paused}#reviews .mr-rvc{flex:0 0 340px;box-sizing:border-box;margin:0;padding:22px 24px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);direction:rtl;text-align:right;white-space:normal}#reviews .mr-rvc blockquote{margin:0 0 12px;font-size:16px;line-height:1.7}#reviews .mr-rvc figcaption{font-size:14px;opacity:.7}@media(max-width:600px){#reviews .mr-rvc{flex-basis:280px}}@media(prefers-reduced-motion:reduce){#reviews{overflow-x:auto}#reviews .mr-rv-track{animation:none}}</style><div class="mr-rv-track">' + rvm + rvm.replace(/<figure /g, '<figure aria-hidden="true" ') + '</div></section>' +
       '<section class="mr-stats" data-rv>' + stats + '</section>' +
@@ -98,7 +111,7 @@
   }
 
   function bind() {
-    document.getElementById('mr-lang').onclick = function () { lang = lang === 'en' ? 'ar' : 'en'; localStorage.setItem('mr-lang', lang); render(); window.scrollTo(0, 0); };
+    root.querySelectorAll('.mr-lang[data-lang]').forEach(function (b) { b.onclick = function () { lang = b.getAttribute('data-lang'); localStorage.setItem('mr-lang', lang); render(); window.scrollTo(0, 0); }; });
     var dlg = document.getElementById('mr-dlg'), body = document.getElementById('mr-dlg-body');
     dlg.querySelector('.mr-x').onclick = function () { dlg.close(); };
     dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
