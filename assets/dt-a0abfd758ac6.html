@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0d1422">
+<title>تسويق الدومينات</title>
+<style>
+:root{--bg:#0d1422;--bg2:#121b2e;--card:#16203a;--line:#243252;--gold:#d6b25e;--txt:#e8edf7;--mut:#8fa0bd;--ok:#3fbf8f;--warn:#e8a33d;--bad:#e2586b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:15px}
+body{padding-bottom:76px}
+a{color:var(--gold);text-decoration:none}
+.wrap{max-width:680px;margin:0 auto;padding:0 14px}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#0d1422 70%,rgba(13,20,34,.85));border-bottom:1px solid var(--line);padding:12px 0 10px}
+.hrow{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#d6b25e,#8a6d2c);display:flex;align-items:center;justify-content:center;font-weight:800;color:#1b1405;font-size:15px}
+h1{font-size:16px;margin:0;font-weight:700}
+.sub{font-size:11px;color:var(--mut);margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.card h3{margin:0 0 10px;font-size:14px;color:var(--gold);font-weight:700}
+label{display:block;font-size:12px;color:var(--mut);margin:0 0 6px}
+input[type=text],input[type=password],select,textarea{width:100%;background:#0f1829;border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:12px 12px;font-size:15px;font-family:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+button{font-family:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#d6b25e,#b9933f);color:#1b1405;border:0;border-radius:11px;padding:12px 16px;font-weight:800;font-size:14px;width:100%;margin-top:10px}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:600}
+.btn.sm{padding:8px 12px;font-size:12.5px;width:auto;margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#0f1829;color:var(--txt);border-radius:999px;padding:8px 12px;font-size:13px}
+.chip.on{border-color:var(--gold);background:rgba(214,178,94,.14);color:var(--gold);font-weight:700}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(36,50,82,.8);font-size:13.5px}
+.kv:last-child{border-bottom:0}
+.kv b{font-weight:600;color:var(--mut);font-size:12.5px}
+.kv span{text-align:left;word-break:break-word}
+.bar{height:7px;background:#0f1829;border-radius:6px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#d6b25e,#8a6d2c)}
+.bar.g>i{background:linear-gradient(90deg,#3fbf8f,#1f7a5a)}
+.bar.r>i{background:linear-gradient(90deg,#e2586b,#8e2f3e)}
+.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:999px;background:#0f1829;border:1px solid var(--line);color:var(--mut);margin:2px 2px 0 0}
+.tag.ok{color:var(--ok);border-color:rgba(63,191,143,.4)}
+.tag.warn{color:var(--warn);border-color:rgba(232,163,61,.4)}
+.tag.bad{color:var(--bad);border-color:rgba(226,88,107,.4)}
+.big{font-size:26px;font-weight:800;color:var(--gold)}
+.mut{color:var(--mut);font-size:12px;line-height:1.7}
+.lead{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#0f1829}
+.lead .t{font-weight:700;font-size:13.5px;margin-bottom:4px;word-break:break-word}
+.lead .u{font-size:11px;color:var(--mut);word-break:break-all;direction:ltr;text-align:left}
+.lead .sn{font-size:12px;color:#b9c6dc;margin:6px 0;line-height:1.6}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0b111d;border-top:1px solid var(--line);display:flex;z-index:30}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:10px 0 12px;font-size:11.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button.on{color:var(--gold)}
+nav button i{font-size:17px;font-style:normal;line-height:1}
+.spin{width:16px;height:16px;border:2px solid rgba(27,20,5,.35);border-top-color:#1b1405;border-radius:50%;animation:s .8s linear infinite;display:inline-block}
+@keyframes s{to{transform:rotate(360deg)}}
+#toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:#1c2843;border:1px solid var(--gold);color:var(--txt);padding:10px 16px;border-radius:11px;font-size:13px;z-index:99;opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1}
+.sec{display:none}
+.sec.on{display:block}
+.hero{background:linear-gradient(135deg,rgba(214,178,94,.16),rgba(214,178,94,0));border:1px solid rgba(214,178,94,.35);border-radius:14px;padding:14px;margin:12px 0}
+.hero .n{font-size:15px;font-weight:800;direction:ltr;text-align:left;word-break:break-all}
+details{margin-top:8px}
+summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
+.hr{height:1px;background:var(--line);margin:12px 0}
+.copy{background:#0f1829;border:1px solid var(--line);color:var(--gold);border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="gate">
+  <div style="height:60px"></div>
+  <div style="text-align:center">
+    <div class="logo" style="margin:0 auto 12px;width:52px;height:52px;border-radius:15px;font-size:20px">DT</div>
+    <h1 style="font-size:19px">تسويق الدومينات</h1>
+    <div class="sub" style="margin-top:6px">تحليل الدومين + جلب عملاء + رسالة بيع</div>
+  </div>
+  <div class="card" style="margin-top:22px">
+    <label>الباسورد</label>
+    <input type="password" id="pw" placeholder="••••••••" autocomplete="current-password">
+    <button class="btn" id="loginBtn">دخول</button>
+    <div class="mut" id="gateErr" style="color:var(--bad);margin-top:8px"></div>
+  </div>
+  <div class="mut" style="text-align:center;margin-top:10px">الأداة دي لمحمد رجب بس. لو نسيت الباسورد كلم المساعد.</div>
+</div>
+
+<div id="app" style="display:none">
+<header>
+  <div class="wrap hrow">
+    <div class="logo">DT</div>
+    <div style="flex:1">
+      <h1>تسويق الدومينات</h1>
+      <div class="sub" id="hdrSub">تحليل • عملاء • رسالة</div>
+    </div>
+    <button class="copy" id="logout">خروج</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- تحليل -->
+  <section class="sec on" id="s-analyze">
+    <div class="card">
+      <label>اسم الدومين</label>
+      <input type="text" id="dom" placeholder="example.com" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <button class="btn" id="goAnalyze">حلّل الدومين</button>
+      <div class="mut" id="aStatus" style="margin-top:8px"></div>
+    </div>
+    <div id="aOut"></div>
+  </section>
+
+  <!-- عملاء -->
+  <section class="sec" id="s-leads">
+    <div class="card">
+      <label>الدومين اللي بتبيعه</label>
+      <input type="text" id="dom2" placeholder="example.com" inputmode="url" autocapitalize="none" spellcheck="false">
+      <label style="margin-top:12px">عايز تجيب إيه؟</label>
+      <div class="row" id="kinds">
+        <button class="chip on" data-k="email">إيميلات</button>
+        <button class="chip on" data-k="whatsapp">واتساب</button>
+        <button class="chip on" data-k="linkedin">لينكدإن</button>
+        <button class="chip" data-k="instagram">إنستجرام</button>
+        <button class="chip" data-k="facebook">فيسبوك</button>
+      </div>
+      <label style="margin-top:12px">السوق / البلد (اختياري)</label>
+      <input type="text" id="market" placeholder="مثال: Egypt / Nigeria / Saudi Arabia">
+      <button class="btn" id="goLeads">هاتلي عملاء</button>
+      <div class="mut" id="lStatus" style="margin-top:8px"></div>
+    </div>
+    <div id="lOut"></div>
+  </section>
+
+  <!-- رسالة -->
+  <section class="sec" id="s-msg">
+    <div class="card">
+      <label>الدومين</label>
+      <input type="text" id="dom3" placeholder="example.com" inputmode="url" autocapitalize="none" spellcheck="false">
+      <label style="margin-top:12px">اللغة</label>
+      <div class="row">
+        <button class="chip on" data-lang="ar" id="langAr">عربي</button>
+        <button class="chip" data-lang="en" id="langEn">English</button>
+      </div>
+      <button class="btn" id="goMsg">اكتب الرسالة</button>
+      <div class="mut" id="mStatus" style="margin-top:8px"></div>
+    </div>
+    <div id="mOut"></div>
+  </section>
+
+  <!-- محفوظ -->
+  <section class="sec" id="s-saved">
+    <div class="card">
+      <h3>الدومينات اللي حللتها</h3>
+      <div id="savedList" class="mut">لسه مفيش حاجة.</div>
+    </div>
+  </section>
+
+</div>
+
+<nav>
+  <button class="on" data-tab="analyze"><i>🔍</i>تحليل</button>
+  <button data-tab="leads"><i>👥</i>عملاء</button>
+  <button data-tab="msg"><i>✉️</i>رسالة</button>
+  <button data-tab="saved"><i>🗂️</i>محفوظ</button>
+</nav>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+  var API='https://ggfszanqfmipjusvmyta.supabase.co/functions/v1/domain-tool';
+  var PW='', REPORT=null, LEADS=[], LASTMSG='', LANG='ar';
+  var $=function(s){return document.querySelector(s)};
+  var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+
+  function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},2200)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
+  function copy(txt){
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('اتنسخ')},function(){fallback()})}
+    else fallback();
+    function fallback(){var a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('اتنسخ')}catch(e){toast('مقدرتش أنسخ')}document.body.removeChild(a)}
+  }
+  function api(body,ms){
+    var c=new AbortController(), to=setTimeout(function(){c.abort()},ms||120000);
+    body.password=PW;
+    return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:c.signal})
+      .then(function(r){return r.text().then(function(t){
+        clearTimeout(to);
+        var j={};try{j=JSON.parse(t)}catch(e){j={error:'bad response',raw:t.slice(0,200)}}
+        if(r.status===401){logout();throw new Error('auth')}
+        if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+        return j;
+      })})
+      .catch(function(e){clearTimeout(to);throw e});
+  }
+  function login(){
+    var pw=$('#pw').value.trim();
+    if(!pw){$('#gateErr').textContent='اكتب الباسورد';return}
+    $('#loginBtn').innerHTML='<span class="spin"></span>';
+    fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'status'})})
+      .then(function(r){return r.json()})
+      .then(function(j){
+        if(j.setup===false){$('#gateErr').textContent='الأداة لسه مش متظبطة';$('#loginBtn').textContent='دخول';return}
+        PW=pw;
+        return api({action:'analyze',domain:'example.com'},60000).then(function(){
+          localStorage.setItem('dt_pw',pw);start();
+        });
+      })
+      .catch(function(e){
+        if(e.message==='auth'){$('#gateErr').textContent='الباسورد غلط';PW=''}
+        else{$('#gateErr').textContent='مشكلة في الاتصال: '+e.message}
+        $('#loginBtn').textContent='دخول';
+      });
+  }
+  function start(){
+    $('#gate').style.display='none';$('#app').style.display='block';
+    var saved=localStorage.getItem('dt_last');if(saved){try{$('#dom').value=JSON.parse(saved).domain||'';$('#dom2').value=$('#dom').value;$('#dom3').value=$('#dom').value}catch(e){}}
+    renderSaved();
+  }
+  function logout(){localStorage.removeItem('dt_pw');PW='';$('#gate').style.display='block';$('#app').style.display='none';$('#loginBtn').textContent='دخول'}
+  $('#loginBtn').onclick=login;
+  $('#pw').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
+  $('#logout').onclick=logout;
+
+  // tabs
+  $$('nav button').forEach(function(b){
+    b.onclick=function(){
+      $$('nav button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+      $$('.sec').forEach(function(s){s.classList.remove('on')});
+      $('#s-'+b.dataset.tab).classList.add('on');
+      window.scrollTo(0,0);
+      if(b.dataset.tab==='saved')renderSaved();
+    }
+  });
+
+  // kinds
+  var KINDS={email:1,whatsapp:1,linkedin:1,instagram:0,facebook:0};
+  $$('#kinds .chip').forEach(function(c){
+    c.onclick=function(){c.classList.toggle('on');KINDS[c.dataset.k]=c.classList.contains('on')?1:0}
+  });
+  $$('[data-lang]').forEach(function(b){
+    b.onclick=function(){$$('[data-lang]').forEach(function(x){x.classList.remove('on')});b.classList.add('on');LANG=b.dataset.lang;if(LASTMSG)renderMsg()}
+  });
+
+  function fmtDate(s){if(!s)return '—';var d=new Date(s);if(isNaN(d))return String(s).slice(0,10);return d.toLocaleDateString('ar-EG',{year:'numeric',month:'short',day:'numeric'})}
+
+  function renderAnalysis(rep){
+    REPORT=rep;
+    var n=rep.name||{}, rd=rep.rdap||{}, wb=rep.wayback||{}, dns=rep.dns||{}, cr=rep.certs||{}, sc=rep.score||{parts:[],total:0,max:0};
+    var h='';
+    h+='<div class="hero"><div class="n">'+esc(rep.domain)+'</div>';
+    h+='<div style="display:flex;align-items:flex-end;gap:10px;margin-top:8px"><div class="big">'+sc.total+'</div><div class="mut">من '+sc.max+' (المتاح مجاناً)</div></div>';
+    h+='<div class="bar"><i style="width:'+(sc.max?Math.round(sc.total/sc.max*100):0)+'%"></i></div>';
+    h+='<div class="mut" style="margin-top:8px">الدرجة محسوبة من البيانات المجانية بس. معايير الباك لينكس والزيارات محتاجة أدوات مدفوعة (تحت).</div></div>';
+
+    h+='<div class="card"><h3>بيانات الاسم</h3>';
+    h+='<div class="kv"><b>الاسم</b><span dir="ltr">'+esc(n.sld||'')+'</span></div>';
+    h+='<div class="kv"><b>الامتداد</b><span dir="ltr">.'+esc(n.tld||'')+'</span></div>';
+    h+='<div class="kv"><b>عدد الحروف</b><span>'+esc(n.chars)+'</span></div>';
+    h+='<div class="kv"><b>شرطات / أرقام</b><span>'+esc(n.hyphens)+' / '+esc(n.digits)+'</span></div>';
+    h+='<div class="kv"><b>سهولة النطق</b><span>'+esc(n.pronounce)+'%</span></div>';
+    h+='</div>';
+
+    h+='<div class="card"><h3>التسجيل والملكية</h3>';
+    if(rd.registered===false){h+='<div class="kv"><b>الحالة</b><span class="tag ok">متاح للتسجيل (مش مسجل)</span></div>'}
+    else{
+      h+='<div class="kv"><b>تاريخ التسجيل</b><span>'+fmtDate(rd.created)+'</span></div>';
+      h+='<div class="kv"><b>العمر</b><span>'+(rep.ageYears==null?'—':rep.ageYears+' سنة')+'</span></div>';
+      h+='<div class="kv"><b>تاريخ الانتهاء</b><span>'+fmtDate(rd.expires)+'</span></div>';
+      h+='<div class="kv"><b>المسجّل (Registrar)</b><span dir="ltr">'+esc(rd.registrar||'—')+'</span></div>';
+      if(rd.status&&rd.status.length)h+='<div class="kv"><b>الحالة</b><span dir="ltr">'+esc(rd.status.join(', '))+'</span></div>';
+    }
+    h+='</div>';
+
+    h+='<div class="card"><h3>DNS والموقع</h3>';
+    h+='<div class="kv"><b>السيرفر شغال؟</b><span>'+(dns.live?'<span class="tag ok">أيوه فيه A record</span>':'<span class="tag bad">مفيش A record</span>')+'</span></div>';
+    h+='<div class="kv"><b>IP</b><span dir="ltr">'+esc((dns.A||[]).slice(0,3).join(', ')||'—')+'</span></div>';
+    h+='<div class="kv"><b>ميل (MX)</b><span dir="ltr">'+esc((dns.MX||[]).slice(0,2).join(', ')||'—')+'</span></div>';
+    h+='<div class="kv"><b>Nameservers</b><span dir="ltr">'+esc((dns.NS||[]).slice(0,3).join(', ')||'—')+'</span></div>';
+    h+='</div>';
+
+    h+='<div class="card"><h3>تاريخ الموقع (Wayback)</h3>';
+    if(wb.has){
+      h+='<div class="kv"><b>أول أرشيف</b><span>'+esc(String(wb.first||'').slice(0,4))+'</span></div>';
+      h+='<div class="kv"><b>آخر أرشيف</b><span>'+esc(String(wb.last||'').slice(0,4))+'</span></div>';
+      h+='<div class="kv"><b>عدد اللقطات</b><span>'+esc(wb.snapshots)+'</span></div>';
+      if(wb.title)h+='<div class="kv"><b>كان عنوانه</b><span>'+esc(wb.title)+'</span></div>';
+      if(wb.desc)h+='<div class="kv"><b>الوصف القديم</b><span>'+esc(wb.desc)+'</span></div>';
+      if(wb.lang)h+='<div class="kv"><b>اللغة</b><span>'+(wb.lang==='ar'?'عربي':'أجنبي')+'</span></div>';
+      if(wb.spam&&wb.spam.length)h+='<div class="kv"><b>كلمات مشبوهة</b><span class="tag bad">'+esc(wb.spam.join(', '))+'</span></div>';
+      else h+='<div class="kv"><b>محتوى سبام</b><span class="tag ok">مفيش</span></div>';
+      if(wb.niche&&wb.niche.length)h+='<div class="kv"><b>كان متخصص في</b><span>'+esc(wb.niche.join(', '))+'</span></div>';
+    } else h+='<div class="kv"><b>الأرشيف</b><span class="tag warn">مفيش لقطات — يعني غالباً ماكانش عليه موقع</span></div>';
+    if(cr&&cr.count)h+='<div class="kv"><b>شهادات SSL</b><span>'+esc(cr.count)+' شهادة، أولها '+esc(String(cr.first||'').slice(0,10))+'</span></div>';
+    h+='</div>';
+
+    if(rep.suggest&&rep.suggest.length){
+      h+='<div class="card"><h3>الناس بتدوّر على إيه (Google Suggest)</h3>';
+      h+='<div class="row">'+rep.suggest.map(function(s){return '<span class="tag">'+esc(s)+'</span>'}).join('')+'</div>';
+      h+='<div class="mut" style="margin-top:8px">دي اقتراحات بحث جوجل الحقيقية حوالين كلمة الدومين — بتوريك الطلب الموجود.</div></div>';
+    }
+
+    h+='<div class="card"><h3>الدرجة بالتفصيل</h3>';
+    (sc.parts||[]).forEach(function(p){
+      var pc=p.max?Math.round(p.got/p.max*100):0;
+      h+='<div style="margin:10px 0"><div class="kv" style="border:0;padding:0"><b>'+esc(p.label)+'</b><span>'+p.got+' / '+p.max+'</span></div>';
+      h+='<div class="bar '+(pc>=70?'g':pc>=40?'':'r')+'"><i style="width:'+pc+'%"></i></div>';
+      if(p.note)h+='<div class="mut" style="margin-top:4px">'+esc(p.note)+'</div></div>';
+    });
+    h+='</div>';
+
+    if(rep.missing&&rep.missing.length){
+      h+='<div class="card"><h3>مش متاح مجاناً (محتاج أداة مدفوعة)</h3>';
+      rep.missing.forEach(function(m){h+='<div class="kv"><b>'+esc(m.label)+'</b><span class="mut">'+esc(m.why)+'</span></div>'});
+      h+='<div class="mut" style="margin-top:8px">دي معايير مش بتتحسب في الدرجة فوق، عشان مبنخمّنش أرقام.</div></div>';
+    }
+
+    h+='<div class="row" style="margin:12px 0 4px"><button class="btn ghost sm" id="toLeads">هاتلي عملاء للدومين ده</button><button class="btn ghost sm" id="toMsg">اكتب رسالة بيع</button></div>';
+    $('#aOut').innerHTML=h;
+    $('#toLeads').onclick=function(){$('#dom2').value=rep.domain;$$('nav button')[1].click()};
+    $('#toMsg').onclick=function(){$('#dom3').value=rep.domain;$$('nav button')[2].click()};
+    localStorage.setItem('dt_last',JSON.stringify({domain:rep.domain,score:sc.total,max:sc.max,when:Date.now()}));
+    var hist=[];try{hist=JSON.parse(localStorage.getItem('dt_hist')||'[]')}catch(e){}
+    hist=hist.filter(function(x){return x.domain!==rep.domain});
+    hist.unshift({domain:rep.domain,score:sc.total,max:sc.max,when:Date.now()});
+    localStorage.setItem('dt_hist',JSON.stringify(hist.slice(0,40)));
+  }
+
+  $('#goAnalyze').onclick=function(){
+    var d=$('#dom').value.trim();if(!d){toast('اكتب الدومين');return}
+    var b=$('#goAnalyze');b.disabled=true;b.innerHTML='<span class="spin"></span> بيفحص...';
+    $('#aStatus').textContent='بجيب التسجيل من RDAP، الـDNS، أرشيف الويب، والشهادات… (ممكن ياخد 20-40 ثانية)';
+    $('#aOut').innerHTML='';
+    api({action:'analyze',domain:d},110000).then(function(rep){
+      $('#aStatus').textContent='';
+      if(rep.error){toast('خطأ: '+rep.error);return}
+      renderAnalysis(rep);
+    }).catch(function(e){
+      $('#aStatus').textContent='';
+      toast(e.message==='auth'?'الباسورد انتهى، سجّل دخول تاني':'مشكلة: '+e.message);
+    }).then(function(){b.disabled=false;b.textContent='حلّل الدومين'});
+  };
+
+  function leadCard(l,i){
+    var h='<div class="lead">';
+    h+='<div class="t">'+esc(l.title||l.host||l.url)+'</div>';
+    h+='<div class="u">'+esc(l.url)+'</div>';
+    if(l.snippet)h+='<div class="sn">'+esc(l.snippet)+'</div>';
+    var chips=[];
+    if(l.email)chips.push('<span class="tag ok">✉ '+esc(l.email)+'</span>');
+    if(l.wa)chips.push('<span class="tag ok">واتساب '+esc(l.wa)+'</span>');
+    if(l.tel)chips.push('<span class="tag">☎ '+esc(l.tel)+'</span>');
+    if(chips.length)h+='<div style="margin-top:6px">'+chips.join(' ')+'</div>';
+    h+='<div class="row" style="margin-top:8px">';
+    if(l.wa)h+='<a class="copy" href="https://wa.me/'+esc(String(l.wa).replace(/[^0-9]/g,''))+'" target="_blank" rel="noopener">افتح واتساب</a>';
+    if(l.email)h+='<a class="copy" href="mailto:'+esc(l.email)+'">إيميل</a>';
+    if(l.url)h+='<a class="copy" href="'+esc(l.url)+'" target="_blank" rel="noopener">افتح الصفحة</a>';
+    h+='<button class="copy" data-msg="'+i+'">رسالة</button>';
+    h+='</div></div>';
+    return h;
+  }
+
+  $('#goLeads').onclick=function(){
+    var d=$('#dom2').value.trim();if(!d){toast('اكتب الدومين');return}
+    var kinds=Object.keys(KINDS).filter(function(k){return KINDS[k]});
+    if(!kinds.length){toast('اختار نوع واحد على الأقل');return}
+    var b=$('#goLeads');b.disabled=true;b.innerHTML='<span class="spin"></span> بيدوّر...';
+    $('#lStatus').textContent='بدوّر على شركات في نفس المجال، وبقرا مواقعها عشان أطلع إيميلات وأرقام واتساب… (ممكن ياخد دقيقة)';
+    $('#lOut').innerHTML='';
+    api({action:'leads',domain:d,kinds:kinds,market:$('#market').value.trim(),report:(REPORT&&REPORT.domain===d)?REPORT:null},140000)
+      .then(function(r){
+        $('#lStatus').textContent='';
+        LEADS=r.leads||[];
+        if(!LEADS.length){$('#lOut').innerHTML='<div class="card mut">مفيش نتايج المرة دي. جرّب تكتب السوق (مثال: Egypt) أو تغيّر الدومين.</div>';return}
+        var h='<div class="card"><h3>النتيجة: '+LEADS.length+' عميل محتمل</h3><div class="mut">الكلمة اللي بحثت بيها: '+esc(r.keyword||'')+(r.market?' • السوق: '+esc(r.market):'')+'</div>';
+        if(r.notes&&r.notes.length)h+='<div class="mut" style="margin-top:6px">'+esc(r.notes.join(' • '))+'</div>';
+        h+='</div>';
+        LEADS.forEach(function(l,i){h+=leadCard(l,i)});
+        $('#lOut').innerHTML=h;
+        $$('#lOut [data-msg]').forEach(function(btn){
+          btn.onclick=function(){
+            var l=LEADS[+btn.dataset.msg];
+            $('#dom3').value=d;
+            $$('nav button')[2].click();
+            genMsg(l);
+          }
+        });
+      })
+      .catch(function(e){$('#lStatus').textContent='';toast('مشكلة: '+e.message)})
+      .then(function(){b.disabled=false;b.textContent='هاتلي عملاء'});
+  };
+
+  function renderMsg(){
+    var txt=LANG==='ar'?LASTMSG.ar:LASTMSG.en;
+    var h='<div class="card"><h3>الرسالة</h3><textarea id="msgTxt" rows="14" style="line-height:1.8">'+esc(txt)+'</textarea>';
+    h+='<div class="row" style="margin-top:10px"><button class="copy" id="cMsg">انسخ</button>';
+    if(LASTMSG.lead&&LASTMSG.lead.wa)h+='<a class="copy" href="https://wa.me/'+esc(String(LASTMSG.lead.wa).replace(/[^0-9]/g,''))+'?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">ابعت واتساب</a>';
+    if(LASTMSG.lead&&LASTMSG.lead.email)h+='<a class="copy" href="mailto:'+esc(LASTMSG.lead.email)+'?subject='+encodeURIComponent('Domain '+LASTMSG.domain)+'&body='+encodeURIComponent(txt)+'">ابعت إيميل</a>';
+    h+='</div><div class="mut" style="margin-top:8px">راجع الرسالة قبل ما تبعت، وعدّل أي حاجة خاصة بالعميل.</div></div>';
+    $('#mOut').innerHTML=h;
+    $('#cMsg').onclick=function(){copy($('#msgTxt').value)};
+  }
+
+  function genMsg(lead){
+    var d=$('#dom3').value.trim();if(!d){toast('اكتب الدومين');return}
+    var b=$('#goMsg');b.disabled=true;b.innerHTML='<span class="spin"></span>';
+    $('#mStatus').textContent='بكتب الرسالة من بيانات التحليل…';
+    api({action:'message',domain:d,lead:lead||null,report:(REPORT&&REPORT.domain===d)?REPORT:null},110000)
+      .then(function(r){
+        $('#mStatus').textContent='';LASTMSG={ar:r.ar,en:r.en,lead:lead,domain:d};renderMsg();
+      })
+      .catch(function(e){$('#mStatus').textContent='';toast('مشكلة: '+e.message)})
+      .then(function(){b.disabled=false;b.textContent='اكتب الرسالة'});
+  }
+  $('#goMsg').onclick=function(){genMsg(null)};
+
+  function renderSaved(){
+    var hist=[];try{hist=JSON.parse(localStorage.getItem('dt_hist')||'[]')}catch(e){}
+    if(!hist.length){$('#savedList').innerHTML='لسه مفيش حاجة.';return}
+    var h='';
+    hist.forEach(function(x){
+      h+='<div class="kv"><b style="direction:ltr">'+esc(x.domain)+'</b><span>'+x.score+' / '+x.max+'</span></div>';
+    });
+    $('#savedList').innerHTML=h;
+  }
+
+  // auto login
+  var p=localStorage.getItem('dt_pw');
+  if(p){PW=p;api({action:'status'},20000).then(function(){start()}).catch(function(){PW='';localStorage.removeItem('dt_pw')})}
+})();
+</script>
+</body>
+</html>
