@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0d1422">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>تسويق الدومينات</title>
 <style>
 :root{--bg:#0d1422;--bg2:#121b2e;--card:#16203a;--line:#243252;--gold:#d6b25e;--txt:#e8edf7;--mut:#8fa0bd;--ok:#3fbf8f;--warn:#e8a33d;--bad:#e2586b}
@@ -606,6 +609,9 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     h+='</div>';
     var c=a.contact||{};
     h+='<div class="card"><h3>التواصل</h3>';
+    var ibC={email:((c.emails||[])[0]||(meta&&meta.email)||''),phone:((c.tel||[])[0]||(meta&&meta.phone)||''),wa:((c.wa||[])[0]||(meta&&meta.whatsapp)||''),website:a.url};
+    Object.keys(c.social||{}).forEach(function(k){ibC[k]=c.social[k]});
+    h+=iconBar(ibC,'',1);
     var any=false;
     (c.emails||[]).forEach(function(e){any=true;h+='<div class="kv"><b>إيميل</b><span dir="ltr">'+esc(e)+'</span></div>'});
     (c.tel||[]).forEach(function(e){any=true;h+='<div class="kv"><b>تليفون</b><span dir="ltr">'+esc(e)+'</span></div>'});
@@ -726,9 +732,9 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     return DIAL[cc]?DIAL[cc]+d:d;
   }
   function ib(href,ic,lbl,col){return '<a class="ibtn" href="'+esc(href)+'" target="_blank" rel="noopener" title="'+lbl+'" style="background:'+col+'"><span>'+ic+'</span><small>'+lbl+'</small></a>'}
-  function iconBar(c,cc){
+  function iconBar(c,cc,noDfltWa){
     var b='';
-    var w=c.wa||c.whatsapp,wn=waNum(w||c.phone,cc);
+    var w=c.wa||c.whatsapp,wn=waNum(noDfltWa?w:(w||c.phone),cc);
     if(wn)b+=ib('https://wa.me/'+wn,'💬','واتساب','#1f9d55');
     if(c.facebook)b+=ib(/^http/.test(c.facebook)?c.facebook:'https://facebook.com/'+c.facebook.replace(/^@/,''),'f','فيسبوك','#1877f2');
     if(c.instagram)b+=ib(/^http/.test(c.instagram)?c.instagram:'https://instagram.com/'+c.instagram.replace(/^@/,''),'📷','انستجرام','#c13584');
