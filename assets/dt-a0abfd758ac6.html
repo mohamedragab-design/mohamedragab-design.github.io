@@ -591,13 +591,14 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     Object.keys(c.social||{}).forEach(function(k){any=true;h+='<div class="kv"><b>'+esc(k)+'</b><span dir="ltr" style="font-size:11px"><a href="'+esc(c.social[k])+'" target="_blank" rel="noopener">'+esc(c.social[k].replace(/^https?:\/\/(www\.)?/,''))+'</a></span></div>'});
     if(meta&&meta.phone){any=true;h+='<div class="kv"><b>تليفون (الخريطة)</b><span dir="ltr">'+esc(meta.phone)+'</span></div>'}
     if(meta&&meta.email){any=true;h+='<div class="kv"><b>إيميل (الخريطة)</b><span dir="ltr">'+esc(meta.email)+'</span></div>'}
+    if(!(c.emails&&c.emails.length)){h+='<div class="kv"><b>تخمين إيميل (مش مؤكد)</b><span dir="ltr">info@'+esc(a.domain||a.host)+' • contact@'+esc(a.domain||a.host)+'</span></div>'}
     if(!any)h+='<div class="mut">مالقيتش بيانات تواصل في الصفحة الرئيسية. جرّب صفحة Contact يدوي أو LinkedIn.</div>';
     h+='</div>';
     h+='<div class="row" style="margin:10px 0"><button class="btn sm" id="auSave">حفظ في الشيت</button><button class="btn ghost sm" id="auRep">نسخ التقرير</button><button class="btn ghost sm" id="auMsgAr">رسالة عربي</button><button class="btn ghost sm" id="auMsgEn">رسالة English</button></div><div id="auMsgBox"></div>';
     target.innerHTML=h;
     AUD=a;AUDMETA=meta||{};
-    $('#auSave').onclick=function(){saveRow(a,meta);toast('اتحفظ في الشيت')};
-    $('#auRep').onclick=function(){copy(reportText(a,meta))};
+    target.querySelector('#auSave').onclick=function(){saveRow(a,meta);toast('اتحفظ في الشيت')};
+    target.querySelector('#auRep').onclick=function(){copy(reportText(a,meta))};
     function showMsg(l){
       var t=offerMsg(a,meta,l);
       var ph=((a.contact&&a.contact.wa&&a.contact.wa[0])||(meta&&meta.whatsapp)||'').replace(/[^0-9]/g,'');
@@ -606,9 +607,9 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
       if(ph)m+='<a class="copy" target="_blank" rel="noopener" id="offWa" href="https://wa.me/'+ph+'?text='+encodeURIComponent(t)+'">واتساب</a>';
       if(em)m+='<a class="copy" href="mailto:'+esc(em)+'?subject='+encodeURIComponent(l==='en'?'About your website':'بخصوص موقعكم')+'&body='+encodeURIComponent(t)+'">إيميل</a>';
       m+='</div><div class="mut" style="margin-top:6px">راجع الرسالة قبل الإرسال.</div></div>';
-      $('#auMsgBox').innerHTML=m;$('#offCp').onclick=function(){copy($('#offTxt').value)};
+      target.querySelector('#auMsgBox').innerHTML=m;target.querySelector('#offCp').onclick=function(){copy(target.querySelector('#offTxt').value)};
     }
-    $('#auMsgAr').onclick=function(){showMsg('ar')};$('#auMsgEn').onclick=function(){showMsg('en')};
+    target.querySelector('#auMsgAr').onclick=function(){showMsg('ar')};target.querySelector('#auMsgEn').onclick=function(){showMsg('en')};
   }
   function runAudit(url,meta){
     return api({action:'audit',url:url},130000).then(function(a){
@@ -766,29 +767,37 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     var d=rep.domain,h='';
     var v=valuation(rep);
     h+='<div class="card"><h3>تقدير تقريبي للقيمة</h3><div class="big" dir="ltr" style="text-align:right">'+esc(v.band)+'</div><div class="mut" style="margin-top:6px">من قواعد عامة: '+esc(v.why.join(' • ')||'—')+'.<br>ده تقدير مش سعر سوق. الأدق إنك تبص على مبيعات مشابهة في NameBio (تحت).</div></div>';
-    h+='<div id="dnsxBox" class="card"><h3>الاستضافة والإيميل</h3><div class="mut"><span class="spin" style="border-color:rgba(214,178,94,.4);border-top-color:#d6b25e"></span> بيفحص...</div></div>';
-    h+='<div class="card"><h3>أدوات مجانية خارجية للدومين ده</h3><div class="mut" style="margin-bottom:6px">بتفتح في المتصفح. بعضها مجاني جزئياً (بيحتاج حساب أو بيحدّد النتايج).</div>';
-    LINKS.forEach(function(g){
-      h+='<div class="mut" style="margin-top:8px;color:var(--gold)">'+g[0]+'</div><div class="row" style="margin-top:4px">';
-      g[1].forEach(function(l){h+='<a class="copy" target="_blank" rel="noopener" href="'+esc(l[1].replace(/\{d\}/g,encodeURIComponent(d)))+'">'+esc(l[0])+'</a>'});
-      h+='</div>';
-    });
-    h+='</div>';
+    h+='<div id="siteBox"></div><div id="toolsBox"></div>';
+    h+='<div class="card"><h3>مش متاح مجاناً (بنقولها بصراحة)</h3><div class="mut">• DR/DA/Trust Flow وعدد الباك لينكس الحقيقي (Ahrefs/Moz/Majestic): فهارسهم مدفوعة. بدلها: ترتيب Tranco وروابط ويكيبيديا.<br>• أرقام الزيارات الدقيقة (Similarweb): مدفوعة.<br>• VirusTotal: محتاج مفتاح API بحساب. بدله: Safe Browsing + OpenPhish + القوائم السوداء.<br>• حجم البحث الشهري بالرقم: مدفوع. بدله: اقتراحات جوجل/Bing/YouTube كمؤشر طلب.<br>• مبيعات NameBio: موقعها بيمنع السيرفر. بدلها: تقدير القيمة بالقواعد.<br>• PageSpeed من جوجل: الحد اليومي للـAPI من غير مفتاح بيخلص، فبنجرّب ولو رفض بنستخدم قياسنا.</div></div>';
     return h;
   }
+  var TOOLS=[['whois','WHOIS و ICANN'],['dns','DNS وانتشاره'],['wayback','تاريخ الموقع'],['hosting','الاستضافة'],['mail','الإيميل والقوائم السوداء'],['ssl','SSL Labs'],['safety','الأمان والسمعة'],['rank','الشعبية والباك لينكس'],['keywords','الكلمات المفتاحية'],['market','امتدادات تانية'],['expired','دومينات منتهية']];
+  var TOKEN=0;
+  function secHTML(s){
+    var h='<div class="card"><h3>'+esc(s.title)+(s.running?' <span class="spin" style="border-color:rgba(214,178,94,.4);border-top-color:#d6b25e;vertical-align:middle"></span>':'')+'</h3>';
+    var tags=s.rows.filter(function(r){return r[2]==='t'});
+    s.rows.forEach(function(r){if(r[2]==='t')return;h+='<div class="kv"><b>'+esc(r[0])+'</b><span dir="auto" style="max-width:68%">'+(r[2]?'<span class="tag '+esc(r[2])+'">'+esc(r[1])+'</span>':esc(r[1]))+'</span></div>'});
+    if(tags.length)h+='<div class="row">'+tags.map(function(r){return '<span class="tag">'+esc(r[0])+'</span>'}).join('')+'</div>';
+    if(s.note)h+='<div class="mut" style="margin-top:8px">'+esc(s.note)+'</div>';
+    return h+'</div>';
+  }
+  function runTool(tool,label,domain,tok,fresh,tries){
+    var box=document.getElementById('tb-'+tool);if(!box||tok!==TOKEN)return;
+    api({action:'tool',tool:tool,domain:domain,fresh:!!fresh},100000).then(function(r){
+      if(tok!==TOKEN)return;
+      var secs=r.sections||[];
+      box.innerHTML=secs.map(secHTML).join('');
+      if(secs.some(function(s){return s.running})&&(tries||0)<24)setTimeout(function(){runTool(tool,label,domain,tok,false,(tries||0)+1)},15000);
+    }).catch(function(e){if(tok===TOKEN)box.innerHTML='<div class="card"><h3>'+esc(label)+'</h3><div class="mut">فشل: '+esc(e.message)+'</div></div>'});
+  }
   function loadDnsx(rep){
-    api({action:'dnsx',domain:rep.domain},40000).then(function(x){
-      var b=$('#dnsxBox');if(!b)return;
-      var h='<h3>الاستضافة والإيميل</h3>';
-      h+='<div class="kv"><b>الاستضافة</b><span dir="ltr">'+esc(x.hosting||'—')+'</span></div>';
-      h+='<div class="kv"><b>Nameservers</b><span dir="ltr">'+esc((x.ns||[]).slice(0,3).join(', ')||'—')+'</span></div>';
-      h+='<div class="kv"><b>ميل (MX)</b><span dir="ltr">'+esc((x.mx||[]).slice(0,2).join(', ')||'مفيش')+'</span></div>';
-      h+='<div class="kv"><b>SPF</b><span>'+(x.spf?'<span class="tag ok">موجود</span>':'<span class="tag warn">مفيش</span>')+'</span></div>';
-      h+='<div class="kv"><b>DMARC</b><span>'+(x.dmarc?'<span class="tag ok">موجود</span>':'<span class="tag warn">مفيش</span>')+'</span></div>';
-      h+='<div class="kv"><b>CAA</b><span>'+(x.caa?'موجود':'مفيش')+'</span></div>';
-      h+='<div class="mut" style="margin-top:6px">فحص Blacklist/Spamhaus مفتوح من الأدوات تحت (مفيش API مجاني ينفع من السيرفر).</div>';
-      b.innerHTML=h;
-    }).catch(function(){var b=$('#dnsxBox');if(b)b.innerHTML='<h3>الاستضافة والإيميل</h3><div class="mut">الفحص فشل المرة دي.</div>'});
+    TOKEN++;var tok=TOKEN,d=rep.domain;
+    var tb=document.getElementById('toolsBox');if(!tb)return;
+    tb.innerHTML='<div class="card"><h3>كل الأدوات شغالة جوه التطبيق</h3><div class="mut">بيجيب النتايج من مصادرها المجانية واحدة واحدة وبتظهر تحت أول ما تجهز.</div></div>'+TOOLS.map(function(t){return '<div id="tb-'+t[0]+'"><div class="card"><h3>'+esc(t[1])+'</h3><div class="mut"><span class="spin" style="border-color:rgba(214,178,94,.4);border-top-color:#d6b25e"></span> بيجيب…</div></div></div>'}).join('');
+    TOOLS.forEach(function(t,i){setTimeout(function(){runTool(t[0],t[1],d,tok,t[0]==='ssl',0)},i*250)});
+    var sb=document.getElementById('siteBox');
+    if(sb){sb.innerHTML='<div class="card"><h3>فحص الموقع نفسه (SEO + أداء + أمان + تقنيات + روابط)</h3><div class="mut"><span class="spin" style="border-color:rgba(214,178,94,.4);border-top-color:#d6b25e"></span> بيفتح الموقع ويفحصه (لحد دقيقة)…</div></div>';
+      runAudit(d,{company:d}).then(function(a){if(tok!==TOKEN)return;sb.innerHTML='<div id="siteIn"></div>';renderAudit(a,{company:d},sb.querySelector('#siteIn'))}).catch(function(e){if(tok===TOKEN)sb.innerHTML='<div class="card"><h3>فحص الموقع</h3><div class="mut">'+esc(e.message)+'</div></div>'})}
   }
   var _ra=renderAnalysis;
   renderAnalysis=function(rep){_ra(rep);var d=document.createElement('div');d.innerHTML=extrasCards(rep);$('#aOut').appendChild(d);loadDnsx(rep)};
