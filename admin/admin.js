@@ -92,6 +92,7 @@
     { id: 'reviews', name: 'الآراء' },
     { id: 'links', name: 'الروابط' },
     { id: 'identity', name: 'الهوية' },
+    { id: 'seo', name: 'السيو' },
     { id: 'notify', name: 'إشعارات' }
   ];
   var current = 'texts';
@@ -139,7 +140,7 @@
   function render() {
     var v = $('view'); v.innerHTML = '';
     var fn = { texts: viewTexts, banner: viewBanner, projects: viewProjects, videos: viewVideos,
-      reviews: viewReviews, links: viewLinks, identity: viewIdentity, notify: viewNotify }[current];
+      reviews: viewReviews, links: viewLinks, identity: viewIdentity, seo: viewSeo, notify: viewNotify }[current];
     fn(v);
   }
 
@@ -408,6 +409,82 @@
     card.appendChild(el('h3', null, 'الإشعارات'));
     card.appendChild(el('p', 'hint', 'قسم الإشعارات زي لوحة زين أرينا محتاج خدمة إشعارات خاصة بالموقع (push). مش متفعّل لسه — هيتضاف قبل تسليم النسخة النهائية.'));
     v.appendChild(card);
+  }
+
+
+  /* ---------- SEO (index.html) ---------- */
+  var SEO = { html: '', sha: '', loaded: false };
+  function metaRe(attr, val) { return new RegExp('<meta[^>]*' + attr + '=["\']' + val + '["\'][^>]*>', 'i'); }
+  function getMeta(html, attr, val) {
+    var m = html.match(metaRe(attr, val)); if (!m) return '';
+    var c = m[0].match(/content=["']([\s\S]*?)["']/i); return c ? c[1] : '';
+  }
+  function setMeta(html, attr, val, content) {
+    var tag = '<meta ' + attr + '="' + val + '" content="' + String(content).replace(/"/g, '&quot;') + '">';
+    var re = metaRe(attr, val);
+    if (re.test(html)) return html.replace(re, tag);
+    return html.replace(/<\/head>/i, '  ' + tag + '\n</head>');
+  }
+  function viewSeo(v) {
+    var card = el('div', 'card');
+    card.appendChild(el('h3', null, 'السيو — عنوان الصفحة ووصفها'));
+    card.appendChild(el('p', 'hint', 'دي الحاجات اللي جوجل بيقراها. التعديل بيتحفظ في ملف index.html لوحده.'));
+    v.appendChild(card);
+    if (!SEO.loaded) {
+      var load = el('button', 'btn primary sm', 'حمّل بيانات السيو');
+      load.onclick = function () {
+        busy(true, 'بيحمّل index.html…');
+        api({ action: 'load', password: PW, file: 'index.html' }).then(function (j) {
+          busy(false);
+          if (j.error) { toast('مش قادر أحمّل: ' + j.error, 'bad'); return; }
+          SEO.html = j.content; SEO.sha = j.sha; SEO.loaded = true; render();
+        }).catch(function () { busy(false); toast('مشكلة اتصال', 'bad'); });
+      };
+      card.appendChild(load);
+      return;
+    }
+    var titleM = SEO.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    var cur = {
+      title: titleM ? titleM[1] : '',
+      desc: getMeta(SEO.html, 'name', 'description'),
+      keys: getMeta(SEO.html, 'name', 'keywords'),
+      ogt: getMeta(SEO.html, 'property', 'og:title'),
+      ogd: getMeta(SEO.html, 'property', 'og:description')
+    };
+    var fields = [
+      ['title', 'عنوان الصفحة (title)', 1],
+      ['desc', 'الوصف (description)', 1],
+      ['keys', 'الكلمات المفتاحية (keywords)', 1],
+      ['ogt', 'عنوان المشاركة على السوشيال (og:title)', 0],
+      ['ogd', 'وصف المشاركة (og:description)', 1]
+    ];
+    var inputs = {};
+    fields.forEach(function (f) {
+      var row = el('div', 'row');
+      row.appendChild(el('label', null, f[1]));
+      var inp = f[2] ? el('textarea') : el('input');
+      inp.value = cur[f[0]] || '';
+      inputs[f[0]] = inp;
+      row.appendChild(inp);
+      card.appendChild(row);
+    });
+    var saveBtn = el('button', 'btn primary', 'حفظ السيو');
+    saveBtn.onclick = function () {
+      var html = SEO.html;
+      html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/i, '<title>' + inputs.title.value.replace(/</g, '&lt;') + '</title>');
+      html = setMeta(html, 'name', 'description', inputs.desc.value);
+      html = setMeta(html, 'name', 'keywords', inputs.keys.value);
+      if (inputs.ogt.value) html = setMeta(html, 'property', 'og:title', inputs.ogt.value);
+      if (inputs.ogd.value) html = setMeta(html, 'property', 'og:description', inputs.ogd.value);
+      busy(true, 'بيحفظ السيو…');
+      api({ action: 'save', password: PW, file: 'index.html', content: html, sha: SEO.sha }).then(function (j) {
+        busy(false);
+        if (j.ok) { SEO.html = html; SEO.sha = j.sha; toast('السيو اتحفظ، الموقع هيتحدّث في خلال دقيقة', 'ok'); return; }
+        if (String(j.error || '').indexOf('409') >= 0) { toast('الملف اتغيّر من مكان تاني — اضغط «تحديث» وكرر', 'bad'); return; }
+        toast('الحفظ فشل: ' + (j.error || 'مشكلة'), 'bad');
+      }).catch(function () { busy(false); toast('مشكلة اتصال', 'bad'); });
+    };
+    card.appendChild(saveBtn);
   }
 
   /* ---------- save ---------- */
