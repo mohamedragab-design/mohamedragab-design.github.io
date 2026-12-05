@@ -142,7 +142,7 @@
     var preview = /[?&]preview=1/.test(location.search), cached = null;
     if (preview) { try { cached = JSON.parse(localStorage.getItem('mr-preview-data')); } catch (e) {} }
     if (cached) { data = cached; render(); return; }
-    fetch('data.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { data = j; return fetch('vthumbs.json').then(function (r) { return r.json(); }).catch(function () { return {}; }); }).then(function (th) { data.videos.forEach(function (v) { if (!v.thumb && th[v.id]) v.thumb = th[v.id]; }); render(); }).catch(function () { root.innerHTML = '<p style="padding:40px;color:#fff">Could not load data.json</p>'; });
+    fetch('data.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { data = j; if (/[?&]ui=1/.test(location.search)) { if (j.ui) { ['en','ar','es'].forEach(function (k) { if (j.ui[k]) for (var kk in j.ui[k]) T[k][kk] = j.ui[k][kk]; }); } if (j.banner) { ['en','ar','es'].forEach(function (k) { if (j.banner[k]) for (var kk in j.banner[k]) BAN[k][kk] = j.banner[k][kk]; }); } if (j.links) { if (j.links.whatsapp) WA = j.links.whatsapp; if (j.links.facebook) FB = j.links.facebook; } } return fetch('vthumbs.json').then(function (r) { return r.json(); }).catch(function () { return {}; }); }).then(function (th) { data.videos.forEach(function (v) { if (!v.thumb && th[v.id]) v.thumb = th[v.id]; }); render(); }).catch(function () { root.innerHTML = '<p style="padding:40px;color:#fff">Could not load data.json</p>'; });
   }
   load();
 })();
