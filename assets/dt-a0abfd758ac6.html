@@ -596,7 +596,7 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     if(ps2.performance!=null){
       h+='<div class="kv"><b>الأداء</b><span>'+ps2.performance+'</span></div><div class="kv"><b>SEO</b><span>'+ps2.seo+'</span></div><div class="kv"><b>إمكانية الوصول</b><span>'+ps2.accessibility+'</span></div><div class="kv"><b>أفضل الممارسات</b><span>'+ps2.best+'</span></div>';
       h+='<div class="kv"><b>LCP / CLS / TBT</b><span dir="ltr">'+esc((ps2.lcp||'—')+' / '+(ps2.cls||'—')+' / '+(ps2.tbt||'—'))+'</span></div>';
-    } else h+='<div class="mut">PageSpeed المجاني من جوجل رجّع '+esc(ps2.error||'مفيش نتيجة')+' (حد الاستخدام اليومي للـAPI من غير مفتاح). فاستخدمت قياسي الخاص (سرعة السيرفر وحجم الصفحة). تقدر تفتحه يدوي من الزرار تحت.</div>';
+    } else h+='<div class="mut">PageSpeed المجاني من جوجل ماردش ('+esc(ps2.error||'مفيش نتيجة')+'). ممكن يكون ضغط أو الموقع بطيء، جرّب تاني من تاب PageSpeed تحت. فاستخدمت قياسي الخاص (سرعة السيرفر وحجم الصفحة). تقدر تفتحه يدوي من الزرار تحت.</div>';
     h+='<div class="row" style="margin-top:8px"><a class="copy" target="_blank" rel="noopener" href="https://pagespeed.web.dev/analysis?url='+encodeURIComponent(a.url)+'">افتح PageSpeed</a></div></div>';
     h+='<div class="card"><h3>التقنيات والأمان</h3><div class="row">'+((a.tech||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')||'<span class="mut">ماقدرتش أحدد تقنيات</span>')+'</div>';
     if(a.sec){h+='<div style="margin-top:8px">'+[['hsts','HSTS'],['csp','CSP'],['xfo','X-Frame'],['xcto','X-Content-Type'],['ref','Referrer']].map(function(k){return '<span class="tag '+(a.sec[k[0]]?'ok':'warn')+'">'+k[1]+(a.sec[k[0]]?' ✓':' ✗')+'</span>'}).join('')+'</div>'}
