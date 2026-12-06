@@ -616,11 +616,6 @@ body.light .skel{background:linear-gradient(90deg,#eef2f8,#f7fafd,#eef2f8);backg
       <div id="cpList"></div>
     </div>
 
-    <div class="card">
-      <h3><span class="hdot"></span>لوحة الأدمن</h3>
-      <div class="mut" id="admState">الأدمن بيدخل بباسورد خاص بيه، بيتحفظ مشفّر على الجهاز — مش بنطلبه منك في الشات أبداً.</div>
-      <button class="btn" id="admOpen" style="margin-top:10px">افتح لوحة الأدمن</button>
-    </div>
     <div class="card founder">
       <div class="fnd-t">Founder</div>
       <div class="fnd-n">Mohamed Ragab</div>
@@ -2727,6 +2722,26 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 
+</script>
+<button id="admOpen" style="display:none" aria-hidden="true" tabindex="-1"></button>
+<script>
+(function(){
+  var taps=0,last=0;
+  function hit(e){
+    var now=Date.now();
+    if(now-last>4000){ taps=0 }
+    last=now; taps++;
+    if(taps>=7){ taps=0; var b=document.getElementById('admOpen'); if(b){ try{ b.click(); }catch(err){} } }
+  }
+  function bind(){
+    var sels=['.fnd-n','.logo','.wm-m','.hlogo'];
+    for(var k=0;k<sels.length;k++){
+      var els=document.querySelectorAll(sels[k]);
+      for(var i=0;i<els.length;i++){ els[i].style.cursor='default'; els[i].addEventListener('click',hit); }
+    }
+  }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',bind) } else { bind() }
+})();
 </script>
 </body>
 </html>
