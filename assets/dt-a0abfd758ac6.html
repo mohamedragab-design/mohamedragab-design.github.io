@@ -1556,7 +1556,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     var wa=items.filter(function(x){return x.status==='whatsapp'}).length;
     var sel=$('#fCountry').selectedOptions[0];
     var cname=sel?sel.textContent.replace(/ \(.*/,''):cc;
-    var h='<div class="card"><h3>'+items.length+' شركة في "'+esc(cat)+'" — '+esc(cname)+'</h3>'
+    var csl=$('#fCat').selectedOptions[0];var catl=csl?csl.textContent:cat;
+    var h='<div class="card"><h3>'+items.length+' شركة في "'+esc(catl)+'" — '+esc(cname)+'</h3>'
       +'<div class="mut" style="margin-top:4px">من قاعدة الأرقام المنشورة على مواقع أصحابها (مش بحث جوجل) • '+wa+' عندهم واتساب • كل صف تحته المصدر وتاريخ الفحص.</div>'
       +(city?'<div class="mut" style="margin-top:4px">القاعدة مش فيها مدينة، فالنتايج على مستوى البلد كله — مش مقصورة على '+esc(city)+'.</div>':'')
       +'<div class="row" style="margin-top:8px"><button class="btn sm" id="fNumSave">احفظ الكل في الشيت</button></div></div><div id="fNumCards">';
@@ -1596,7 +1597,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     var cc=$('#fCountry').value;if(cc==='OTHER')cc=($('#fCountryCustom').value||'').trim().toUpperCase();
     if(!/^[A-Z]{2}$/.test(cc)){toast('اكتب كود الدولة (حرفين)');return}
     if(!more)FOFF=0;
-    var _c=$('#fCat').value,_ct=$('#fCity').value.trim(),_sl=$('#fCountry').selectedOptions[0],_cn=_sl?_sl.textContent.replace(/ \(.*/,''):cc;
+    var _c=$('#fCat').selectedOptions[0]?$('#fCat').selectedOptions[0].textContent:$('#fCat').value,_ct=$('#fCity').value.trim(),_sl=$('#fCountry').selectedOptions[0],_cn=_sl?_sl.textContent.replace(/ \(.*/,''):cc;
     var b=$('#goFind');b.disabled=true;b.innerHTML='<span class="spin"></span> بيدوّر...';
     $('#fStatus').textContent='بسأل خريطة OpenStreetMap المفتوحة (ممكن ياخد لحد دقيقة)…';
     var cat=$('#fCat').value;
