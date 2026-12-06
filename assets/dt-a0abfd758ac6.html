@@ -67,7 +67,20 @@ details{margin-top:8px}
 summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
 .hr{height:1px;background:var(--line);margin:12px 0}
 .copy{background:#0f1829;border:1px solid var(--line);color:var(--gold);border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700}
-.ibar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ibtn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:54px;padding:6px 8px;border-radius:12px;color:#fff;text-decoration:none;font-weight:700;line-height:1.2}.ibtn span{font-size:18px}.ibtn small{font-size:10px;font-weight:600}</style>
+.ibar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ibtn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:54px;padding:6px 8px;border-radius:12px;color:#fff;text-decoration:none;font-weight:700;line-height:1.2}.ibtn span{font-size:18px}.ibtn small{font-size:10px;font-weight:600}
+.wm{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.wm-m{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#f3dfa6,#d6b25e 60%,#b8933f);color:#0d1422;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(214,178,94,.28)}
+.wm-t{font-weight:800;font-size:16px;letter-spacing:.2px;background:linear-gradient(135deg,#f7ead0,#d6b25e 55%,#c19a44);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:380px){.wm-t{font-size:14px}.wm-m{width:26px;height:26px;font-size:15px}}
+.sc{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:26px;border-radius:9px;font-weight:800;font-size:13px;padding:0 7px}
+.sc.hi{background:rgba(63,191,143,.16);color:#5fe0a8;border:1px solid rgba(63,191,143,.4)}
+.sc.mid{background:rgba(232,163,61,.16);color:#f0b556;border:1px solid rgba(232,163,61,.4)}
+.sc.lo{background:rgba(143,160,189,.14);color:#9fb0cd;border:1px solid rgba(143,160,189,.3)}
+.rs{margin:8px 0 0;padding:0 0 0 0;list-style:none;font-size:12.5px;line-height:1.75;color:#a8b8d2}
+.rs li{padding-right:14px;position:relative}
+.rs li:before{content:'•';position:absolute;right:2px;color:#d6b25e}
+.lhd{display:flex;align-items:center;gap:8px;justify-content:space-between}
+</style>
 </head>
 <body>
 
@@ -90,7 +103,7 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
 <div id="app" style="display:none">
 <header>
   <div class="wrap hrow">
-    <div class="logo">DT</div>
+    <div class="wm"><span class="wm-m">ت</span><span class="wm-t">تسويق الدومينات</span></div>
     <div style="flex:1">
       <h1>تسويق الدومينات</h1>
       <div class="sub" id="hdrSub">دومين • عملاء • فحص شركات • شيت</div>
@@ -152,8 +165,17 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
         <button class="chip" data-k="instagram">إنستجرام</button>
         <button class="chip" data-k="facebook">فيسبوك</button>
       </div>
-      <label style="margin-top:12px">السوق / البلد (اختياري)</label>
-      <input type="text" id="market" placeholder="مثال: Egypt / Nigeria / Saudi Arabia">
+      <label style="margin-top:12px">البلد</label>
+      <select id="ccSel">
+        <option value="">كل العالم</option>
+        <option value="EG">مصر</option><option value="SA">السعودية</option><option value="AE">الإمارات</option><option value="QA">قطر</option><option value="KW">الكويت</option><option value="BH">البحرين</option><option value="OM">عمان</option><option value="JO">الأردن</option><option value="LB">لبنان</option><option value="IQ">العراق</option><option value="YE">اليمن</option><option value="SY">سوريا</option><option value="PS">فلسطين</option><option value="SD">السودان</option><option value="LY">ليبيا</option><option value="TN">تونس</option><option value="DZ">الجزائر</option><option value="MA">المغرب</option>
+        <option value="NG">نيجيريا</option><option value="KE">كينيا</option><option value="GH">غانا</option><option value="ET">إثيوبيا</option><option value="ZA">جنوب أفريقيا</option><option value="TZ">تنزانيا</option><option value="UG">أوغندا</option>
+        <option value="TR">تركيا</option><option value="IN">الهند</option><option value="PK">باكستان</option><option value="BD">بنغلاديش</option><option value="ID">إندونيسيا</option><option value="MY">ماليزيا</option><option value="SG">سنغافورة</option><option value="PH">الفلبين</option><option value="TH">تايلاند</option><option value="VN">فيتنام</option><option value="CN">الصين</option><option value="JP">اليابان</option><option value="KR">كوريا</option><option value="LK">سريلانكا</option>
+        <option value="GB">بريطانيا</option><option value="DE">ألمانيا</option><option value="FR">فرنسا</option><option value="ES">إسبانيا</option><option value="IT">إيطاليا</option><option value="NL">هولندا</option><option value="BE">بلجيكا</option><option value="SE">السويد</option><option value="NO">النرويج</option><option value="DK">الدنمارك</option><option value="PL">بولندا</option><option value="PT">البرتغال</option><option value="IE">أيرلندا</option><option value="CH">سويسرا</option><option value="AT">النمسا</option><option value="GR">اليونان</option><option value="RU">روسيا</option><option value="UA">أوكرانيا</option>
+        <option value="US">أمريكا</option><option value="CA">كندا</option><option value="MX">المكسيك</option><option value="BR">البرازيل</option><option value="AR">الأرجنتين</option><option value="CO">كولومبيا</option><option value="CL">تشيلي</option><option value="PE">بيرو</option><option value="AU">أستراليا</option><option value="NZ">نيوزيلندا</option>
+      </select>
+      <label style="margin-top:12px">السوق / كلمة زيادة (اختياري)</label>
+      <input type="text" id="market" placeholder="مثال: Egypt / Nigeria / Riyadh">
       <button class="btn" id="goLeads">هاتلي عملاء</button>
       <div class="mut" id="lStatus" style="margin-top:8px"></div>
     </div>
@@ -426,19 +448,24 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     function nx(){if(k>=q.length)return Promise.resolve();var i=q[k++],l=LEADS[i];
       return api({action:'contacts',website:l.url},40000).then(function(c){var o=leadC(l);mergeC(o,c);Object.keys(o).forEach(function(x){if(o[x]&&!l['_'+x])l['_'+x]=1;});LEADS[i]._c=o;var e=$('#lib-'+i);if(e)e.innerHTML=iconBar(o,'')}).catch(function(){}).then(nx)}
     nx();nx();nx()}
+  function scCls(n){return n>=70?'hi':(n>=50?'mid':'lo')}
   function leadCard(l,i){
     var h='<div class="lead">';
-    h+='<div class="t">'+esc(l.title||l.host||l.url)+'</div>';
-    h+='<div class="u">'+esc(l.url)+'</div>';
+    h+='<div class="lhd"><div class="t">'+esc(l.title||l.host||'بدون اسم')+'</div>'+(l.score!=null?'<span class="sc '+scCls(l.score)+'">'+l.score+'</span>':'')+'</div>';
+    if(l.url)h+='<div class="u">'+esc(l.url)+'</div>';
+    else h+='<div class="u" style="color:#f0b556">مفيش موقع ليهم — فرصة أقوى</div>';
+    if(l.country)h+='<div class="mut" style="font-size:11.5px;margin-top:2px">'+esc(l.country)+'</div>';
     if(l.snippet)h+='<div class="sn">'+esc(l.snippet)+'</div>';
     var chips=[];
     if(l.email)chips.push('<span class="tag ok">✉ '+esc(l.email)+'</span>');
     if(l.wa)chips.push('<span class="tag ok">واتساب '+esc(l.wa)+'</span>');
     if(l.tel)chips.push('<span class="tag">☎ '+esc(l.tel)+'</span>');
     if(chips.length)h+='<div style="margin-top:6px">'+chips.join(' ')+'</div>';
+    if(l.reasons&&l.reasons.length)h+='<ul class="rs">'+l.reasons.slice(0,6).map(function(r){return '<li>'+esc(r)+'</li>'}).join('')+'</ul>';
     h+='<div id="lib-'+i+'">'+iconBar(leadC(l),'')+'</div>';
     h+='<div class="row" style="margin-top:8px">';
     h+='<button class="copy" data-msg="'+i+'">رسالة</button>';
+    if(l.url)h+='<a class="copy" target="_blank" rel="noopener" href="'+esc(l.url)+'">افتح الصفحة</a>';
     h+='</div></div>';
     return h;
   }
@@ -450,12 +477,14 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     var b=$('#goLeads');b.disabled=true;b.innerHTML='<span class="spin"></span> بيدوّر...';
     $('#lStatus').textContent='بدوّر على شركات في نفس المجال، وبقرا مواقعها عشان أطلع إيميلات وأرقام واتساب… (ممكن ياخد دقيقة)';
     $('#lOut').innerHTML='';
-    api({action:'leads',domain:d,kinds:kinds,market:$('#market').value.trim(),report:(REPORT&&REPORT.domain===d)?REPORT:null},140000)
+    api({action:'leads',domain:d,kinds:kinds,market:$('#market').value.trim(),cc:($('#ccSel')||{}).value||'',report:(REPORT&&REPORT.domain===d)?REPORT:null},170000)
       .then(function(r){
         $('#lStatus').textContent='';
         LEADS=r.leads||[];
         if(!LEADS.length){$('#lOut').innerHTML='<div class="card mut">مفيش نتايج المرة دي. جرّب تكتب السوق (مثال: Egypt) أو تغيّر الدومين.</div>';return}
-        var h='<div class="card"><h3>النتيجة: '+LEADS.length+' عميل محتمل</h3><div class="mut">الكلمة اللي بحثت بيها: '+esc(r.keyword||'')+(r.market?' • السوق: '+esc(r.market):'')+'</div>';
+        var cts=r.counts||{};
+        var h='<div class="card"><h3>النتيجة: '+LEADS.length+' مشتري محتمل</h3><div class="mut">الكلمة: '+esc(r.keyword||'')+(r.market?' • السوق: '+esc(r.market):'')+(cts.scanned?' • اتفحص '+cts.scanned+' شركة':'')+'</div>';
+        if(cts.strong)h+='<div class="mut" style="margin-top:4px;color:#5fe0a8">'+cts.strong+' شركة عدّت حد الجودة (سكور 40+)</div>';
         if(r.notes&&r.notes.length)h+='<div class="mut" style="margin-top:6px">'+esc(r.notes.join(' • '))+'</div>';
         h+='</div>';
         LEADS.forEach(function(l,i){h+=leadCard(l,i)});
