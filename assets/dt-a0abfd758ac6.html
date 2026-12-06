@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d1422">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -321,6 +321,10 @@ body.light nav{background:#fff}
 body.light .ffact{border-color:#eef2f8}
 body.light .skel{background:linear-gradient(90deg,#eef2f8,#f7fafd,#eef2f8);background-size:200% 100%}
 
+
+/* ---- bottom safe area: keep the tab bar above the phone's system navigation bar ---- */
+nav{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -2675,6 +2679,33 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 
+</script>
+
+<script>
+(function(){
+  function probeInset(){
+    var p=document.createElement('div');
+    p.style.cssText='position:fixed;bottom:0;left:0;width:1px;height:env(safe-area-inset-bottom,0px);pointer-events:none;visibility:hidden';
+    document.documentElement.appendChild(p);
+    var h=0; try{ h=p.getBoundingClientRect().height||0; }catch(e){}
+    p.parentNode.removeChild(p);
+    return h;
+  }
+  function apply(){
+    var nav=document.querySelector('nav'); if(!nav) return;
+    var h=probeInset();
+    var ua=navigator.userAgent||'';
+    var inApp=/; wv\)/.test(ua)||/\bwv\b/.test(ua)||!!window.Android;
+    if(!h && inApp){ h=46; }
+    if(h>0){
+      nav.style.paddingBottom='calc(6px + '+h+'px)';
+      document.body.style.paddingBottom='calc(84px + '+h+'px)';
+    }
+  }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',apply) } else { apply() }
+  window.addEventListener('resize',apply);
+  window.addEventListener('orientationchange',apply);
+})();
 </script>
 </body>
 </html>
