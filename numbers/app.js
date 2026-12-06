@@ -2,8 +2,8 @@ const CN={EG:'مصر',SA:'السعودية',AE:'الإمارات',KW:'الكوي
 const FEM=/(سارة|ساره|مريم|فاطمة|نور|هدى|منى|دينا|ياسمين|آية|اية|رنا|ريم|لينا|سلمى|هبة|شيماء|نهى|أميرة|اميرة|ندى|sara|mariam|maryam|fatma|nour|huda|mona|dina|yasmin|aya|rana|reem|lina|salma|heba|amira|nada)/i;
 const MAL=/(محمد|أحمد|احمد|محمود|علي|عمر|خالد|يوسف|إبراهيم|ابراهيم|مصطفى|حسن|كريم|طارق|عبدالله|عبد الله|سعد|فهد|mohamed|mohammed|ahmed|ahmad|ali|omar|khaled|youssef|ibrahim|mostafa|hassan|karim|tarek|abdullah|saad|fahad)/i;
 const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let B=[],W=[];
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['wanted','biz','search'].forEach(t=>$('#'+t).hidden=t!==b.dataset.t)});
+let B=[],W=[],J=[];
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['jobs','wanted','biz','search'].forEach(t=>$('#'+t).hidden=t!==b.dataset.t)});
 function openIn(u){$('#fr').src=u;$('#ext').href=u;$('#ov').hidden=false;history.pushState({o:1},'')}
 function closeIn(){$('#ov').hidden=true;$('#fr').src='about:blank'}
 $('#back').onclick=()=>history.state&&history.state.o?history.back():closeIn();addEventListener('popstate',()=>{if(!$('#ov').hidden)closeIn()});
@@ -15,8 +15,18 @@ function bFilter(q,c,f,g,s){q=(q||'').trim().toLowerCase();return B.filter(r=>(!
 function rWanted(){const c=$('#wc').value,q=$('#wq').value.trim();const l=W.filter(r=>(!c||r.country===c)&&(!q||(r.title+r.text).includes(q)));$('#wn').textContent=`${l.length} طلب منشور علناً (الأحدث أولاً). مستقل وخمسات مش بيعرضوا بلد صاحب الطلب، فالدولة بتظهر بس لما المنشور نفسه يذكرها (قليل). الفلتر بيخبّي الباقي. تحديث: ${WG}`;$('#wl').innerHTML=l.slice(0,150).map(wCard).join('')||'<p class="note">مفيش نتائج.</p>'}
 function rBiz(){const l=bFilter($('#bf').value,$('#bc').value,0,$('#bg').value,$('#bs').value);$('#bn').textContent=`${l.length} نتيجة. كل رقم اتقرأ من صفحة حقيقية، ورابط الواتساب معناه الصفحة نفسها حاطاه.`;$('#bl').innerHTML=l.slice(0,120).map(bCard).join('')||'<p class="note">مفيش نتائج.</p>'}
 function rSearch(){const q=$('#sq').value.trim();if(!q){$('#sl').innerHTML='';return}const l=bFilter(q,$('#sc').value,0,'','');$('#sl').innerHTML=(l.length?l:[]).slice(0,100).map(bCard).join('')||'<p class="note">مفيش نتيجة جوه البيانات المجمعة.</p>'}
-let WG='';
-Promise.all([fetch('data/business.json').then(r=>r.json()),fetch('data/wanted.json').then(r=>r.json())]).then(([b,w])=>{B=b.rows;W=w.rows;WG=w.generated;
+let WG='',JG='';
+function jCard(r){const m=(r.contact||'');const wa=(m.match(/واتساب: \+(\d+)/)||[])[1];const ph=(m.match(/هاتف: (\+?\d+)/)||[])[1];const ml=(m.match(/إيميل: (\S+)/)||[])[1];
+ return `<div class="card"><h3>${esc(r.title)}</h3><div class="meta"><b>${esc(r.company||'الشركة غير ظاهرة في الإعلان')}</b></div><div class="meta"><span class="tag">${CN[r.country]||''}</span>${r.city?`<span class="tag">${esc(r.city)}</span>`:''}<span class="tag">${esc(r.source)}</span> ${esc(r.posted||'التاريخ غير ظاهر')}</div>
+ ${wa||ph||ml?`<div class="meta">تواصل منشور على موقع الشركة نفسه</div>`:`<div class="nodirect">مفيش تواصل مباشر منشور: استخدم رابط الإعلان.</div>`}
+ <div class="acts">${wa?`<a class="g" href="https://wa.me/${wa}">واتساب</a>`:''}${ph?`<a href="tel:${esc(ph)}">اتصال</a>`:''}${ml?`<a href="mailto:${esc(ml)}">إيميل</a>`:''}<a data-in href="${esc(r.url)}">الإعلان</a>${r.company_site?`<a data-in href="${esc(r.company_site)}">موقع الشركة</a>`:''}</div></div>`}
+function jFilter(){const c=$('#jc').value,q=$('#jq').value.trim().toLowerCase();return J.filter(r=>(!c||r.country===c)&&(!q||(q==='ai'?/\bai\b|artificial/i.test(r.title):(r.title+' '+r.company).toLowerCase().includes(q))))}
+function rJobs(){const l=jFilter();l.sort((a,b)=>(!!b.contact-!!a.contact)||0);const by={};l.forEach(r=>by[r.source]=(by[r.source]||0)+1);const wc=l.filter(r=>r.contact).length;
+ $('#jn').textContent=`${l.length} إعلان وظيفة (${wc} منهم عليهم تواصل منشور على موقع الشركة). الأحدث أولاً بين اللي تاريخه ظاهر. التحديث: ${JG}`;
+ $('#js').textContent='حسب المصدر: '+(e=>e.slice(0,8).map(([k,v])=>k+' '+v).join(' · ')+(e.length>8?' · مواقع أخرى '+e.slice(8).reduce((s,x)=>s+x[1],0)+' (من '+(e.length-8)+' موقع)':''))(Object.entries(by).sort((a,b)=>b[1]-a[1]))+'. النتائج من بحث الويب العام ومن واجهة Workable العامة، مش من جوجل نفسه ومش عدد مفتوح.';
+ const s=[...l].sort((a,b)=>(b.posted||'').localeCompare(a.posted||''));$('#jl').innerHTML=s.slice(0,150).map(jCard).join('')||'<p class="note">مفيش نتائج.</p>'}
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('#jq').value=b.dataset.q;rJobs()});
+Promise.all([fetch('data/business.json').then(r=>r.json()),fetch('data/wanted.json').then(r=>r.json()),fetch('data/jobs.json').then(r=>r.json())]).then(([b,w,jb])=>{B=b.rows;W=w.rows;WG=w.generated;J=jb.rows;JG=jb.generated;
  const opts='<option value="">كل الدول</option>'+Object.entries(CN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('#bc').innerHTML=opts;$('#sc').innerHTML=opts;
  $('#fl').innerHTML=[...new Set(B.map(r=>r.field))].map(f=>`<option value="${esc(f)}">`).join('');
- ['wc','wq'].forEach(i=>$('#'+i).oninput=rWanted);['bc','bf','bg','bs'].forEach(i=>$('#'+i).oninput=rBiz);['sq','sc'].forEach(i=>$('#'+i).oninput=rSearch);rWanted();rBiz()});
+ ['jc','jq'].forEach(i=>$('#'+i).oninput=rJobs);rJobs();['wc','wq'].forEach(i=>$('#'+i).oninput=rWanted);['bc','bf','bg','bs'].forEach(i=>$('#'+i).oninput=rBiz);['sq','sc'].forEach(i=>$('#'+i).oninput=rSearch);rWanted();rBiz()});
