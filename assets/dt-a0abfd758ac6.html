@@ -1036,9 +1036,10 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     out.forEach(function(t){ if(t.length>=4&&res.indexOf(t)<0)res.push(t) });
     return res;
   }
-  function buyerSrcClearbit(kw){
-    var suf=['',' group',' company',' services',' solutions',' energy',' trading',' industries',' logistics',' holdings',' tech',' international'];
-    var qs=suf.map(function(s){return kw+s});
+  var CCNAME={EG:'Egypt',SA:'Saudi Arabia',AE:'UAE',QA:'Qatar',KW:'Kuwait',BH:'Bahrain',OM:'Oman',JO:'Jordan',LB:'Lebanon',IQ:'Iraq',YE:'Yemen',SY:'Syria',PS:'Palestine',SD:'Sudan',LY:'Libya',TN:'Tunisia',DZ:'Algeria',MA:'Morocco',NG:'Nigeria',KE:'Kenya',GH:'Ghana',ET:'Ethiopia',ZA:'South Africa',TZ:'Tanzania',UG:'Uganda',TR:'Turkey',IN:'India',PK:'Pakistan',BD:'Bangladesh',ID:'Indonesia',MY:'Malaysia',SG:'Singapore',PH:'Philippines',TH:'Thailand',VN:'Vietnam',CN:'China',JP:'Japan',KR:'South Korea',LK:'Sri Lanka',GB:'United Kingdom',DE:'Germany',FR:'France',ES:'Spain',IT:'Italy',NL:'Netherlands',BE:'Belgium',SE:'Sweden',NO:'Norway',DK:'Denmark',PL:'Poland',PT:'Portugal',IE:'Ireland',CH:'Switzerland',AT:'Austria',GR:'Greece',RU:'Russia',UA:'Ukraine',US:'United States',CA:'Canada',MX:'Mexico',BR:'Brazil',AR:'Argentina',CO:'Colombia',CL:'Chile',PE:'Peru',AU:'Australia',NZ:'New Zealand'};
+  function buyerSrcClearbit(kw,extras){
+    var suf=['',' company',' group',' services',' solutions',' industries',' trading',' logistics',' holdings',' tech',' international'].concat(extras||[]);
+    var qs=suf.map(function(s){return (kw+' '+s).replace(/\s+/g,' ').trim()});
     return Promise.all(qs.map(function(q){
       return fetch('https://autocomplete.clearbit.com/v1/companies/suggest?query='+encodeURIComponent(q))
         .then(function(r){return r.json()}).catch(function(){return []});
@@ -1078,8 +1079,9 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       (list||[]).forEach(function(c){
         var h=regDom(hostOf(c.host||c.url));
         if(!h||h.indexOf('.')<0)return;
-        if(!map[h]){ map[h]=c; c.host=h; c.url=c.url||('https://'+h); c.terms={}; order.push(h); }
+        if(!map[h]){ map[h]=c; c.host=h; c.url=c.url||('https://'+h); c.terms={}; c.srcn={}; order.push(h); }
         if(term) map[h].terms[term]=1;
+        if(c.src) map[h].srcn[c.src]=1;
       });
     }
     var st=$('#lStatus');
@@ -1092,22 +1094,31 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     if(k2&&k2.length>2&&terms.indexOf(k2)<0)terms.push(k2);
     terms=terms.slice(0,5);
     if(!terms.length)throw new Error('مفيش كلمة صالحة للبحث');
-    if(st)st.textContent='بدوّر بالكلمات: '+terms.join(' / ')+' …';
+    var cc=(($('#ccSel')||{}).value||'').toUpperCase();
+    var mk=(($('#market')||{}).value||'').trim();
+    var place=CCNAME[cc]||'';
+    var extras=[];
+    if(place){extras.push(place);extras.push(place+' company');extras.push(place+' jobs')}
+    if(mk&&mk.toLowerCase()!==place.toLowerCase()){extras.push(mk);extras.push(mk+' company')}
+    var where=place||mk||'كل العالم';
+    if(st)st.textContent='بدوّر بالكلمات: '+terms.join(' / ')+' — في '+where+' …';
     return Promise.all(terms.map(function(t){
-      return Promise.all([buyerSrcClearbit(t),buyerSrcWiki(t)]).then(function(r){ add(r[0],t); add(r[1],t); }).catch(function(){});
+      return Promise.all([buyerSrcClearbit(t,extras),buyerSrcWiki(t)]).then(function(r){ add(r[0],t); add(r[1],t); }).catch(function(){});
     })).then(function(){
-      var list=order.map(function(h){ var c=map[h]; c.hits=Object.keys(c.terms||{}).length; return c; });
+      var list=order.map(function(h){ var c=map[h]; c.hits=Object.keys(c.terms||{}).length; c.local=(cc&&h.slice(-(cc.length+1))==='.'+cc.toLowerCase())?1:0; return c; });
       if(!list.length)throw new Error('مفيش شركات راجعة للكلمات: '+terms.join(' / ')+' من المصادر المفتوحة');
+      list.sort(function(x,y){ return (y.hits-x.hits)||(y.local-x.local) });
       var all=list.length;
-      list=list.slice(0,110);
-      var done=0,good=[],i=0;
-      if(st)st.textContent='لقيت '+list.length+' شركة من '+terms.join(' / ')+' — بقرا مواقعها…';
+      list=list.slice(0,140);
+      var done=0,good=[],i=0,srcUsed={};
+      if(st)st.textContent='لقيت '+list.length+' شركة من '+terms.join(' / ')+' ('+where+') — بقرا مواقعها…';
       function worker(){
         if(i>=list.length||good.length>=26)return Promise.resolve();
         var c=list[i++];
         return api({action:'contacts',website:c.url},35000).then(function(ct){
           var ch=buyerChannels(ct,c.host);
           done++;
+          Object.keys(c.srcn||{}).forEach(function(k){srcUsed[k]=1});
           if(ch.total>0){c.ch=ch;good.push(c)}
           if(st)st.textContent='بقرا المواقع: '+done+' من '+list.length+' • لقيت قنوات تواصل لـ '+good.length+' شركة';
           if(good.length>=26)return;
@@ -1116,8 +1127,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       }
       var ws=[];for(var w=0;w<6;w++)ws.push(worker());
       return Promise.all(ws).then(function(){
-        good.sort(function(x,y){ return (y.hits-x.hits)||(y.ch.total-x.ch.total) });
-        return {good:good,tried:done,cands:all,kw:terms.join(' / '),dom:dom};
+        good.sort(function(x,y){ return ((y.hits-x.hits)||(y.local-x.local)||(y.ch.total-x.ch.total)) });
+        return {good:good,tried:done,cands:all,kw:terms.join(' / '),dom:dom,where:where,srcs:Object.keys(srcUsed)};
       });
     });
   }
@@ -1141,7 +1152,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   function renderBuyers(res){
     var g=res.good||[],n=g.length,target=20;
     var h='<div class="card"><h3>النتيجة: '+n+' مشتري محتمل'+(n<target?' من هدف '+target:'')+'</h3>';
-    h+='<div class="mut">الكلمة: '+esc(res.kw)+' • اتفحص '+res.tried+' شركة من '+res.cands+' • كل شركة تحت ليها قناة تواصل حقيقية واحدة على الأقل من موقعها.</div>';
+    h+='<div class="mut">الكلمة: '+esc(res.kw)+' • السوق: '+esc(res.where||'كل العالم')+' • اتفحص '+res.tried+' شركة من '+res.cands+' • المصادر اللي ردت: '+esc((res.srcs||[]).map(function(k){return k==='clearbit'?'Clearbit':(k==='wikidata'?'Wikidata':'بحث')}).join(' + ')||'—')+' • كل شركة تحت ليها قناة تواصل حقيقية واحدة على الأقل من موقعها.</div>';
     if(n<target)h+='<div class="mut" style="margin-top:6px;color:#f0b556">وصلت لـ '+n+' من '+target+'. '+(res.tried-n)+' شركة من اللي اتفحصت مفيش عندها أي إيميل أو تليفون أو لينكدإن منشور، و'+(res.cands-res.tried)+' لسه ما اتفحصتش عشان الوقت.</div>';
     h+='</div>';
     if(!n)h+='<div class="card"><div class="mut">مفيش شركة عندها قناة تواصل منشورة في النتايج. جرّب كلمة أوسع أو اسم المجال لوحده.</div></div>';
