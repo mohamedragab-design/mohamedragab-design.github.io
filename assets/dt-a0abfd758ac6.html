@@ -967,54 +967,160 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   }
   $('#mkDorks').onclick=renderDorks;
   $('#dom2').addEventListener('change',function(){if($('#dorksBody').innerHTML)renderDorks()});
+  /* ---------- buyer search: open sources + real contact channels ---------- */
+  function hostOf(u){return String(u||'').replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0].toLowerCase()}
+  function regDom(h){
+    var p=String(h||'').toLowerCase().split('.').filter(Boolean);
+    if(p.length<=2)return p.join('.');
+    var sld=/^(co|com|org|net|ac|gov|edu|or|ne|go)$/;
+    if(p.length>=3&&sld.test(p[p.length-2]))return p.slice(-3).join('.');
+    return p.slice(-2).join('.');
+  }
+  function mailFits(email,host){
+    var d=String(email||'').split('@')[1]||'';d=d.toLowerCase();host=String(host||'').toLowerCase();
+    if(!d||!host)return false;
+    if(d===host||host.slice(-(d.length+1))==='.'+d||d.slice(-(host.length+1))==='.'+host)return true;
+    var a=d.split('.')[0],b=host.split('.')[0];
+    return a===b||a===b.replace(/-/g,'');
+  }
+  function buyerChannels(ct,host){
+    var o={emails:[],tel:[],wa:[],social:{}};
+    if(!ct)return {emails:o.emails,tel:o.tel,wa:o.wa,social:o.social,total:0};
+    o.emails=(ct.emails||[]).filter(function(e){return mailFits(e,host)}).slice(0,4);
+    o.tel=(ct.tel||[]).filter(Boolean).slice(0,4);
+    o.wa=(ct.wa||[]).filter(Boolean).slice(0,4);
+    var sc=ct.social||{};
+    ['linkedin','facebook','instagram','x','twitter','youtube','tiktok','telegram'].forEach(function(k){
+      if(sc[k]&&!o.social[k])o.social[k]=sc[k];
+    });
+    return {emails:o.emails,tel:o.tel,wa:o.wa,social:o.social,total:o.emails.length+o.tel.length+o.wa.length+Object.keys(o.social).length};
+  }
+  function buyerSrcClearbit(kw){
+    var suf=['',' group',' company',' services',' solutions',' energy',' trading',' industries',' logistics',' holdings',' tech',' international'];
+    var qs=suf.map(function(s){return kw+s});
+    return Promise.all(qs.map(function(q){
+      return fetch('https://autocomplete.clearbit.com/v1/companies/suggest?query='+encodeURIComponent(q))
+        .then(function(r){return r.json()}).catch(function(){return []});
+    })).then(function(lists){
+      var out=[];
+      (lists||[]).forEach(function(l){
+        (l||[]).forEach(function(x){ if(x&&x.domain)out.push({name:x.name||'',host:String(x.domain).toLowerCase(),url:'https://'+x.domain,src:'clearbit'}) });
+      });
+      return out;
+    }).catch(function(){return []});
+  }
+  function buyerSrcWiki(kw){
+    var u1='https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(kw)+'&language=en&type=item&limit=50&format=json&origin=*';
+    return fetch(u1).then(function(r){return r.json()}).then(function(j){
+      var ids=(j.search||[]).map(function(x){return x.id}).slice(0,50);
+      if(!ids.length)return [];
+      var u2='https://www.wikidata.org/w/api.php?action=wbgetentities&ids='+ids.join('|')+'&props=claims|labels&languages=en&format=json&origin=*';
+      return fetch(u2).then(function(r){return r.json()}).then(function(g){
+        var out=[],bad={Q5:1,Q515:1,Q6256:1,Q532:1,Q486972:1,Q3624078:1,Q16334295:1,Q11424:1};
+        Object.keys(g.entities||{}).forEach(function(id){
+          var e=g.entities[id]||{},cl=e.claims||{};
+          var sn=cl.P856&&cl.P856[0]&&cl.P856[0].mainsnak&&cl.P856[0].mainsnak.datavalue&&cl.P856[0].mainsnak.datavalue.value;
+          if(!sn)return;
+          var url=(typeof sn==='string')?sn:(sn.en||sn[Object.keys(sn)[0]]);
+          if(!url)return;
+          var inst=(cl.P31||[]).map(function(c){return c.mainsnak&&c.mainsnak.datavalue&&c.mainsnak.datavalue.value&&c.mainsnak.datavalue.value.id}).filter(Boolean);
+          for(var i=0;i<inst.length;i++){ if(bad[inst[i]])return }
+          out.push({name:(e.labels&&e.labels.en&&e.labels.en.value)||'',url:url,host:hostOf(url),src:'wikidata'});
+        });
+        return out;
+      });
+    }).catch(function(){return []});
+  }
+  function buyerSearch(kw,dom){
+    var seen={},cands=[];
+    function add(list){
+      (list||[]).forEach(function(c){
+        var h=regDom(hostOf(c.host||c.url));
+        if(!h||h.indexOf('.')<0)return;
+        if(seen[h])return;
+        seen[h]=1;c.host=h;c.url=c.url||('https://'+h);cands.push(c);
+      });
+    }
+    var st=$('#lStatus');
+    if(st)st.textContent='بجمع شركات من كلياربيت وويكيداتا…';
+    return Promise.all([buyerSrcClearbit(kw),buyerSrcWiki(kw)]).then(function(r){
+      add(r[0]);add(r[1]);
+      if(!cands.length)throw new Error('مفيش شركات راجعة للكلمة "'+kw+'" من المصادر المفتوحة');
+      var all=cands.length;
+      cands=cands.slice(0,110);
+      var done=0,good=[],i=0;
+      if(st)st.textContent='لقيت '+cands.length+' شركة، بقرا مواقعها عشان أطلع إيميل وتليفون ولينكدإن…';
+      function worker(){
+        if(i>=cands.length||good.length>=26)return Promise.resolve();
+        var c=cands[i++];
+        return api({action:'contacts',website:c.url},35000).then(function(ct){
+          var ch=buyerChannels(ct,c.host);
+          done++;
+          if(ch.total>0){c.ch=ch;good.push(c)}
+          if(st)st.textContent='بقرا المواقع: '+done+' من '+cands.length+' • لقيت قنوات تواصل لـ '+good.length+' شركة';
+          if(good.length>=26)return;
+          return worker();
+        }).catch(function(){done++;return worker()});
+      }
+      var ws=[];for(var w=0;w<6;w++)ws.push(worker());
+      return Promise.all(ws).then(function(){return {good:good,tried:done,cands:all,kw:kw,dom:dom}});
+    });
+  }
+  function buyerCard(c,i){
+    var ch=c.ch,s=ch.social||{};
+    var h='<div class="lead">';
+    h+='<div class="lhd"><div class="t">'+esc(c.name||c.host)+'</div><span class="sc hi">'+ch.total+'</span></div>';
+    h+='<div class="u">'+esc(c.url)+'</div>';
+    var chips=[];
+    chips.push('<a class="tag" target="_blank" rel="noopener" href="'+esc(c.url)+'">الموقع</a>');
+    (ch.emails||[]).forEach(function(e){chips.push('<span class="tag ok">'+esc(e)+'</span>')});
+    (ch.tel||[]).forEach(function(t){chips.push('<span class="tag ok">'+esc(t)+'</span>')});
+    (ch.wa||[]).forEach(function(x){chips.push('<span class="tag ok">واتساب '+esc(x)+'</span>')});
+    Object.keys(s).forEach(function(k){chips.push('<a class="tag" target="_blank" rel="noopener" href="'+esc(s[k])+'">'+esc(k)+'</a>')});
+    h+='<div style="margin-top:6px">'+chips.join(' ')+'</div>';
+    h+='<div class="mut" style="font-size:11px;margin-top:4px">المصدر: '+esc(c.src==='wikidata'?'Wikidata':(c.src==='clearbit'?'Clearbit':'بحث'))+' • قنوات متحققة: '+ch.total+'</div>';
+    h+='<div class="row" style="margin-top:8px"><button class="copy" data-msg="'+i+'">رسالة</button></div>';
+    h+='</div>';
+    return h;
+  }
+  function renderBuyers(res){
+    var g=res.good||[],n=g.length,target=20;
+    var h='<div class="card"><h3>النتيجة: '+n+' مشتري محتمل'+(n<target?' من هدف '+target:'')+'</h3>';
+    h+='<div class="mut">الكلمة: '+esc(res.kw)+' • اتفحص '+res.tried+' شركة من '+res.cands+' • كل شركة تحت ليها قناة تواصل حقيقية واحدة على الأقل من موقعها.</div>';
+    if(n<target)h+='<div class="mut" style="margin-top:6px;color:#f0b556">وصلت لـ '+n+' من '+target+'. '+(res.tried-n)+' شركة من اللي اتفحصت مفيش عندها أي إيميل أو تليفون أو لينكدإن منشور، و'+(res.cands-res.tried)+' لسه ما اتفحصتش عشان الوقت.</div>';
+    h+='</div>';
+    if(!n)h+='<div class="card"><div class="mut">مفيش شركة عندها قناة تواصل منشورة في النتايج. جرّب كلمة أوسع أو اسم المجال لوحده.</div></div>';
+    g.forEach(function(c,i){h+=buyerCard(c,i)});
+    $('#lOut').innerHTML=h;
+    LEADS=g.map(function(c){
+      return {title:c.name||'',host:c.host,url:c.url,email:(c.ch.emails||[])[0]||'',tel:(c.ch.tel||[])[0]||'',wa:(c.ch.wa||[])[0]||'',linkedin:c.ch.social.linkedin||'',facebook:c.ch.social.facebook||'',instagram:c.ch.social.instagram||'',x:c.ch.social.x||'',_c:c.ch};
+    });
+    $$('#lOut [data-msg]').forEach(function(btn){
+      btn.onclick=function(){
+        var l=LEADS[+btn.dataset.msg];
+        $('#dom3').value=res.dom;
+        $$('nav button')[4].click();
+        genMsg(l);
+      };
+    });
+  }
   $('#goLeads').onclick=function(){
     var d=$('#dom2').value.trim();if(!d){toast('اكتب الدومين');return}
-    var kinds=Object.keys(KINDS).filter(function(k){return KINDS[k]});
-    if(!kinds.length){toast('اختار نوع واحد على الأقل');return}
+    var kw=String(d).replace(/^https?:\/\//,'').replace(/^www\./,'').split('.')[0].replace(/[^a-z0-9-]/gi,'');
+    if(!kw){toast('اكتب كلمة إنجليزية للبحث');return}
     var b=$('#goLeads');b.disabled=true;b.innerHTML='<span class="spin"></span> بيدوّر...';
-    $('#lStatus').textContent='بدوّر على شركات في نفس المجال، وبقرا مواقعها عشان أطلع إيميلات وأرقام واتساب… (ممكن ياخد دقيقة)';
     $('#lOut').innerHTML='';
-    api({action:'leads',domain:d,kinds:kinds,market:$('#market').value.trim(),cc:($('#ccSel')||{}).value||'',report:(REPORT&&REPORT.domain===d)?REPORT:null},45000)
-      .then(function(r){
-        $('#lStatus').textContent='';
-        LEADS=r.leads||[];
-        if(!LEADS.length){
-          var nn=(r.notes||[]).filter(function(x){return !/^مفيش شركات اسمها قريب/.test(x)});
-          var hh='<div class="card"><h3>مصادر المشترين مش راجعة دلوقتي</h3>';
-          hh+='<div class="mut">الليستة فاضية لأن المصادر اللي بندور بيها فشلت، مش لأن مفيش مشترين للدومين ده.</div>';
-          hh+='<ul class="rs" style="margin-top:6px">'+(nn.length?nn.map(function(n){return '<li>'+esc(n)+'</li>'}).join(''):'<li>كل المصادر ردّت بس مفيش تطابق للاسم</li>')+'</ul>';
-          hh+='<button class="btn sm" id="lRetry" style="margin-top:10px">جرّب تاني</button></div>';
-          $('#lOut').innerHTML=hh;
-          var rb=document.getElementById('lRetry');if(rb)rb.onclick=function(){document.getElementById('goLeads').click()};
-          return;
-        }
-        var cts=r.counts||{};
-        var h='<div class="card"><h3>النتيجة: '+LEADS.length+' مشتري محتمل</h3><div class="mut">الكلمة: '+esc(r.keyword||'')+(r.market?' • السوق: '+esc(r.market):'')+(cts.scanned?' • اتفحص '+cts.scanned+' شركة':'')+'</div>';
-        if(cts.strong)h+='<div class="mut" style="margin-top:4px;color:#5fe0a8">'+cts.strong+' شركة عدّت حد الجودة (سكور 40+)</div>';
-        if(r.notes&&r.notes.length)h+='<div class="mut" style="margin-top:6px">'+esc(r.notes.join(' • '))+'</div>';
-        h+='</div>';
-        LEADS.forEach(function(l,i){h+=leadCard(l,i)});
-        $('#lOut').innerHTML=h;loadLeadIcons();addLeadLinks();
-        $$('#lOut [data-msg]').forEach(function(btn){
-          btn.onclick=function(){
-            var l=LEADS[+btn.dataset.msg];
-            $('#dom3').value=d;
-            $$('nav button')[4].click();
-            genMsg(l);
-          }
-        });
-      })
-      .catch(function(e){
-        $('#lStatus').textContent='';
-        var msg=String(e&&e.message||e);
-        var hh='<div class="card"><h3>المصادر ما ردتش في الوقت</h3>';
-        hh+='<div class="mut">وقفت البحث بعد 45 ثانية عشان ميفضلش معلّق. ده مش معناه إن مفيش مشترين — المصادر نفسها هي اللي بطيئة أو واقعة.</div>';
-        hh+='<ul class="rs" style="margin-top:6px"><li>'+esc(msg)+'</li></ul>';
-        hh+='<button class="btn sm" id="lRetry" style="margin-top:10px">جرّب تاني</button></div>';
-        $('#lOut').innerHTML=hh;
-        var rb=document.getElementById('lRetry');if(rb)rb.onclick=function(){document.getElementById('goLeads').click()};
-      })
-      .then(function(){b.disabled=false;b.textContent='هاتلي عملاء'});
+    buyerSearch(kw,d).then(function(res){
+      $('#lStatus').textContent='';
+      renderBuyers(res);
+    }).catch(function(e){
+      $('#lStatus').textContent='';
+      var hh='<div class="card"><h3>البحث ما كملش</h3><div class="mut">'+esc(String(e&&e.message||e))+'</div>';
+      hh+='<div class="mut" style="margin-top:6px">المصادر المجانية اللي بنستخدمها (Clearbit وWikidata) هي اللي بترد، ومفيش تقديرات من عندنا.</div>';
+      hh+='<button class="btn sm" id="lRetry" style="margin-top:10px">جرّب تاني</button></div>';
+      $('#lOut').innerHTML=hh;
+      var rb=document.getElementById('lRetry');if(rb)rb.onclick=function(){document.getElementById('goLeads').click()};
+    }).then(function(){b.disabled=false;b.textContent='هاتلي عملاء'});
   };
 
   function renderMsg(){
