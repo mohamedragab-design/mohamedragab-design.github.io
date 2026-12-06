@@ -670,7 +670,7 @@ body.light #s-analyze>.card:first-child{background:linear-gradient(160deg,rgba(2
     var b=$('#goLeads');b.disabled=true;b.innerHTML='<span class="spin"></span> بيدوّر...';
     $('#lStatus').textContent='بدوّر على شركات في نفس المجال، وبقرا مواقعها عشان أطلع إيميلات وأرقام واتساب… (ممكن ياخد دقيقة)';
     $('#lOut').innerHTML='';
-    api({action:'leads',domain:d,kinds:kinds,market:$('#market').value.trim(),cc:($('#ccSel')||{}).value||'',report:(REPORT&&REPORT.domain===d)?REPORT:null},170000)
+    api({action:'leads',domain:d,kinds:kinds,market:$('#market').value.trim(),cc:($('#ccSel')||{}).value||'',report:(REPORT&&REPORT.domain===d)?REPORT:null},45000)
       .then(function(r){
         $('#lStatus').textContent='';
         LEADS=r.leads||[];
@@ -700,7 +700,16 @@ body.light #s-analyze>.card:first-child{background:linear-gradient(160deg,rgba(2
           }
         });
       })
-      .catch(function(e){$('#lStatus').textContent='';toast('مشكلة: '+e.message)})
+      .catch(function(e){
+        $('#lStatus').textContent='';
+        var msg=String(e&&e.message||e);
+        var hh='<div class="card"><h3>المصادر ما ردتش في الوقت</h3>';
+        hh+='<div class="mut">وقفت البحث بعد 45 ثانية عشان ميفضلش معلّق. ده مش معناه إن مفيش مشترين — المصادر نفسها هي اللي بطيئة أو واقعة.</div>';
+        hh+='<ul class="rs" style="margin-top:6px"><li>'+esc(msg)+'</li></ul>';
+        hh+='<button class="btn sm" id="lRetry" style="margin-top:10px">جرّب تاني</button></div>';
+        $('#lOut').innerHTML=hh;
+        var rb=document.getElementById('lRetry');if(rb)rb.onclick=function(){document.getElementById('goLeads').click()};
+      })
       .then(function(){b.disabled=false;b.textContent='هاتلي عملاء'});
   };
 
