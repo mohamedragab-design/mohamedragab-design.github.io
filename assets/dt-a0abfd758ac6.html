@@ -1723,7 +1723,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     $('#favList').innerHTML=all.slice(0,60).map(function(d){
       return '<div class="kv"><b dir="ltr">'+esc(d)+'</b><span><a class="copy" href="#" data-fd="'+esc(d)+'">افتح</a> <a class="copy" href="#" data-ff="'+esc(d)+'">تابع</a></span></div>';
     }).join('');
-    $$('#favList [data-fd]').forEach(function(a){a.onclick=function(e){e.preventDefault();$('#dom').value=a.dataset.fd;$('#dom2').value=a.dataset.fd;$$('nav button')[0].click();toast('جهز للتحليل')}});
+    $$('#favList [data-fd]').forEach(function(a){a.onclick=function(e){e.preventDefault();$('#dom').value=a.dataset.fd;$('#dom2').value=a.dataset.fd;$$('nav button')[0].click();toast('بحلّل '+a.dataset.fd);setTimeout(function(){var g=$('#goAnalyze');if(g)g.click()},200)}});
     $$('#favList [data-ff]').forEach(function(a){a.onclick=function(e){e.preventDefault();addFollow(a.dataset.ff)}});
   }
   $('#favSearch').oninput=renderFav;
@@ -2845,7 +2845,7 @@ function runJobs(){
 }
 
 /* ---------- companies: same call, but a cap and an honest note ---------- */
-function runComp(){
+function runCompOld(){
   var f=(($('#cfField')||{}).value||'').trim();
   if(!f){toast('اكتب المجال الأول');return}
   var cc=(($('#cfCC')||{}).value||'');
@@ -2889,11 +2889,72 @@ function runComp(){
     .catch(function(){
       if(st)st.textContent='';
       out.innerHTML='<div class="card"><div class="empty"><i>⏳</i>خريطة OpenStreetMap بطيئة دلوقتي وعدّت 12 ثانية.<br>البحث بيكمل في الخلفية — اضغط "دوّر" تاني بعد شوية وهتلاقيه أسرع.</div><button class="btn sm" id="cfRe" style="margin-top:10px">دوّر تاني</button></div>';
-      var b=$('#cfRe'); if(b)b.onclick=runComp;
+      var b=$('#cfRe'); if(b)b.onclick=runCompOld;
     })
     .then(function(){if(btn){btn.disabled=false;btn.textContent='دوّر على شركات'}});
 }
 
+/* ---------- companies by field: local published-numbers dataset first (v3.7) ---------- */
+var __numCache=null;
+function numData(){
+  if(__numCache)return Promise.resolve(__numCache);
+  return fetch('/numbers/data/business.json?v='+(new Date().toISOString().slice(0,10)),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('num '+r.status);return r.json()}).then(function(j){__numCache=j.rows||[];return __numCache});
+}
+function fieldRegex(f){
+  var s=String(f||'').toLowerCase().trim(), parts=[];
+  if(/design|designer|graphic|brand|identity|logo|creative|تصميم|جرافيك|هوي|براند|لوجو|مصمم/.test(s))parts.push('design|designer|graphic|brand|identity|logo|creative|studio|جرافيك|تصميم|هوي|براند|لوجو|مصمم|ستوديو|استوديو');
+  if(/advert|\bads?\b|دعاي|اعلان|إعلان/.test(s))parts.push('advert|\\bads?\\b|دعاي|اعلان|إعلان');
+  if(/market|تسويق/.test(s))parts.push('market|تسويق');
+  if(/photo|تصوير|فوتو/.test(s))parts.push('photo|تصوير|فوتو');
+  if(/video|montage|مونتاج|فيديو|motion/.test(s))parts.push('video|montage|motion|مونتاج|فيديو|موشن');
+  if(!parts.length){var t=s.split(/[\s,\/]+/).filter(function(w){return w.length>2}).map(function(w){return w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')});if(t.length)parts.push(t.join('|'))}
+  return parts.length?new RegExp(parts.join('|'),'i'):null;
+}
+function runCompNum(f,cc){
+  var re=fieldRegex(f); if(!re)return Promise.resolve(null);
+  return numData().then(function(rows){
+    var seen={},out=[];
+    rows.forEach(function(r){
+      if(r.country!==cc)return;
+      var hay=(r.name||'')+' '+(r.field||'')+' '+(r.site||'');
+      if(!re.test(hay))return;
+      if(seen[r.number])return; seen[r.number]=1; out.push(r);
+    });
+    out.sort(function(a,b){return (b.status==='whatsapp')-(a.status==='whatsapp')});
+    return out;
+  }).catch(function(){return null});
+}
+function hostOfUrl(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return String(u||'')}}
+function renderCompNum(items,f,out,st){
+  if(st)st.textContent='';
+  var wa=items.filter(function(x){return x.status==='whatsapp'}).length;
+  var h='<div class="card"><h3><span class="hdot"></span>'+items.length+' نشاط في "'+esc(f)+'"</h3><div class="mut" style="margin-top:4px">من قاعدة أرقام منشورة على مواقع أصحابها (مش بحث جوجل) • '+wa+' عندهم واتساب • كل صف تحته المصدر وتاريخ الفحص.</div></div><div id="cfCards">';
+  items.slice(0,60).forEach(function(r){
+    var num=String(r.number||'').replace(/[^0-9]/g,'');
+    var nm=String(r.name||'').trim(); if(!nm||nm.length>60)nm=hostOfUrl(r.site||r.source);
+    h+='<div class="card cmp"><div class="cmp-h"><b dir="auto">'+esc(nm)+'</b><span class="mut" dir="ltr">+'+esc(num)+'</span></div>'
+      +'<div class="cmp-a mut" dir="auto">'+esc(r.field||'')+' • '+esc(hostOfUrl(r.site||r.source))+'</div>'
+      +'<div class="row">'
+      +(r.status==='whatsapp'?'<a class="btn sm" href="https://wa.me/'+esc(num)+'" target="_blank" rel="noopener">واتساب</a>':'')
+      +'<a class="btn sm ghost" href="tel:+'+esc(num)+'">اتصال</a>'
+      +(r.site?'<a class="btn sm ghost" href="'+esc(r.site)+'" target="_blank" rel="noopener">موقعهم</a>':'')
+      +'</div><div class="mut" style="margin-top:6px;font-size:11.5px">المصدر: <a href="'+esc(r.source||r.site||'#')+'" target="_blank" rel="noopener" style="color:var(--gold)">صفحة '+esc(hostOfUrl(r.source||r.site))+'</a> • '+(r.status==='whatsapp'?'رابط واتساب منشور على موقعهم':'تليفون منشور على موقعهم')+' • اتفحص '+esc(r.checked||'')+'</div></div>';
+  });
+  out.innerHTML=h+'</div>';
+}
+function runComp(){
+  var f=(($('#cfField')||{}).value||'').trim();
+  var cc=(($('#cfCC')||{}).value||'');
+  if(cc==='OTHER')cc=(($('#cfCCx')||{}).value||'').trim().toUpperCase();
+  if(!f){toast('اكتب المجال الأول');return}
+  if(!/^[A-Z]{2}$/.test(cc)){toast('اكتب كود الدولة بحرفين');return}
+  var out=$('#cfOut'), st=$('#cfSt');
+  if(st)st.textContent='بدوّر في قاعدة الأرقام المنشورة…';
+  runCompNum(f,cc).then(function(items){
+    if(items&&items.length){renderCompNum(items,f,out,st);return}
+    runCompOld();
+  });
+}
 /* ---------- buyer search: extra real signal from company registries ---------- */
 function buySignals(d){
   var box=$('#buySig'); if(!box)return;
