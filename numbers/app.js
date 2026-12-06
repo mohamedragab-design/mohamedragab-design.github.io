@@ -45,3 +45,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-msg]');if(
 rMsg(true);
 
 if(location.hash==='#msg')document.querySelector('.tabs button[data-t=msg]').click();
+
+const FN='https://ggfszanqfmipjusvmyta.supabase.co/functions/v1/keyword-search';
+function lCard(r){const n=(r.wa||'').replace(/\D/g,'');const tel=(r.tel||'');return `<div class="card"><h3>${esc(r.name)}</h3><div class="meta"><span class="tag ${n?'wa':'ph'}">${n?'رابط واتساب منشور':(tel?'رقم منشور':'قناة تواصل')}</span>${r.from==='snippet'?'<span class="tag">من نص نتيجة البحث</span>':''}</div>${tel?`<div class="meta" dir="ltr" style="text-align:right">${esc(tel)}</div>`:''}<div class="meta">المصدر: <a data-in href="${esc(r.source)}">${esc((()=>{try{return new URL(r.source).host}catch{return r.source}})())}</a> · ${esc(r.checked)}</div><div class="acts">${n?`<a class="g" href="https://wa.me/${n}">واتساب</a>`:''}${r.fb?`<a data-in href="${esc(r.fb)}">فيسبوك</a>`:''}${r.ig?`<a data-in href="${esc(r.ig)}">انستجرام</a>`:''}${tel?`<a href="tel:${esc(tel)}">اتصال</a>`:''}${r.mail?`<a href="mailto:${esc(r.mail)}">إيميل</a>`:''}${r.site&&!r.from?`<a data-in href="${esc(r.site)}">الموقع</a>`:''}</div></div>`}
+async function quota(){try{const r=await (await fetch(FN,{method:'POST',headers:{'content-type':'application/json'},body:'{"mode":"quota"}'})).json();if(r.remaining!=null)$('#sqt').textContent=`البحث الحي: متبقي ${r.remaining} بحث مجاني (حسب ما بيرجعه مزود البحث). كل كلمة+دولة جديدة بتخصم 1، والتكرار من الذاكرة ببلاش 7 أيام. لو خلصت: بيرجع للبيانات المجمعة.`}catch{$('#sqt').textContent='البحث الحي مش متاح دلوقتي.'}}
+$('#slive').onclick=async()=>{const q=$('#sq').value.trim();if(!q){$('#sqt').textContent='اكتب كلمة الأول.';return}
+ $('#slr').innerHTML='<p class="note">بيدوّر على الويب...</p>';
+ try{const r=await (await fetch(FN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q,country:$('#sc').value})})).json();
+  if(!r.ok){$('#slr').innerHTML=r.error==='quota'?'<p class="note">خلصت البحوث المجانية. اتعرضت النتايج من البيانات المجمعة تحت.</p>':'<p class="note">حصل خطأ في البحث.</p>';ALL=false;rSearch();return}
+  $('#slr').innerHTML=`<p class="note">${r.cached?'من الذاكرة (من غير خصم). ':'بحث جديد. '}${r.results||0} نتيجة من جوجل، ${r.count} فيها قناة تواصل منشورة، ${r.nocontact||0} صفحة من غير تواصل. متبقي ${r.remaining ?? '؟'} بحث.</p>`+(r.rows.map(lCard).join('')||'<p class="note">مفيش قنوات تواصل منشورة في نتايج الكلمة دي. جرّب كلمة تانية أو دولة تانية.</p>');
+  if(r.remaining!=null)$('#sqt').textContent=`البحث الحي: متبقي ${r.remaining} بحث مجاني.`}catch{$('#slr').innerHTML='<p class="note">البحث الحي مش متاح دلوقتي.</p>'}};
+quota();
