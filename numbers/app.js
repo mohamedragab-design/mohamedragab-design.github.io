@@ -56,3 +56,4 @@ $('#slive').onclick=async()=>{const q=$('#sq').value.trim();if(!q){$('#sqt').tex
   $('#slr').innerHTML=`<p class="note">${r.cached?'من الذاكرة (من غير خصم). ':'بحث جديد. '}${r.results||0} نتيجة من جوجل، ${r.count} فيها قناة تواصل منشورة، ${r.nocontact||0} صفحة من غير تواصل. متبقي ${r.remaining ?? '؟'} بحث.</p>`+(r.rows.map(lCard).join('')||'<p class="note">مفيش قنوات تواصل منشورة في نتايج الكلمة دي. جرّب كلمة تانية أو دولة تانية.</p>');
   if(r.remaining!=null)$('#sqt').textContent=`البحث الحي: متبقي ${r.remaining} بحث مجاني.`}catch{$('#slr').innerHTML='<p class="note">البحث الحي مش متاح دلوقتي.</p>'}};
 quota();
+(()=>{const m=decodeURIComponent(location.hash).match(/^#live=(.+)\|(\w*)$/);if(m){document.querySelector('.tabs button[data-t=search]').click();$('#sq').value=m[1];$('#sc').value=m[2];setTimeout(()=>$('#slive').click(),800)}})();
