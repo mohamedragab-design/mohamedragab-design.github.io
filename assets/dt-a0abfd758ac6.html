@@ -348,6 +348,21 @@ body.light #notifSheet .ns{background:#fff}
       <button class="btn" id="goMsg">اكتب الرسالة</button>
       <div class="mut" id="mStatus" style="margin-top:8px"></div>
     </div>
+    <div class="card">
+      <h3>كاتب الرسالة الشخصية</h3>
+      <div class="mut" style="margin-bottom:8px">اسم المشتري + سبب التواصل، وتطلع لك رسالة عربي وإنجليزي جاهزة للنسخ.</div>
+      <label>اسم المشتري</label>
+      <input type="text" id="pwName" placeholder="مثال: Ahmed Hassan / London Tours">
+      <label style="margin-top:10px">سبب التواصل</label>
+      <select id="pwWhy">
+        <option value="brand">اسم قريب من اسم شركته</option>
+        <option value="expand">توسّع في نفس السوق</option>
+        <option value="protect">يحمي علامته من اسم مشابه</option>
+        <option value="upgrade">دومين أقصر وأوضح من الحالي</option>
+      </select>
+      <button class="btn" id="pwGo" style="margin-top:10px">اكتب الرسالة</button>
+      <div id="pwOut" style="margin-top:10px"></div>
+    </div>
     <div id="mOut"></div>
   </section>
 
@@ -443,6 +458,16 @@ body.light #notifSheet .ns{background:#fff}
       <div id="cpList" class="mut">مفيش كوبون متأكد منه دلوقتي. مش بنكتب أي كود مش مقروء من مصدر رسمي — أول ما يظهر كود حقيقي بسعره ومصدره وتاريخه هيتكتب هنا.</div>
     </div>
 
+    <div class="card">
+      <h3>لوحة الأدمن</h3>
+      <div class="mut">اقفل أو افتح أي قسم في التطبيق، وضيف أقسام من عندك بتظهر في تاب حسابي.</div>
+      <div id="admList" style="margin-top:8px"></div>
+      <label style="margin-top:12px">قسم جديد — العنوان</label>
+      <input type="text" id="admTitle" placeholder="عنوان القسم">
+      <input type="text" id="admBody" placeholder="نص القسم" style="margin-top:8px">
+      <button class="btn sm" id="admAdd" style="margin-top:8px">ضيف القسم</button>
+      <div id="admCustom" style="margin-top:10px"></div>
+    </div>
     <div class="card founder">
       <div class="fnd-t">Founder</div>
       <div class="fnd-n">Mohamed Ragab</div>
@@ -1467,6 +1492,97 @@ setInterval(chk,90000);document.addEventListener('visibilitychange',function(){i
     });
   };
   loadNotif();
+})();
+
+
+/* ===== v32: pitch writer + admin sections ===== */
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function dom(){ return ($('#dom3').value||$('#dom').value||'').trim().toLowerCase(); }
+  var WHY={
+    brand:{ar:'اسم الدومين ده قريب جداً من اسم شركتك، وممكن حد يدوّر عليه ويوصلك بالغلط',en:'this domain is very close to your company name, so people searching for you can end up on the wrong site'},
+    expand:{ar:'الدومين ده مناسب لتوسّعك في نفس السوق، وسهل يتقال ويتكتب',en:'this domain fits your expansion in the same market and it is easy to say and type'},
+    protect:{ar:'الدومين ده ممكن يستخدم كاسم مشابه لعلامتك، وحمايته أرخص من مشكلة لاحقاً',en:'this domain can be used as a lookalike for your brand, and owning it now is cheaper than fixing it later'},
+    upgrade:{ar:'الدومين ده أقصر وأوضح من الاسم اللي بتشتغل عليه دلوقتي',en:'this domain is shorter and clearer than the name you are using today'}
+  };
+  function build(lang,name,d,why){
+    var w=WHY[why]||WHY.brand;
+    if(lang==='ar'){
+      return 'أهلاً '+(name||'')+',\n\nأنا محمد رجب، بشتغل في أسماء الدومينات. عندي '+d+' متاح للبيع، و'+w.ar+'.\n\n'
+        +'لو يهمك الموضوع، أقدر أبعت لك التفاصيل والسعر في رسالة واحدة، ومش هضايقك لو مش مناسب.\n\nتحياتي،\nمحمد رجب';
+    }
+    return 'Hi '+(name||'')+',\n\nI am Mohamed Ragab, I work with domain names. I have '+d+' available for sale, and '+w.en+'.\n\n'
+      +'If this is relevant, I can send the details and the price in one short message. No follow-ups if it is not for you.\n\nBest,\nMohamed Ragab';
+  }
+  var pw=$('#pwGo');
+  if(pw) pw.onclick=function(){
+    var d=dom(); if(!d){ alert('اكتب الدومين الأول في تاب "رسالة" أو "دومين"'); return; }
+    var name=($('#pwName').value||'').trim(); var why=$('#pwWhy').value;
+    var ar=build('ar',name,d,why), en=build('en',name,d,why);
+    function block(txt,title,dir){
+      var id='c'+Math.random().toString(36).slice(2,7);
+      return '<div class="card" style="margin-top:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'
+        +'<b>'+title+'</b><button class="copy" data-copy="'+id+'">نسخ</button></div>'
+        +'<div id="'+id+'" dir="'+dir+'" style="white-space:pre-wrap;margin-top:8px;font-size:13px;line-height:1.9">'+esc(txt)+'</div></div>';
+    }
+    $('#pwOut').innerHTML=block(ar,'عربي','rtl')+block(en,'English','ltr');
+    $$('#pwOut [data-copy]').forEach(function(b){ b.onclick=function(){
+      var el=document.getElementById(b.dataset.copy);
+      if(navigator.clipboard) navigator.clipboard.writeText(el.textContent);
+      b.textContent='اتنسخت ✓';
+    };});
+  };
+
+  /* ---- admin: section toggles + custom cards ---- */
+  var LABELS={analyze:'دومين',leads:'مشترين',sites:'شركات',sheet:'الشيت',msg:'رسالة',acc:'حسابي'};
+  function hidden(){ try{ return JSON.parse(localStorage.getItem('dt_hidden')||'[]'); }catch(e){ return []; } }
+  function applyHidden(){
+    var h=hidden();
+    $$('nav button[data-tab]').forEach(function(b){
+      var on=h.indexOf(b.dataset.tab)<0;
+      b.style.display=on?'':'none';
+      var sec=document.getElementById('s-'+b.dataset.tab); if(sec) sec.dataset.hid=on?'':'1';
+    });
+  }
+  function renderAdm(){
+    var h=hidden(), box=$('#admList'); if(!box) return;
+    box.innerHTML=$$('nav button[data-tab]').map(function(b){
+      var t=b.dataset.tab, on=h.indexOf(t)<0;
+      return '<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)">'
+        +'<span>'+(LABELS[t]||t)+'</span><input type="checkbox" data-sec="'+t+'" '+(on?'checked':'')+' style="width:auto"></label>';
+    }).join('');
+    $$('#admList [data-sec]').forEach(function(c){ c.onchange=function(){
+      var h2=hidden(), t=c.dataset.sec, i=h2.indexOf(t);
+      if(c.checked){ if(i>=0) h2.splice(i,1); } else if(i<0){ h2.push(t); }
+      localStorage.setItem('dt_hidden', JSON.stringify(h2)); applyHidden();
+    };});
+    renderCustom();
+  }
+  function custom(){ try{ return JSON.parse(localStorage.getItem('dt_custom')||'[]'); }catch(e){ return []; } }
+  function renderCustom(){
+    var list=custom(), host=$('#admCustom'); if(!host) return;
+    var acc=document.getElementById('s-acc');
+    var box=document.getElementById('admCards');
+    if(!box && acc){ box=document.createElement('div'); box.id='admCards'; acc.insertBefore(box, acc.firstChild); }
+    if(box) box.innerHTML=list.map(function(x,i){
+      return '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><h3 style="margin:0">'+esc(x.t)+'</h3>'
+        +'<button class="copy" data-del="'+i+'">حذف</button></div><div class="mut" style="margin-top:6px">'+esc(x.b)+'</div></div>';
+    }).join('');
+    if(box) $$('#admCards [data-del]').forEach(function(b){ b.onclick=function(){
+      var l2=custom(); l2.splice(+b.dataset.del,1); localStorage.setItem('dt_custom',JSON.stringify(l2)); renderCustom();
+    };});
+    host.innerHTML=list.length? ('<div class="mut">'+list.length+' قسم مخصص شغال.</div>') : '<div class="mut">مفيش أقسام مخصصة.</div>';
+  }
+  var add=$('#admAdd');
+  if(add) add.onclick=function(){
+    var t=($('#admTitle').value||'').trim(), b=($('#admBody').value||'').trim();
+    if(!t){ alert('اكتب عنوان القسم'); return; }
+    var l=custom(); l.push({t:t,b:b}); localStorage.setItem('dt_custom',JSON.stringify(l));
+    $('#admTitle').value=''; $('#admBody').value=''; renderAdm();
+  };
+  applyHidden(); renderAdm();
 })();
 
 </script>
