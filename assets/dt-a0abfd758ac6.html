@@ -1021,6 +1021,21 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     });
     return {emails:o.emails,tel:o.tel,wa:o.wa,social:o.social,total:o.emails.length+o.tel.length+o.wa.length+Object.keys(o.social).length};
   }
+  var WORDS='energy jobs group company companies trading trade solar power oil gas water tech technologies technology digital media data cloud finance capital invest investment holdings logistics shipping cargo transport mining gold farm agro construction build builder design studio marketing news sport game games app apps soft software web net host server security legal law consult consulting service services solutions systems global international africa egypt cairo dubai gulf arab world city home house land property properties car auto motors parts fashion beauty kids baby pets school academy learn book work career hr recruit biz business corp holding fund asset supply chain retail wholesale store shop sale sales deal offer price prices buy sell market marketplace electric electricity fuel waste green climate carbon health medical clinic hospital pharma dental fitness gym football club travel tour flight hotel resort rent rental lease realty engineer engineering architect factory industry industrial machine tools equipment metal steel cement plastic paper pack packaging print ads seo social content video photo music radio tv blog magazine press education uni university restaurant cafe bakery meat fish milk juice tea coffee drinks clothes shoes salon spa insurance bank banking loan credit payment pay money cash wallet fintech crypto bot dev site hosting network telecom mobile phone sim cable guard safe lock cyber smart digital express solutions worldwide'.split(' ');
+  function splitName(name){
+    var low=String(name||'').toLowerCase(),w={},out=[],buf='',i=0;
+    WORDS.forEach(function(x){w[x]=1});
+    while(i<low.length){
+      var found='';
+      for(var L=Math.min(14,low.length-i);L>=3;L--){var p=low.substr(i,L);if(w[p]){found=p;break}}
+      if(found){ if(buf){out.push(buf);buf=''} out.push(found); i+=found.length; }
+      else { buf+=low.charAt(i); i++; }
+    }
+    if(buf)out.push(buf);
+    var res=[];
+    out.forEach(function(t){ if(t.length>=4&&res.indexOf(t)<0)res.push(t) });
+    return res;
+  }
   function buyerSrcClearbit(kw){
     var suf=['',' group',' company',' services',' solutions',' energy',' trading',' industries',' logistics',' holdings',' tech',' international'];
     var qs=suf.map(function(s){return kw+s});
@@ -1058,38 +1073,52 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     }).catch(function(){return []});
   }
   function buyerSearch(kw,dom){
-    var seen={},cands=[];
-    function add(list){
+    var seen={},map={},order=[];
+    function add(list,term){
       (list||[]).forEach(function(c){
         var h=regDom(hostOf(c.host||c.url));
         if(!h||h.indexOf('.')<0)return;
-        if(seen[h])return;
-        seen[h]=1;c.host=h;c.url=c.url||('https://'+h);cands.push(c);
+        if(!map[h]){ map[h]=c; c.host=h; c.url=c.url||('https://'+h); c.terms={}; order.push(h); }
+        if(term) map[h].terms[term]=1;
       });
     }
     var st=$('#lStatus');
-    if(st)st.textContent='بجمع شركات من كلياربيت وويكيداتا…';
-    return Promise.all([buyerSrcClearbit(kw),buyerSrcWiki(kw)]).then(function(r){
-      add(r[0]);add(r[1]);
-      if(!cands.length)throw new Error('مفيش شركات راجعة للكلمة "'+kw+'" من المصادر المفتوحة');
-      var all=cands.length;
-      cands=cands.slice(0,110);
+    var base=String(dom||'').replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0];
+    var label=(base.split('.')[0]||kw||'').replace(/[^a-z0-9]/gi,'').toLowerCase();
+    var terms=[];
+    if(label)terms.push(label);
+    splitName(label).forEach(function(p){ if(p!==label&&terms.indexOf(p)<0)terms.push(p) });
+    var k2=String(kw||'').toLowerCase();
+    if(k2&&k2.length>2&&terms.indexOf(k2)<0)terms.push(k2);
+    terms=terms.slice(0,5);
+    if(!terms.length)throw new Error('مفيش كلمة صالحة للبحث');
+    if(st)st.textContent='بدوّر بالكلمات: '+terms.join(' / ')+' …';
+    return Promise.all(terms.map(function(t){
+      return Promise.all([buyerSrcClearbit(t),buyerSrcWiki(t)]).then(function(r){ add(r[0],t); add(r[1],t); }).catch(function(){});
+    })).then(function(){
+      var list=order.map(function(h){ var c=map[h]; c.hits=Object.keys(c.terms||{}).length; return c; });
+      if(!list.length)throw new Error('مفيش شركات راجعة للكلمات: '+terms.join(' / ')+' من المصادر المفتوحة');
+      var all=list.length;
+      list=list.slice(0,110);
       var done=0,good=[],i=0;
-      if(st)st.textContent='لقيت '+cands.length+' شركة، بقرا مواقعها عشان أطلع إيميل وتليفون ولينكدإن…';
+      if(st)st.textContent='لقيت '+list.length+' شركة من '+terms.join(' / ')+' — بقرا مواقعها…';
       function worker(){
-        if(i>=cands.length||good.length>=26)return Promise.resolve();
-        var c=cands[i++];
+        if(i>=list.length||good.length>=26)return Promise.resolve();
+        var c=list[i++];
         return api({action:'contacts',website:c.url},35000).then(function(ct){
           var ch=buyerChannels(ct,c.host);
           done++;
           if(ch.total>0){c.ch=ch;good.push(c)}
-          if(st)st.textContent='بقرا المواقع: '+done+' من '+cands.length+' • لقيت قنوات تواصل لـ '+good.length+' شركة';
+          if(st)st.textContent='بقرا المواقع: '+done+' من '+list.length+' • لقيت قنوات تواصل لـ '+good.length+' شركة';
           if(good.length>=26)return;
           return worker();
         }).catch(function(){done++;return worker()});
       }
       var ws=[];for(var w=0;w<6;w++)ws.push(worker());
-      return Promise.all(ws).then(function(){return {good:good,tried:done,cands:all,kw:kw,dom:dom}});
+      return Promise.all(ws).then(function(){
+        good.sort(function(x,y){ return (y.hits-x.hits)||(y.ch.total-x.ch.total) });
+        return {good:good,tried:done,cands:all,kw:terms.join(' / '),dom:dom};
+      });
     });
   }
   function buyerCard(c,i){
