@@ -449,10 +449,24 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     function nx(){if(k>=q.length)return Promise.resolve();var i=q[k++],l=LEADS[i];
       return api({action:'contacts',website:l.url},40000).then(function(c){var o=leadC(l);mergeC(o,c);Object.keys(o).forEach(function(x){if(o[x]&&!l['_'+x])l['_'+x]=1;});LEADS[i]._c=o;var e=$('#lib-'+i);if(e)e.innerHTML=iconBar(o,'')}).catch(function(){}).then(nx)}
     nx();nx();nx()}
+  function cleanName(t){
+    if(!t)return '';
+    var s=String(t).replace(/\s+/g,' ').trim();
+    var parts=s.split(/\s*[|\u2013\u2014]\s*/).filter(Boolean);
+    if(parts.length>1){
+      var bad=/^(contact( us)?|home(page)?|welcome|official( site| website)?|about( us)?|index|blog)\b/i;
+      var good=parts.filter(function(p){return !bad.test(p.trim())});
+      if(good.length)s=good[0];
+    }
+    s=s.replace(/^(contact us|contact|home ?page|homepage|home|welcome to|official site of)\s*[-:\u2013\u2014]*\s*/i,'').trim();
+    s=s.replace(/\s*[-:\u2013\u2014]\s*(contact us|contact|home ?page|homepage|home)\s*$/i,'').trim();
+    if(s.length<2)s=parts[0]||String(t);
+    return s.slice(0,70);
+  }
   function scCls(n){return n>=70?'hi':(n>=50?'mid':'lo')}
   function leadCard(l,i){
     var h='<div class="lead">';
-    h+='<div class="lhd"><div class="t">'+esc(l.title||l.host||'بدون اسم')+'</div>'+(l.score!=null?'<span class="sc '+scCls(l.score)+'">'+l.score+'</span>':'')+'</div>';
+    h+='<div class="lhd"><div class="t">'+esc(cleanName(l.title)||l.host||'بدون اسم')+'</div>'+(l.score!=null?'<span class="sc '+scCls(l.score)+'">'+l.score+'</span>':'')+'</div>';
     if(l.url)h+='<div class="u">'+esc(l.url)+'</div>';
     else h+='<div class="u" style="color:#f0b556">مفيش موقع ليهم — فرصة أقوى</div>';
     if(l.country)h+='<div class="mut" style="font-size:11.5px;margin-top:2px">'+esc(l.country)+'</div>';
