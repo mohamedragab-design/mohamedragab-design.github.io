@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>دليل التواصل</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<header><h1>دليل التواصل</h1><p class="sub">أرقام منشورة بمعرفة أصحابها ومصدرها وتاريخها</p></header>
+<nav class="tabs"><button data-t="wanted" class="on">مطلوب تصميم</button><button data-t="biz">أرقام الشركات</button><button data-t="search">بحث حر</button></nav>
+<main>
+<section id="wanted">
+ <div class="filters"><select id="wc"><option value="">كل الدول</option><option value="SA">السعودية فقط</option><option value="EG">مصر</option><option value="AE">الإمارات</option></select>
+ <input id="wq" placeholder="كلمة (لوجو، مونتاج، سوشيال...)"></div>
+ <p class="note" id="wn"></p><div id="wl" class="list"></div>
+</section>
+<section id="biz" hidden>
+ <div class="filters"><select id="bc"></select><input id="bf" list="fl" placeholder="كلمة البحث (أي مجال)"><datalist id="fl"></datalist>
+ <select id="bg"><option value="">ولاد وبنات</option><option value="f">اسم يبدو بنات</option><option value="m">اسم يبدو ولاد</option></select>
+ <select id="bs"><option value="">كل الأرقام</option><option value="whatsapp">واتساب فقط</option></select></div>
+ <p class="note" id="bn"></p><div id="bl" class="list"></div>
+</section>
+<section id="search" hidden>
+ <div class="filters"><input id="sq" placeholder="اكتب أي كلمة: طبيب، مهندس، تعليم رقص..."><select id="sc"></select></div>
+ <p class="note">البحث هنا داخل كل ما تم جمعه من صفحات منشورة. لو مفيش نتيجة، مفيش بحث حي من الموبايل، اطلب من المساعد يشغّل بحث جديد للمجال ده.</p>
+ <div id="sl" class="list"></div>
+</section>
+</main>
+<div id="ov" hidden><div class="bar"><button id="back">رجوع</button><a id="ext" target="_blank" rel="noopener">فتح خارج التطبيق</a></div><iframe id="fr" referrerpolicy="no-referrer"></iframe><p id="fm" class="note">لو الصفحة فاضية، الموقع بيمنع العرض داخل التطبيق: استخدم "فتح خارج التطبيق".</p></div>
+<script src="app.js"></script></body></html>
