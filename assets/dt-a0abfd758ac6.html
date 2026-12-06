@@ -674,7 +674,16 @@ body.light #s-analyze>.card:first-child{background:linear-gradient(160deg,rgba(2
       .then(function(r){
         $('#lStatus').textContent='';
         LEADS=r.leads||[];
-        if(!LEADS.length){$('#lOut').innerHTML='<div class="card mut">مفيش نتايج المرة دي. جرّب تكتب السوق (مثال: Egypt) أو تغيّر الدومين.</div>';return}
+        if(!LEADS.length){
+          var nn=(r.notes||[]).filter(function(x){return !/^مفيش شركات اسمها قريب/.test(x)});
+          var hh='<div class="card"><h3>مصادر المشترين مش راجعة دلوقتي</h3>';
+          hh+='<div class="mut">الليستة فاضية لأن المصادر اللي بندور بيها فشلت، مش لأن مفيش مشترين للدومين ده.</div>';
+          hh+='<ul class="rs" style="margin-top:6px">'+(nn.length?nn.map(function(n){return '<li>'+esc(n)+'</li>'}).join(''):'<li>كل المصادر ردّت بس مفيش تطابق للاسم</li>')+'</ul>';
+          hh+='<button class="btn sm" id="lRetry" style="margin-top:10px">جرّب تاني</button></div>';
+          $('#lOut').innerHTML=hh;
+          var rb=document.getElementById('lRetry');if(rb)rb.onclick=function(){document.getElementById('goLeads').click()};
+          return;
+        }
         var cts=r.counts||{};
         var h='<div class="card"><h3>النتيجة: '+LEADS.length+' مشتري محتمل</h3><div class="mut">الكلمة: '+esc(r.keyword||'')+(r.market?' • السوق: '+esc(r.market):'')+(cts.scanned?' • اتفحص '+cts.scanned+' شركة':'')+'</div>';
         if(cts.strong)h+='<div class="mut" style="margin-top:4px;color:#5fe0a8">'+cts.strong+' شركة عدّت حد الجودة (سكور 40+)</div>';
@@ -1296,7 +1305,7 @@ body.light #s-analyze>.card:first-child{background:linear-gradient(160deg,rgba(2
 })();
 </script>
 <script>
-(function(){try{var LM=document.lastModified;var busy=0;function chk(){if(busy)return;busy=1;fetch(location.pathname+'?hb='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){var m=r.headers.get('last-modified');if(m&&new Date(m).getTime()>new Date(LM).getTime()+2000){location.replace(location.pathname+'?v='+Date.now())}}).catch(function(){}).then(function(){setTimeout(function(){busy=0},5000)})}
+(function(){try{var LM=document.lastModified;var busy=0;function chk(){if(busy)return;if(document.querySelector('.spin'))return;busy=1;fetch(location.pathname+'?hb='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){var m=r.headers.get('last-modified');if(m&&new Date(m).getTime()>new Date(LM).getTime()+2000){location.replace(location.pathname+'?v='+Date.now())}}).catch(function(){}).then(function(){setTimeout(function(){busy=0},5000)})}
 setInterval(chk,90000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});}catch(e){}})();
 </script>
 </body>
