@@ -414,7 +414,23 @@ body.light #s-analyze>.card:first-child{background:linear-gradient(160deg,rgba(2
 <script>
 (function(){
   var API='https://ggfszanqfmipjusvmyta.supabase.co/functions/v1/domain-tool';
-  var PW='', REPORT=null, LEADS=[], LASTMSG='', LANG='ar';
+  var PW='', REPORT=null, LEADS=[], LASTMSG='', LANG='ar', PRICE=null;
+  function priceCache(){
+    try{var c=JSON.parse(localStorage.getItem('dt_prices')||'null');if(c&&c.tlds&&Date.now()-c.at<86400000)return c}catch(e){}
+    return null
+  }
+  function loadPrices(){
+    var c=priceCache();
+    if(c){PRICE=c;return Promise.resolve(c)}
+    return fetch('https://api.porkbun.com/api/json/v3/pricing/get',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})
+      .then(function(r){return r.json()})
+      .then(function(j){
+        var p=(j&&j.pricing)||{};var tlds={};
+        Object.keys(p).forEach(function(k){var v=p[k]||{};if(v.registration)tlds[String(k).replace(/^\./,'').toLowerCase()]={reg:String(v.registration),renew:String(v.renewal||'')}});
+        var out={at:Date.now(),date:new Date().toISOString().slice(0,10),src:'Porkbun (سعر منشور)',tlds:tlds};
+        localStorage.setItem('dt_prices',JSON.stringify(out));PRICE=out;return out;
+      }).catch(function(){return null});
+  }
   var $=function(s){return document.querySelector(s)};
   var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 
@@ -1271,10 +1287,16 @@ body.light #s-analyze>.card:first-child{background:linear-gradient(160deg,rgba(2
         h+='<div class="card"><h3>بحث بكلمة: '+esc(r.q)+'</h3><div class="mut">'+(r.notes||[]).map(esc).join(' • ')+'</div></div>';
       }
       h+='<div class="card"><h3>المنصات</h3>';
-      if(r.price&&r.price.reg)h+='<div class="mut" style="margin-bottom:6px">سعر منشور: $'+esc(r.price.reg)+(r.price.renew?' / تجديد $'+esc(r.price.renew):'')+' — '+esc(r.price.source||'')+' • قُرئ '+esc(r.price.checked_at||'')+'</div>';
+      var tl=String(r.q||'').split('.').slice(1).join('.');
+      var pl=(PRICE&&PRICE.tlds)?PRICE.tlds[tl]:null;
+      if(pl&&pl.reg)h+='<div class="mut" style="margin-bottom:6px;color:var(--gold)">.‌'+esc(tl)+' — تسجيل $'+esc(pl.reg)+(pl.renew?' / تجديد $'+esc(pl.renew):'')+' • '+esc(PRICE.src)+' • قُرئ '+esc(PRICE.date)+'</div>';
+      else h+='<div class="mut" style="margin-bottom:6px">مفيش سعر منشور مقروء للامتداد .'+esc(tl||'')+' دلوقتي — افتح المنصة تشوف سعرها.</div>';
       h+='<div class="mut" style="margin-bottom:8px;font-size:12px">السعر المنشور من المسجّل، والسعر النهائي عند الدفع ممكن يختلف (ضرايب/رسوم).</div>';
+      var tblPrice=(PRICE&&PRICE.tlds)?PRICE.tlds[tl]:null;
       (r.platforms||[]).forEach(function(p){
-        h+='<div class="kv"><b>'+esc(p.ar)+'</b><span style="text-align:left"><span class="mut">'+(p.price?esc(p.price):'السعر من المنصة')+'</span> <a class="copy" target="_blank" rel="noopener" href="'+esc(p.url)+'">افتح</a></span></div>';
+        var pr=p.price;
+        if(!pr&&p.id==='porkbun'&&tblPrice&&tblPrice.reg)pr='$'+tblPrice.reg+(tblPrice.renew?' / $'+tblPrice.renew:'');
+        h+='<div class="kv"><b>'+esc(p.ar)+'</b><span style="text-align:left"><span class="mut">'+(pr?esc(pr):'السعر من المنصة')+'</span> <a class="copy" target="_blank" rel="noopener" href="'+esc(p.url)+'">افتح</a></span></div>';
       });
       if(r.lists&&r.lists.length){h+='<div class="mut" style="margin-top:12px">قوائم الجملة</div>';r.lists.forEach(function(l){h+='<div class="kv"><b>'+esc(l.ar)+'</b><a class="copy" target="_blank" rel="noopener" href="'+esc(l.url)+'">افتح</a></div>'})}
       if(r.notes&&r.notes.length)h+='<div class="mut" style="margin-top:8px">'+r.notes.map(esc).join(' • ')+'</div>';
@@ -1326,7 +1348,7 @@ body.light #s-analyze>.card:first-child{background:linear-gradient(160deg,rgba(2
     });
   }
 
-  renderAcc();applyTheme();renderFav();renderFollows();
+  renderAcc();applyTheme();renderFav();renderFollows();loadPrices();
   // auto login
   var p=localStorage.getItem('dt_pw');
   if(p){PW=p;api({action:'status'},20000).then(function(){start()}).catch(function(){PW='';localStorage.removeItem('dt_pw')})}
