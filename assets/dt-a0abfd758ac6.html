@@ -218,6 +218,39 @@ body.light .fnd-row{background:#f4f6fa;border-color:rgba(16,24,40,.08)}
 body.light #notifSheet .ns{background:#fff}
 .nrow{padding:9px 0;border-bottom:1px solid var(--line);font-size:12.5px}
 
+
+/* ===== v38: brand polish + companies + jobs ===== */
+h3{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:900;letter-spacing:.1px}
+.hdot{width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,#f5dca8,#d9b166);flex:0 0 auto;box-shadow:0 0 0 3px rgba(230,196,127,.14)}
+.card{position:relative}
+.card:before{content:'';position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(230,196,127,.35),transparent);border-radius:18px 18px 0 0}
+.btn{background:linear-gradient(180deg,#f0d49a,#d8b063);color:#20180a;font-weight:900;border:0;box-shadow:0 8px 20px rgba(230,196,127,.22)}
+.btn.ghost{background:rgba(255,255,255,.05);color:var(--txt);border:1px solid var(--line2);box-shadow:none}
+body.light .btn.ghost{background:#eef1f7;color:#111827}
+.cmp{padding:13px 14px}
+.cmp-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.cmp-h b{font-size:13.5px;font-weight:800}
+.cmp-h span{font-size:10.5px}
+.cmp-a{font-size:11.5px;margin-top:2px}
+.cmp .row{margin-top:8px;flex-wrap:wrap;gap:6px}
+.cmp .btn.sm,.cmp .copy{padding:6px 10px;font-size:11px}
+.jb-row{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.jb-row b{font-size:12.5px;font-weight:800;display:block}
+.jb-row small{font-size:10.5px;color:var(--mut);display:block;margin-top:2px}
+.jb-row a{color:var(--gold);font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap}
+
+
+/* ===== v39: admin login + dashboard ===== */
+.ov{position:fixed;inset:0;z-index:95;background:rgba(4,7,13,.92);display:none;overflow:auto;padding:18px 12px 40px}
+.ov.on{display:block}
+.ov .sheet{max-width:560px;margin:0 auto}
+.ov h3{margin:0 0 4px}
+.adm-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.adm-row b{flex:1;font-size:12.5px;font-weight:800}
+.adm-row .mini{border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--txt);border-radius:9px;padding:4px 8px;font-size:12px;font-weight:800}
+.adm-sec{margin-top:14px}
+.adm-sec>h4{margin:0 0 6px;font-size:12px;letter-spacing:1.2px;color:var(--gold);text-transform:uppercase}
+
 </style>
 </head>
 <body>
@@ -290,12 +323,28 @@ body.light #notifSheet .ns{background:#fff}
       <div id="dkDir" class="mut" style="margin-top:10px;line-height:1.9"></div>
     </div>
     <div class="card" id="jobsCard">
-      <h3>وظائف مفتوحة (إشارة إن الشركة بتكبر)</h3>
-      <div class="mut" style="margin-bottom:8px">من Remotive وArbeitnow وRemoteOK (مجانية). شركة بتوظف = عندها ميزانية وغالباً محتاجة موقع أو تسويق.</div>
-      <input type="text" id="jbKw" placeholder="كلمة (مثال: marketing, developer)" autocapitalize="none">
+      <h3><span class="hdot"></span>وظائف مفتوحة</h3>
+      <div class="mut" style="margin-bottom:8px">قول بتعمل إيه، والأداة تجيب الوظائف المفتوحة ليك من أكتر من مصدر مجاني (Remotive • Arbeitnow • RemoteOK).</div>
+      <label>شغلك</label>
+      <select id="jbRole">
+        <option value="">اختار مجالك…</option>
+        <option value="marketing">تسويق</option>
+        <option value="sales">مبيعات</option>
+        <option value="developer">برمجة / تطوير</option>
+        <option value="designer">تصميم</option>
+        <option value="data">بيانات / تحليل</option>
+        <option value="support">دعم عملاء</option>
+        <option value="writer">كتابة محتوى</option>
+        <option value="accountant">محاسبة / مالية</option>
+        <option value="hr">موارد بشرية</option>
+        <option value="teacher">تعليم</option>
+        <option value="engineer">هندسة</option>
+        <option value="other">حاجة تانية</option>
+      </select>
+      <input type="text" id="jbKw" placeholder="كلمة زيادة (اختياري): react, seo, python" autocapitalize="none" style="margin-top:8px">
       <input type="text" id="jbCountry" placeholder="دولة بالإنجليزي (اختياري، مثال: Germany)" autocapitalize="none" style="margin-top:8px">
-      <button class="btn" id="jbGo" style="margin-top:8px">دوّر</button>
-      <div id="jbOut" style="margin-top:8px"></div>
+      <button class="btn" id="jbGo" style="margin-top:10px">دوّر على وظائف</button>
+      <div id="jbOut" style="margin-top:10px"></div>
     </div>
   </section>
 
@@ -374,6 +423,28 @@ body.light #notifSheet .ns{background:#fff}
     <div id="mOut"></div>
   </section>
 
+  <!-- شركات في المجال -->
+  <section class="sec" id="s-comp">
+    <div class="card">
+      <h3><span class="hdot"></span>شركات في مجالك</h3>
+      <div class="mut" style="margin-bottom:8px">اكتب مجالك، واختار البلد — الأداة تجيب الشركات اللي في نفس المجال، ومع كل شركة وسيلة تواصل تكلّمها بيها على طول.</div>
+      <label>المجال / النشاط</label>
+      <input type="text" id="cfField" placeholder="مثال: marketing agency / dental clinic / law firm" autocapitalize="none">
+      <label style="margin-top:10px">البلد</label>
+      <select id="cfCC">
+        <option value="EG">مصر</option><option value="SA">السعودية</option><option value="AE">الإمارات</option>
+        <option value="KW">الكويت</option><option value="QA">قطر</option><option value="JO">الأردن</option>
+        <option value="MA">المغرب</option><option value="GB">بريطانيا</option><option value="US">أمريكا</option>
+        <option value="DE">ألمانيا</option><option value="FR">فرنسا</option><option value="TR">تركيا</option>
+        <option value="IN">الهند</option><option value="OTHER">دولة تانية</option>
+      </select>
+      <input type="text" id="cfCCx" placeholder="كود الدولة (حرفين)" style="margin-top:8px;display:none" autocapitalize="none">
+      <button class="btn" id="cfGo" style="margin-top:10px">دوّر على شركات</button>
+      <div class="mut" id="cfSt" style="margin-top:8px"></div>
+    </div>
+    <div id="cfOut"></div>
+  </section>
+
   <!-- فحص مواقع + اكتشاف شركات -->
   <section class="sec" id="s-sites">
     <div class="card">
@@ -433,6 +504,17 @@ body.light #notifSheet .ns{background:#fff}
 
   <!-- حسابي -->
   <section class="sec" id="s-acc">
+    <div class="card" id="regCard">
+      <h3><span class="hdot"></span>حسابك</h3>
+      <div class="mut" id="regState" style="margin-bottom:8px">التطبيق شغال من غير تسجيل. لو حبيت، سجّل اسمك وإيميلك على جهازك وابعتهم لمحمد بضغطة.</div>
+      <label>الاسم</label>
+      <input type="text" id="regName" placeholder="اسمك">
+      <label style="margin-top:10px">الإيميل</label>
+      <input type="text" id="regMail" placeholder="you@mail.com" dir="ltr" autocapitalize="none">
+      <button class="btn" id="regSave" style="margin-top:10px">سجّل على الجهاز</button>
+      <button class="btn ghost" id="regWa" style="margin-top:8px">ابعت بياناتك لمحمد على واتساب</button>
+      <div class="mut" style="margin-top:8px;font-size:11px">بياناتك بتتحفظ على جهازك بس — مفيش سيرفر ومفيش تسجيل بجوجل لحد دلوقتي.</div>
+    </div>
     <div class="card">
       <h3>حسابي</h3>
       <label>الاسم</label>
@@ -467,14 +549,9 @@ body.light #notifSheet .ns{background:#fff}
     </div>
 
     <div class="card">
-      <h3>لوحة الأدمن</h3>
-      <div class="mut">اقفل أو افتح أي قسم في التطبيق، وضيف أقسام من عندك بتظهر في تاب حسابي.</div>
-      <div id="admList" style="margin-top:8px"></div>
-      <label style="margin-top:12px">قسم جديد — العنوان</label>
-      <input type="text" id="admTitle" placeholder="عنوان القسم">
-      <input type="text" id="admBody" placeholder="نص القسم" style="margin-top:8px">
-      <button class="btn sm" id="admAdd" style="margin-top:8px">ضيف القسم</button>
-      <div id="admCustom" style="margin-top:10px"></div>
+      <h3><span class="hdot"></span>لوحة الأدمن</h3>
+      <div class="mut" id="admState">الأدمن بيدخل بباسورد خاص بيه، بيتحفظ مشفّر على الجهاز — مش بنطلبه منك في الشات أبداً.</div>
+      <button class="btn" id="admOpen" style="margin-top:10px">افتح لوحة الأدمن</button>
     </div>
     <div class="card founder">
       <div class="fnd-t">Founder</div>
@@ -499,6 +576,7 @@ body.light #notifSheet .ns{background:#fff}
   <button class="on" data-tab="analyze"><i>🔍</i>دومين</button>
   <button data-tab="leads"><i>👥</i>مشترين</button>
   <button data-tab="sites"><i>🏢</i>شركات</button>
+  <button data-tab="comp"><i>🧭</i>مجال</button>
   <button data-tab="sheet"><i>📋</i>الشيت</button>
   <button data-tab="msg"><i>✉️</i>رسالة</button>
   <button data-tab="acc"><i>👤</i>حسابي</button>
@@ -506,6 +584,56 @@ body.light #notifSheet .ns{background:#fff}
 </div>
 
 <div id="toast"></div>
+<div class="ov" id="admGate"><div class="sheet">
+  <div class="card">
+    <h3 id="admGateTitle">دخول الأدمن</h3>
+    <div class="mut" id="admGateMsg">اكتب باسورد الأدمن.</div>
+    <div id="admSet" style="display:none;margin-top:10px">
+      <label>باسورد جديد</label>
+      <input type="password" id="admPw1" placeholder="8 حروف على الأقل" autocomplete="new-password">
+      <label style="margin-top:10px">تأكيد الباسورد</label>
+      <input type="password" id="admPw2" placeholder="نفس الباسورد" autocomplete="new-password">
+      <button class="btn" id="admCreate" style="margin-top:10px">أنشئ الباسورد وادخل</button>
+    </div>
+    <div id="admLogin" style="display:none;margin-top:10px">
+      <label>الباسورد</label>
+      <input type="password" id="admPw" placeholder="••••••••" autocomplete="current-password">
+      <button class="btn" id="admDo" style="margin-top:10px">دخول</button>
+    </div>
+    <button class="copy" id="admCancel" style="margin-top:12px">إلغاء</button>
+  </div>
+</div></div>
+
+<div class="ov" id="admDash"><div class="sheet">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h3 style="margin:0"><span class="hdot"></span>لوحة التحكم</h3>
+      <button class="copy" id="admClose">إغلاق</button>
+    </div>
+    <div class="mut" style="margin-top:6px">من هنا بتظبط كل حاجة في التطبيق.</div>
+  </div>
+  <div class="card adm-sec"><h4>الأقسام — ظهور وترتيب</h4><div id="admSecList"></div></div>
+  <div class="card adm-sec"><h4>أسماء الأقسام</h4><div id="admNames"></div></div>
+  <div class="card adm-sec"><h4>المستخدمين المسجلين</h4><div id="admUsers" class="mut">مفيش تسجيل لسه.</div></div>
+  <div class="card adm-sec"><h4>روابط الفوتر</h4><div id="admLinks"></div></div>
+  <div class="card adm-sec"><h4>الألوان والهوية</h4>
+    <label>لون البراند</label>
+    <div class="row" style="margin-top:6px" id="admBrand"></div>
+  </div>
+  <div class="card adm-sec"><h4>التنبيهات</h4>
+    <button class="btn sm" id="admNotif">فعّل تنبيهات الجهاز</button>
+    <button class="copy" id="admNotifClear" style="margin-top:8px">امسح التنبيهات</button>
+    <div class="mut" id="admNotifState" style="margin-top:8px"></div>
+  </div>
+  <div class="card adm-sec"><h4>الأمان</h4>
+    <label>باسورد جديد</label>
+    <input type="password" id="admNew1" placeholder="باسورد جديد" autocomplete="new-password">
+    <input type="password" id="admNew2" placeholder="تأكيد" style="margin-top:8px" autocomplete="new-password">
+    <button class="btn sm" id="admChg" style="margin-top:8px">غيّر الباسورد</button>
+    <button class="copy" id="admOut" style="margin-top:8px">خروج من الأدمن</button>
+  </div>
+</div></div>
+
 <div id="splash"><img src="https://mohamedragab-design.github.io/assets/backpain-logo.png" alt="Back pain"><div class="sbar"></div></div>
 <div id="notifSheet"><div class="ns">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
@@ -1544,7 +1672,7 @@ setInterval(chk,90000);document.addEventListener('visibilitychange',function(){i
   };
 
   /* ---- admin: section toggles + custom cards ---- */
-  var LABELS={analyze:'دومين',leads:'مشترين',sites:'شركات',sheet:'الشيت',msg:'رسالة',acc:'حسابي'};
+  var LABELS={analyze:'دومين',leads:'مشترين',sites:'شركات',comp:'مجال',sheet:'الشيت',msg:'رسالة',acc:'حسابي'};
   function hidden(){ try{ return JSON.parse(localStorage.getItem('dt_hidden')||'[]'); }catch(e){ return []; } }
   function applyHidden(){
     var h=hidden();
@@ -1651,6 +1779,284 @@ setInterval(chk,90000);document.addEventListener('visibilitychange',function(){i
 
 
   };
+})();
+
+
+/* ===== v38: companies by field, jobs by role, local account ===== */
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+  function esc2(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  /* ---------- companies by field ---------- */
+  var ccSel=$('#cfCC');
+  if(ccSel) ccSel.onchange=function(){ var x=$('#cfCCx'); if(x) x.style.display=(this.value==='OTHER')?'block':'none'; };
+  var cfGo=$('#cfGo');
+  if(cfGo) cfGo.onclick=function(){
+    var f=($('#cfField').value||'').trim();
+    if(!f){ toast('اكتب المجال الأول'); return; }
+    var cc=$('#cfCC').value;
+    if(cc==='OTHER') cc=($('#cfCCx').value||'').trim().toUpperCase();
+    if(!/^[A-Z]{2}$/.test(cc)){ toast('اكتب كود الدولة بحرفين'); return; }
+    var b=cfGo; b.disabled=true; b.innerHTML='<span class="spin"></span> بيدوّر…';
+    $('#cfSt').textContent='بسأل خريطة OpenStreetMap المفتوحة (ممكن ياخد لحد دقيقة)…';
+    api({action:'discover',country:cc,city:'',cat:f,nosite:false,offset:0,limit:20},130000).then(function(r){
+      $('#cfSt').textContent='';
+      var items=r.items||[];
+      if(!items.length){ $('#cfOut').innerHTML='<div class="card mut">مفيش نتايج للمجال ده في البلد دي. جرّب كلمة أوسع (مثال: بدل "dental clinic" اكتب "dentist") أو بلد تانية.</div>'; return; }
+      var h='<div class="card"><h3><span class="hdot"></span>'+items.length+' شركة في "'+esc2(f)+'" — '+esc2(r.cat||'')+'</h3><div class="mut" style="margin-top:4px">المصدر: '+esc2(r.source||'OpenStreetMap')+' • اضغط "هات التواصل" عشان الأداة تقرا إيميلهم وتليفونهم من موقعهم.</div></div>';
+      h+='<div id="cfCards">';
+      items.forEach(function(it,i){
+        var tel=(it.phone||'').replace(/[^0-9+]/g,'');
+        h+='<div class="card cmp"><div class="cmp-h"><b dir="auto">'+esc2(it.name||'')+'</b><span class="mut" dir="ltr">'+esc2(it.city||it.country||'')+'</span></div>'
+         + (it.address?'<div class="cmp-a mut" dir="auto">'+esc2(it.address)+'</div>':'')
+         + '<div class="row">'
+         + (it.website?'<a class="btn sm ghost" href="'+esc2(it.website)+'" target="_blank" rel="noopener">موقعهم</a>':'<span class="copy">مفيش موقع</span>')
+         + (it.email?'<a class="btn sm" href="mailto:'+esc2(it.email)+'">إيميل</a>':'')
+         + (tel?'<a class="btn sm ghost" href="tel:'+esc2(tel)+'">اتصال</a><a class="btn sm ghost" href="https://wa.me/'+esc2(tel.replace(/^\+/,''))+'" target="_blank" rel="noopener">واتساب</a>':'')
+         + (it.website?'<button class="btn sm ghost" data-ct="'+i+'">هات التواصل</button>':'')
+         + '</div><div class="mut" id="cfc-'+i+'" style="margin-top:6px;font-size:11.5px"></div></div>';
+      });
+      h+='</div>';
+      $('#cfOut').innerHTML=h;
+      $$('#cfCards [data-ct]').forEach(function(btn){ btn.onclick=function(){
+        var i=+btn.dataset.ct, it=items[i]; btn.disabled=true; btn.textContent='بيقرا…';
+        api({action:'contacts',website:it.website},40000).then(function(c){
+          var box=document.getElementById('cfc-'+i);
+          var parts=[];
+          if(c.email) parts.push('<a href="mailto:'+esc2(c.email)+'" style="color:var(--gold)">'+esc2(c.email)+'</a>');
+          if(c.phone) parts.push('<a href="tel:'+esc2(c.phone)+'" style="color:var(--gold)">'+esc2(c.phone)+'</a>');
+          if(c.whatsapp) parts.push('<a href="https://wa.me/'+esc2(String(c.whatsapp).replace(/^\+/,''))+'" target="_blank" style="color:var(--gold)">واتساب</a>');
+          if(!parts.length) parts.push('مفيش إيميل أو تليفون مقروء على موقعهم — افتح موقعهم وكلّمهم من صفحة التواصل.');
+          box.innerHTML=parts.join(' • ');
+          btn.textContent='تم'; btn.disabled=false;
+        }).catch(function(e){ btn.disabled=false; btn.textContent='جرّب تاني'; document.getElementById('cfc-'+i).textContent='مش قادر أقرا موقعهم دلوقتي.'; });
+      };});
+    }).catch(function(e){ toast('مشكلة: '+e.message); }).then(function(){ b.disabled=false; b.textContent='دوّر على شركات'; });
+  };
+
+  /* ---------- jobs by role ---------- */
+  var ROLE={marketing:'marketing',sales:'sales',developer:'developer',designer:'designer',data:'data',support:'customer support',writer:'content writer',accountant:'accountant',hr:'hr',teacher:'teacher',engineer:'engineer',other:''};
+  var jb=$('#jbGo');
+  if(jb) jb.onclick=function(){
+    var r=($('#jbRole')||{}).value||'', extra=($('#jbKw').value||'').trim();
+    var kw=(ROLE[r]||r||'')+(extra?(' '+extra):'');
+    if(!kw.trim()){ toast('اختار مجالك أو اكتب كلمة'); return; }
+    var b=jb; b.disabled=true; b.innerHTML='<span class="spin"></span> بيدوّر…';
+    api({action:'jobs',keyword:kw,country:($('#jbCountry').value||'').trim()},60000).then(function(res){
+      var it=res.items||[];
+      var head='<div class="card"><h3><span class="hdot"></span>'+res.total+' وظيفة لـ "'+esc2(kw)+'"</h3><div class="mut" style="margin-top:4px">من: '+esc2((res.sources||[]).join(' • ')||'مفيش مصدر رد')+'</div></div>';
+      if(!it.length){ $('#jbOut').innerHTML=head+'<div class="card mut">مفيش نتايج دلوقتي. جرّب كلمة أوسع أو شيل اسم البلد.</div>'; return; }
+      var h=head+'<div class="card">';
+      it.slice(0,40).forEach(function(x){
+        h+='<div class="jb-row"><div><b dir="auto">'+esc2(x.title||'')+'</b><small dir="auto">'+esc2(x.company||'')+' • '+esc2(x.location||'')+' • '+esc2(x.source||'')+(x.date?' • '+esc2(x.date):'')+'</small></div><a href="'+esc2(x.url)+'" target="_blank" rel="noopener">افتح</a></div>';
+      });
+      h+='</div>';
+      $('#jbOut').innerHTML=h;
+    }).catch(function(e){ toast('مشكلة: '+e.message); }).then(function(){ b.disabled=false; b.textContent='دوّر على وظائف'; });
+  };
+
+  /* ---------- local account ---------- */
+  function me(){ try{ return JSON.parse(localStorage.getItem('dt_me')||'null'); }catch(e){ return null; } }
+  function renderMe(){
+    var m=me(), st=$('#regState');
+    if(!st) return;
+    if(m && (m.name||m.email)){
+      st.innerHTML='مسجّل على الجهاز: <b>'+esc2(m.name||'')+'</b>'+(m.email?' • '+esc2(m.email):'')+'<br><span class="mut" style="font-size:11px">'+esc2(m.at||'')+'</span>';
+      if($('#regName')) $('#regName').value=m.name||'';
+      if($('#regMail')) $('#regMail').value=m.email||'';
+    }
+  }
+  var rs=$('#regSave');
+  if(rs) rs.onclick=function(){
+    var n=($('#regName').value||'').trim(), e=($('#regMail').value||'').trim();
+    if(!n && !e){ toast('اكتب اسمك أو إيميلك'); return; }
+    localStorage.setItem('dt_me', JSON.stringify({name:n,email:e,at:new Date().toLocaleString('ar-EG')}));
+    renderMe(); toast('اتحفظ على جهازك');
+  };
+  var rw=$('#regWa');
+  if(rw) rw.onclick=function(){
+    var m=me()||{}, n=m.name||($('#regName').value||'').trim(), e=m.email||($('#regMail').value||'').trim();
+    if(!n && !e){ toast('اكتب اسمك أو إيميلك الأول'); return; }
+    var txt='تسجيل في تطبيق Back pain\nالاسم: '+n+'\nالإيميل: '+e+'\nالتاريخ: '+new Date().toLocaleString('ar-EG');
+    window.open('https://wa.me/201020183683?text='+encodeURIComponent(txt),'_blank');
+  };
+  renderMe();
+})();
+
+/* ===== v39: admin login + dashboard ===== */
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+  function store(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)||'null'); return (v===null||v===undefined)?d:v; }catch(e){ return d; } }
+  function save(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+  function esc2(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+  function hex(b){ var a=new Uint8Array(b), o=''; for(var i=0;i<a.length;i++){ o+=('0'+a[i].toString(16)).slice(-2); } return o; }
+  function sha(s){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(hex); }
+  var TABS=function(){ return $$('nav button[data-tab]').map(function(b){ return b.dataset.tab; }); };
+  var LABEL={analyze:'دومين',leads:'مشترين',sites:'شركات',comp:'مجال',sheet:'الشيت',msg:'رسالة',acc:'حسابي'};
+
+  function applyAll(){
+    var hidden=store('dt_hidden',[]), order=store('dt_order',[]), texts=store('dt_texts',{}), brand=store('dt_brand',null);
+    var nav=document.querySelector('nav');
+    if(nav){
+      if(order && order.length){
+        order.forEach(function(t){
+          var b=$$('nav button[data-tab]').filter(function(x){return x.dataset.tab===t})[0];
+          if(b) nav.appendChild(b);
+        });
+      }
+      $$('nav button[data-tab]').forEach(function(b){
+        b.style.display = (hidden.indexOf(b.dataset.tab)>=0)?'none':'';
+        var ic=b.querySelector('i'), txt=texts[b.dataset.tab];
+        if(txt) b.innerHTML=(ic?ic.outerHTML:'')+' '+esc2(txt);
+      });
+    }
+    if(brand){ document.documentElement.style.setProperty('--gold', brand); }
+    var links=store('dt_links',null);
+    if(links && links.length){
+      $$('.fnd-row').forEach(function(a,i){
+        if(links[i]){ a.href=links[i].url||a.href; var b=a.querySelector('b'); if(b&&links[i].label) b.textContent=links[i].label; }
+      });
+    }
+  }
+  applyAll();
+
+  function sessOk(){ try{ var t=+sessionStorage.getItem('dt_adm_sess')||0; return (Date.now()-t)<12*3600*1000; }catch(e){ return false; } }
+  function setSess(){ try{ sessionStorage.setItem('dt_adm_sess', String(Date.now())); }catch(e){} }
+  function clearSess(){ try{ sessionStorage.removeItem('dt_adm_sess'); }catch(e){} }
+
+  function renderSec(){
+    var box=$('#admSecList'); if(!box) return;
+    var hidden=store('dt_hidden',[]);
+    var tabs=$$('nav button[data-tab]').map(function(b){return b.dataset.tab});
+    box.innerHTML=tabs.map(function(t,i){
+      return '<div class="adm-row"><b>'+(LABEL[t]||t)+'</b>'
+        + '<input type="checkbox" data-vis="'+t+'" '+(hidden.indexOf(t)<0?'checked':'')+'>'
+        + '<button class="mini" data-up="'+t+'">↑</button><button class="mini" data-dn="'+t+'">↓</button></div>';
+    }).join('');
+    $$('#admSecList [data-vis]').forEach(function(c){ c.onchange=function(){
+      var h=store('dt_hidden',[]), t=c.dataset.vis, i=h.indexOf(t);
+      if(c.checked){ if(i>=0) h.splice(i,1); } else if(i<0) h.push(t);
+      save('dt_hidden',h); applyAll();
+    };});
+    function move(t,dir){
+      var tabs=$$('nav button[data-tab]').map(function(b){return b.dataset.tab});
+      var i=tabs.indexOf(t), j=i+dir;
+      if(i<0||j<0||j>=tabs.length) return;
+      tabs.splice(j,0,tabs.splice(i,1)[0]);
+      save('dt_order',tabs); applyAll(); renderSec(); renderNames();
+    }
+    $$('#admSecList [data-up]').forEach(function(b){ b.onclick=function(){ move(b.dataset.up,-1); }; });
+    $$('#admSecList [data-dn]').forEach(function(b){ b.onclick=function(){ move(b.dataset.dn,1); }; });
+  }
+  function renderNames(){
+    var box=$('#admNames'); if(!box) return;
+    var texts=store('dt_texts',{});
+    box.innerHTML=$$('nav button[data-tab]').map(function(b){
+      var t=b.dataset.tab;
+      return '<label style="display:block;margin-bottom:8px">'+esc2(LABEL[t]||t)+'</label>'
+        + '<input type="text" data-name="'+t+'" value="'+esc2(texts[t]||(LABEL[t]||t))+'">';
+    }).join('');
+    $$('#admNames [data-name]').forEach(function(inp){ inp.onchange=function(){
+      var t2=store('dt_texts',{}); t2[inp.dataset.name]=inp.value.trim()||LABEL[inp.dataset.name];
+      save('dt_texts',t2); applyAll(); renderNames();
+    };});
+  }
+  function renderUsers(){
+    var box=$('#admUsers'); if(!box) return;
+    var u=store('dt_users',[]);
+    if(!u.length){ box.innerHTML='مفيش تسجيل لسه.'; return; }
+    box.innerHTML=u.slice().reverse().map(function(x){
+      return '<div class="adm-row"><b>'+esc2(x.name||'—')+'<br><span class="mut" style="font-size:11px" dir="ltr">'+esc2(x.email||'')+'</span></b><span class="mut" style="font-size:10.5px">'+esc2(x.at||'')+'</span></div>';
+    }).join('')+'<button class="copy" id="admUsersClr" style="margin-top:8px">امسح القائمة</button>';
+    var c=$('#admUsersClr'); if(c) c.onclick=function(){ save('dt_users',[]); renderUsers(); };
+  }
+  function renderLinks(){
+    var box=$('#admLinks'); if(!box) return;
+    var cur=$$('.fnd-row').map(function(a){ var b=a.querySelector('b'); return {label:(b?b.textContent:''),url:a.getAttribute('href')||''}; });
+    var saved=store('dt_links',null); if(saved && saved.length) cur=saved;
+    box.innerHTML=cur.map(function(l,i){
+      return '<label style="display:block;margin-bottom:6px">رابط '+(i+1)+' — الاسم</label>'
+        + '<input type="text" data-lk="'+i+'" data-f="label" value="'+esc2(l.label)+'">'
+        + '<input type="text" data-lk="'+i+'" data-f="url" dir="ltr" value="'+esc2(l.url)+'" style="margin-top:6px">';
+    }).join('')+'<button class="btn sm" id="admLinksSave" style="margin-top:8px">حفظ الروابط</button>';
+    var b=$('#admLinksSave'); if(b) b.onclick=function(){
+      var out=[];
+      $$('#admLinks [data-lk]').forEach(function(inp){
+        var i=+inp.dataset.lk; out[i]=out[i]||{label:'',url:''}; out[i][inp.dataset.f]=inp.value.trim();
+      });
+      save('dt_links',out); applyAll(); toast('اتحفظت');
+    };
+  }
+  function renderBrand(){
+    var box=$('#admBrand'); if(!box) return;
+    var colors=['#d6b25e','#4f8cff','#3fbf8f','#b06bd6','#e2574c','#e08a2e'];
+    var cur=store('dt_brand','#d6b25e');
+    box.innerHTML=colors.map(function(c){
+      return '<button class="mini" data-br="'+c+'" style="background:'+c+';border:0;width:34px;height:34px;border-radius:50%;'+(cur===c?'box-shadow:0 0 0 3px rgba(255,255,255,.35)':'')+'"></button>';
+    }).join('')+'<input type="color" id="admBrandPick" value="'+esc2(cur)+'" style="width:44px;height:34px;border:0;background:none">';
+    $$('#admBrand [data-br]').forEach(function(b){ b.onclick=function(){ save('dt_brand',b.dataset.br); applyAll(); renderBrand(); }; });
+    var p=$('#admBrandPick'); if(p) p.onchange=function(){ save('dt_brand',p.value); applyAll(); renderBrand(); };
+  }
+  function renderNotif(){
+    var st=$('#admNotifState'); if(!st) return;
+    st.textContent = (window.Notification? ('حالة الإذن: '+Notification.permission) : 'الجهاز مش بيدعم التنبيهات');
+  }
+  function renderDash(){ renderSec(); renderNames(); renderUsers(); renderLinks(); renderBrand(); renderNotif(); }
+
+  function openDash(){ $('#admGate').classList.remove('on'); $('#admDash').classList.add('on'); renderDash();
+    var s=$('#admState'); if(s) s.textContent='الأدمن مفتوح على الجهاز ده (الجلسة شغالة 12 ساعة).'; }
+  function openGate(){
+    if(sessOk()){ openDash(); return; }
+    var o=store('dt_adm_pw',null);
+    $('#admSet').style.display=o?'none':'block';
+    $('#admLogin').style.display=o?'block':'none';
+    $('#admGateTitle').textContent=o?'دخول الأدمن':'أنشئ باسورد الأدمن';
+    $('#admGateMsg').textContent=o?'اكتب باسورد الأدمن.':('أول مرة: اختار باسورد الأدمن. بيتحفظ مشفّر على الجهاز بس، ومفيش استرجاع من عندنا.');
+    $('#admGate').classList.add('on');
+  }
+  var op=$('#admOpen'); if(op) op.onclick=openGate;
+  var ca=$('#admCancel'); if(ca) ca.onclick=function(){ $('#admGate').classList.remove('on'); };
+  var cr=$('#admCreate'); if(cr) cr.onclick=function(){
+    var a=$('#admPw1').value, b=$('#admPw2').value;
+    if(a.length<8){ toast('8 حروف على الأقل'); return; }
+    if(a!==b){ toast('الباسوردين مش زي بعض'); return; }
+    var salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+    sha(salt+'|'+a).then(function(h){ save('dt_adm_pw',{salt:salt,hash:h}); setSess(); $('#admPw1').value=''; $('#admPw2').value=''; openDash(); });
+  };
+  var dl=$('#admDo'); if(dl) dl.onclick=function(){
+    var p=$('#admPw').value, o=store('dt_adm_pw',null);
+    if(!o){ toast('مفيش باسورد متسجل'); return; }
+    sha(o.salt+'|'+p).then(function(h){
+      if(h===o.hash){ setSess(); $('#admPw').value=''; openDash(); }
+      else { toast('الباسورد غلط'); }
+    });
+  };
+  var cl=$('#admClose'); if(cl) cl.onclick=function(){ $('#admDash').classList.remove('on'); };
+  var ch=$('#admChg'); if(ch) ch.onclick=function(){
+    var a=$('#admNew1').value, b=$('#admNew2').value;
+    if(a.length<8){ toast('8 حروف على الأقل'); return; }
+    if(a!==b){ toast('مش زي بعض'); return; }
+    var salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+    sha(salt+'|'+a).then(function(h){ save('dt_adm_pw',{salt:salt,hash:h}); $('#admNew1').value=''; $('#admNew2').value=''; toast('اتغيّر'); });
+  };
+  var ao=$('#admOut'); if(ao) ao.onclick=function(){ clearSess(); $('#admDash').classList.remove('on'); var s=$('#admState'); if(s) s.textContent='خرجت من الأدمن.'; };
+  var an=$('#admNotif'); if(an) an.onclick=function(){
+    if(!window.Notification){ toast('الجهاز مش بيدعم التنبيهات'); return; }
+    Notification.requestPermission().then(function(p){ renderNotif(); });
+  };
+  var anc=$('#admNotifClear'); if(anc) anc.onclick=function(){ localStorage.removeItem('dt_notif'); toast('اتمسحت'); };
+
+  /* keep registrations in a list for the admin */
+  var rs=$('#regSave');
+  if(rs) rs.addEventListener('click', function(){
+    var n=($('#regName')||{}).value||'', e=($('#regMail')||{}).value||'';
+    if(!n && !e) return;
+    var u=store('dt_users',[]);
+    u.push({name:n.trim(),email:e.trim(),at:new Date().toLocaleString('ar-EG')});
+    save('dt_users',u);
+  });
 })();
 
 </script>
