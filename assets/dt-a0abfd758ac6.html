@@ -645,6 +645,7 @@ body.light .skel{background:linear-gradient(90deg,#eef2f8,#f7fafd,#eef2f8);backg
 </div>
 
 <div id="toast"></div>
+<button id="admOpen" style="display:none" aria-hidden="true" tabindex="-1"></button>
 <div class="ov" id="admGate"><div class="sheet">
   <div class="card">
     <h3 id="admGateTitle">دخول الأدمن</h3>
@@ -2335,7 +2336,7 @@ function cpSaveAll(a){lss('dt_coupons',a);cpRender();cpAdminRender()}
 function cpRender(){
   var box=$('#cpList'); if(!box)return;
   var a=cps();
-  if(!a.length){box.innerHTML='<div class="empty"><i>🎟️</i>مفيش كوبونات دلوقتي.<br>أول ما يتضاف كود من لوحة الأدمن هيظهر هنا بزرار نسخ.</div>';return}
+  if(!a.length){box.innerHTML='<div class="empty"><i>🎟️</i>مفيش كوبونات دلوقتي.<br>أول ما يتضاف كود هيظهر هنا بزرار نسخ.</div>';return}
   var td=today();
   box.innerHTML=a.map(function(c,i){
     var exp=c.exp?String(c.exp).slice(0,10):'', dead=exp&&exp<td;
@@ -2723,7 +2724,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 </script>
-<button id="admOpen" style="display:none" aria-hidden="true" tabindex="-1"></button>
 <script>
 (function(){
   var taps=0,last=0;
