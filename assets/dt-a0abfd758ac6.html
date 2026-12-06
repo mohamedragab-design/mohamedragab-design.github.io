@@ -8,6 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>تسويق الدومينات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0d1422;--bg2:#121b2e;--card:#16203a;--line:#243252;--gold:#d6b25e;--txt:#e8edf7;--mut:#8fa0bd;--ok:#3fbf8f;--warn:#e8a33d;--bad:#e2586b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -82,6 +83,69 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
 .rs li{padding-right:14px;position:relative}
 .rs li:before{content:'•';position:absolute;right:2px;color:#d6b25e}
 .lhd{display:flex;align-items:center;gap:8px;justify-content:space-between}
+
+/* ===== theme v2: premium dark/gold ===== */
+:root{--bg:#070b14;--bg2:#0b1220;--card:#0f1626;--card2:#121b2d;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--gold:#e6c47f;--gold2:#c9a253;--txt:#eef2fa;--mut:#93a3bf;--ok:#4ade9b;--warn:#f0b556;--bad:#f0687d;--r:18px;--sh:0 10px 30px rgba(0,0,0,.35)}
+html,body{background:var(--bg)}
+body{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;font-size:15.5px;line-height:1.85;background:
+  radial-gradient(1100px 600px at 100% -10%, rgba(230,196,127,.10), transparent 60%),
+  radial-gradient(900px 500px at 0% 0%, rgba(90,120,220,.10), transparent 55%),
+  var(--bg)}
+.wrap{max-width:760px}
+header{background:linear-gradient(180deg,rgba(9,13,23,.96),rgba(9,13,23,.72));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(230,196,127,.16);padding:14px 0 12px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.wm-t{font-weight:900;font-size:17px;letter-spacing:.2px;background:linear-gradient(120deg,#fff4dd,#e6c47f 45%,#b8893c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wm-m{box-shadow:0 6px 18px rgba(230,196,127,.35)}
+h1{font-size:26px;font-weight:800;letter-spacing:-.2px;line-height:1.35}
+h2{font-size:19px;font-weight:800;color:var(--txt);margin:26px 0 10px}
+h3{font-size:15.5px;font-weight:800;color:var(--gold);letter-spacing:.2px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h3:before{content:'';width:6px;height:6px;border-radius:2px;background:linear-gradient(180deg,var(--gold),var(--gold2));display:inline-block}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:14px 0;box-shadow:var(--sh)}
+.btn,.copy{transition:transform .12s ease, box-shadow .18s ease, background .18s ease}
+.btn{background:linear-gradient(180deg,#f0d49a,#d8b063 60%,#c39b45);color:#141a26;font-weight:800;border-radius:14px;padding:13px 18px;border:none;box-shadow:0 8px 22px rgba(214,178,94,.22), inset 0 1px 0 rgba(255,255,255,.5)}
+.btn:active{transform:translateY(1px) scale(.995)}
+.copy{background:rgba(255,255,255,.05);border:1px solid var(--line2);color:var(--txt);border-radius:12px;padding:9px 13px;font-weight:700;font-size:13.5px}
+.copy:hover{background:rgba(255,255,255,.09)}
+.btn.ghost{background:rgba(255,255,255,.04);border:1px solid var(--line2);color:var(--txt);box-shadow:none}
+input[type=text],input[type=password],select,textarea{background:#0b1322;border:1px solid var(--line2);border-radius:14px;padding:13px 14px;color:var(--txt);font-family:inherit;font-size:15px;transition:border-color .15s, box-shadow .15s}
+input[type=text]:focus,input[type=password]:focus,select:focus,textarea:focus{border-color:rgba(230,196,127,.65);box-shadow:0 0 0 4px rgba(230,196,127,.12);outline:none}
+label{font-size:12.5px;font-weight:700;color:var(--mut);letter-spacing:.2px;margin-bottom:6px;display:block}
+.tag{background:rgba(255,255,255,.06);border:1px solid var(--line2);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;color:#cfd8ea}
+.tag.ok{background:rgba(74,222,155,.12);border-color:rgba(74,222,155,.35);color:#8ff0c4}
+.tag.bad{background:rgba(240,104,125,.12);border-color:rgba(240,104,125,.35);color:#ff9fb0}
+.tag.warn{background:rgba(240,181,86,.12);border-color:rgba(240,181,86,.35);color:#ffd08a}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.06);font-size:14px}
+.kv:last-child{border-bottom:none}
+.kv b{font-weight:700;color:#dbe4f5}
+.hero{background:linear-gradient(160deg,rgba(230,196,127,.14),rgba(255,255,255,.02) 55%),linear-gradient(180deg,var(--card2),var(--card));border:1px solid rgba(230,196,127,.22);border-radius:22px;padding:20px;box-shadow:var(--sh)}
+.hero .big{font-size:52px;font-weight:900;line-height:1;background:linear-gradient(120deg,#fff4dd,#e6c47f 50%,#b8893c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#c9a253,#f0d49a)}
+.lead{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01)),var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.lead .t{font-weight:800;font-size:16px;letter-spacing:-.1px}
+.lead .u{font-size:12px;color:var(--mut);margin-top:3px;direction:ltr;text-align:right}
+.sc{min-width:52px;height:30px;border-radius:11px;font-weight:900;font-size:14px}
+.sc.hi{background:linear-gradient(180deg,rgba(74,222,155,.28),rgba(74,222,155,.12));color:#9df6cf;border:1px solid rgba(74,222,155,.45)}
+.sc.mid{background:linear-gradient(180deg,rgba(240,181,86,.26),rgba(240,181,86,.1));color:#ffd79a;border:1px solid rgba(240,181,86,.45)}
+.sc.lo{background:rgba(255,255,255,.06);color:#b9c6dd;border:1px solid var(--line2)}
+.rs li{padding:3px 16px 3px 0;font-size:12.8px;color:#b7c4dc}
+.rs li:before{content:'';width:5px;height:5px;border-radius:50%;background:var(--gold);top:12px;right:2px}
+.ibtn{border-radius:13px;min-width:58px;padding:8px 9px;box-shadow:0 6px 16px rgba(0,0,0,.28);transition:transform .12s}
+.ibtn:active{transform:scale(.96)}
+.ibtn small{font-size:10.5px;font-weight:700;margin-top:3px}
+nav{background:rgba(9,13,23,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(230,196,127,.14);box-shadow:0 -10px 30px rgba(0,0,0,.4)}
+nav button{color:var(--mut);font-weight:700;font-size:11.5px;transition:color .15s}
+nav button.on{color:#141a26}
+nav button.on:before{background:linear-gradient(180deg,#f0d49a,#d8b063);border-radius:12px;box-shadow:0 6px 18px rgba(230,196,127,.3)}
+nav button.on i{filter:none}
+.sec{animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.mut{color:var(--mut);font-size:13px}
+.chip{border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.04);padding:8px 14px;font-weight:700;font-size:13px}
+.chip.on{background:rgba(230,196,127,.16);border-color:rgba(230,196,127,.55);color:#ffe6b8}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#141a26;display:inline-block;animation:sp .7s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(max-width:520px){h1{font-size:22px}.card{padding:15px;border-radius:16px}.hero .big{font-size:44px}}
 </style>
 </head>
 <body>
@@ -179,6 +243,12 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
       <input type="text" id="market" placeholder="مثال: Egypt / Nigeria / Riyadh">
       <button class="btn" id="goLeads">هاتلي عملاء</button>
       <div class="mut" id="lStatus" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h3>قوالب بحث جاهزة (Google dorks)</h3>
+      <div class="mut">بتبحث ببراند الدومين اللي بتبيعه. اضغط نسخ والصق في جوجل.</div>
+      <button class="btn ghost sm" id="mkDorks" style="margin-top:8px">حدّث القوالب من الدومين</button>
+      <div id="dorksBody" style="margin-top:10px"></div>
     </div>
     <div id="lOut"></div>
   </section>
@@ -487,6 +557,40 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
     return h;
   }
 
+  function dorkList(kw,cc,dom){
+    var q=[];
+    q.push(['براند الدومين في مواقع الشركات','"'+kw+'" -site:'+dom+' inurl:contact']);
+    q.push(['صفحات تواصل فيها البراند','"'+kw+'" ("contact us" OR "اتصل بنا") -site:'+dom]);
+    q.push(['لينكدإن شركات','site:linkedin.com/company "'+kw+'"']);
+    q.push(['يوروبيجز (دليل مجاني)','site:europages.com "'+kw+'"']);
+    q.push(['كومباس (دليل مجاني)','site:kompass.com "'+kw+'"']);
+    q.push(['هوتفروج / سايلكس','site:hotfrog.com "'+kw+'" OR site:cylex.net "'+kw+'"']);
+    q.push(['صفحات فيسبوك','site:facebook.com "'+kw+'" -inurl:posts -inurl:photos']);
+    q.push(['إنستجرام','site:instagram.com "'+kw+'"']);
+    q.push(['مواقع ووردبريس قديمة','"'+kw+'" "wp-content" inurl:contact']);
+    q.push(['استضافة مجانية (محتاجين دومين)','"'+kw+'" ("wixsite.com" OR "blogspot.com" OR "business.site")']);
+    q.push(['حقوق نشر قديمة','"'+kw+'" ("© 2018" OR "© 2019" OR "© 2020")']);
+    q.push(['بيدوّروا مصمم/تسويق','"'+kw+'" ("hiring" OR "we are looking for") (designer OR "social media")']);
+    if(cc)q.push(['نطاق البلد','site:*.'+cc.toLowerCase()+' "'+kw+'" inurl:contact']);
+    q.push(['Crunchbase بديل مجاني','site:crunchbase.com "'+kw+'" OR site:opencorporates.com "'+kw+'"']);
+    return q;
+  }
+  function renderDorks(){
+    var d=($('#dom2').value||'').trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');
+    var kw=(d.split('.')[0]||'').replace(/[^a-z0-9]/gi,'');
+    var cc=($('#ccSel')||{}).value||'';
+    var body=$('#dorksBody');
+    if(!kw){body.innerHTML='<div class="mut">اكتب الدومين الأول فوق.</div>';return}
+    var rows=dorkList(kw,cc,d);
+    body.innerHTML=rows.map(function(r,i){
+      return '<div style="margin-bottom:8px"><div class="mut" style="font-size:11.5px">'+esc(r[0])+'</div>'+
+        '<div style="display:flex;gap:6px;align-items:center;margin-top:3px"><code dir="ltr" style="flex:1;background:#0f1829;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(r[1])+'</code>'+
+        '<button class="copy" data-dk="'+i+'" style="flex:0 0 auto">نسخ</button></div></div>';
+    }).join('');
+    $$('#dorksBody [data-dk]').forEach(function(b){b.onclick=function(){copy(rows[+b.dataset.dk][1]);toast('اتنسخ')}});
+  }
+  $('#mkDorks').onclick=renderDorks;
+  $('#dom2').addEventListener('change',function(){if($('#dorksBody').innerHTML)renderDorks()});
   $('#goLeads').onclick=function(){
     var d=$('#dom2').value.trim();if(!d){toast('اكتب الدومين');return}
     var kinds=Object.keys(KINDS).filter(function(k){return KINDS[k]});
