@@ -1,0 +1,75 @@
+package com.mohamedragab.numbersfinder;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+
+public class MainActivity extends Activity {
+    static final String HOME = "https://mohamedragab-design.github.io/numbers/";
+    static final String VERSION_LABEL = "v1.0 (1)";
+    WebView web;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.parseColor("#F4F7FB"));
+        web = new WebView(this);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setUserAgentString(s.getUserAgentString() + " NumbersFinder/1.0");
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                return handle(r.getUrl());
+            }
+        });
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        TextView ver = new TextView(this);
+        ver.setText(VERSION_LABEL);
+        ver.setTextSize(10);
+        ver.setTextColor(Color.parseColor("#7A8AA0"));
+        ver.setPadding(12, 4, 12, 4);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START);
+        root.addView(ver, lp);
+        setContentView(root);
+        if (b == null) web.loadUrl(HOME); else web.restoreState(b);
+    }
+
+    boolean handle(Uri u) {
+        String sch = u.getScheme() == null ? "" : u.getScheme().toLowerCase();
+        String host = u.getHost() == null ? "" : u.getHost().toLowerCase();
+        boolean wa = sch.equals("whatsapp") || sch.equals("tel")
+            || (sch.equals("https") || sch.equals("http")) && (host.equals("wa.me") || host.equals("api.whatsapp.com") || host.equals("web.whatsapp.com"));
+        if (wa) {
+            try {
+                Intent i = new Intent(sch.equals("tel") ? Intent.ACTION_DIAL : Intent.ACTION_VIEW, u);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+            } catch (Exception e) { }
+            return true;
+        }
+        if (sch.equals("https")) return false;
+        if (sch.equals("http")) { web.loadUrl(u.buildUpon().scheme("https").build().toString()); return true; }
+        return true;
+    }
+
+    @Override public void onBackPressed() {
+        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
+}
