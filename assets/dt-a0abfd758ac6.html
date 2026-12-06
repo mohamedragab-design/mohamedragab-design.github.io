@@ -1266,11 +1266,13 @@ body.light #s-analyze>.card:first-child{background:linear-gradient(160deg,rgba(2
           h+='<div class="kv"><b>'+esc(d[0])+'</b><span class="tag '+(d[2]||'')+'" style="max-width:64%;text-align:right;white-space:normal;direction:auto">'+esc(d[1])+'</span></div>';
         });
         if(r.est&&r.est.basis)h+='<div class="mut" style="margin-top:8px">'+esc(r.est.basis)+'</div>';
-        h+='<div class="row" style="margin-top:10px"><button class="copy" id="dsFav">حفظ في المفضلة</button><button class="copy" id="dsFol">تابع</button><button class="copy" id="dsAst">سبردومينات وتشابهات</button></div><div id="dsAstOut"></div></div>';
+        h+='<div class="row" style="margin-top:10px"><button class="copy" id="dsFav">حفظ في المفضلة</button><button class="copy" id="dsFol">تابع</button><button class="copy" id="dsAst">سبردومينات وتشابهات</button></div><div id="dsGrid" class="mut" style="margin-top:12px">بيفحص كل الامتدادات…</div><div id="dsAstOut"></div></div>';
       }else{
         h+='<div class="card"><h3>بحث بكلمة: '+esc(r.q)+'</h3><div class="mut">'+(r.notes||[]).map(esc).join(' • ')+'</div></div>';
       }
       h+='<div class="card"><h3>المنصات</h3>';
+      if(r.price&&r.price.reg)h+='<div class="mut" style="margin-bottom:6px">سعر منشور: $'+esc(r.price.reg)+(r.price.renew?' / تجديد $'+esc(r.price.renew):'')+' — '+esc(r.price.source||'')+' • قُرئ '+esc(r.price.checked_at||'')+'</div>';
+      h+='<div class="mut" style="margin-bottom:8px;font-size:12px">السعر المنشور من المسجّل، والسعر النهائي عند الدفع ممكن يختلف (ضرايب/رسوم).</div>';
       (r.platforms||[]).forEach(function(p){
         h+='<div class="kv"><b>'+esc(p.ar)+'</b><span style="text-align:left"><span class="mut">'+(p.price?esc(p.price):'السعر من المنصة')+'</span> <a class="copy" target="_blank" rel="noopener" href="'+esc(p.url)+'">افتح</a></span></div>';
       });
@@ -1283,6 +1285,23 @@ body.light #s-analyze>.card:first-child{background:linear-gradient(160deg,rgba(2
         if(arr.indexOf(r.q)<0)arr.unshift(r.q);localStorage.setItem('dt_fav',JSON.stringify(arr));renderFav();toast('اتحفظ في المفضلة')
       };
       if($('#dsFol'))$('#dsFol').onclick=function(){addFollow(r.q)};
+      if($('#dsGrid')){
+        (function(q){
+          var t0=Date.now();
+          api({action:'tldgrid',q:q},60000).then(function(g){
+            if(!g.ok){$('#dsGrid').textContent='فحص الامتدادات مش راجع دلوقتي';return}
+            var free=(g.tlds||[]).filter(function(x){return x.status==='free'}).length;
+            var h='<div style="font-weight:800;color:var(--gold);margin-bottom:6px">كل الامتدادات ('+g.count+') — متاح '+free+' • '+Math.round((Date.now()-t0)/1000)+' ث</div>';
+            h+='<div style="display:flex;flex-wrap:wrap;gap:6px">';
+            (g.tlds||[]).forEach(function(x){
+              var c=x.status==='free'?'ok':x.status==='taken'?'bad':'';
+              h+='<span class="tag '+c+'" style="direction:ltr">.'+esc(x.tld)+'</span>';
+            });
+            h+='</div><div class="mut" style="margin-top:6px">'+esc(g.note||'')+'</div>';
+            $('#dsGrid').innerHTML=h;
+          }).catch(function(){$('#dsGrid').textContent='فحص الامتدادات فشل'});
+        })(r.q);
+      }
       if($('#dsAst'))$('#dsAst').onclick=function(){
         $('#dsAstOut').innerHTML='<div class="mut" style="margin-top:8px">بيفحص…</div>';
         api({action:'assets',domain:r.q},60000).then(function(a){
