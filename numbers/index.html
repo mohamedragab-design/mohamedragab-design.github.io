@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow"><title>دليل التواصل</title>
 <link rel="stylesheet" href="style.css"></head><body>
 <header><h1>دليل التواصل</h1><p class="sub">أرقام منشورة بمعرفة أصحابها ومصدرها وتاريخها</p></header>
-<nav class="tabs"><button data-t="jobs" class="on">شركات بتوظف</button><button data-t="wanted">طلبات تصميم</button><button data-t="biz">أرقام الشركات</button><button data-t="search">بحث حر</button></nav>
+<nav class="tabs"><button data-t="jobs" class="on">شركات بتوظف</button><button data-t="wanted">طلبات تصميم</button><button data-t="biz">أرقام الشركات</button><button data-t="search">بحث حر</button><button data-t="msg">رسالة</button></nav>
 <main>
 <section id="jobs">
  <div class="filters"><select id="jc"><option value="">كل الدول</option><option value="SA">السعودية</option><option value="AE">الإمارات</option><option value="KW">الكويت</option><option value="QA">قطر</option><option value="BH">البحرين</option><option value="OM">عمان</option><option value="EG">مصر</option><option value="US">أمريكا</option><option value="GB">بريطانيا</option><option value="DE">ألمانيا</option><option value="FR">فرنسا</option><option value="NL">هولندا</option><option value="ES">إسبانيا</option><option value="IT">إيطاليا</option><option value="EU">أوروبا (أخرى)</option><option value="REMOTE">عن بعد</option></select>
@@ -24,10 +24,17 @@
  <p class="note" id="bn"></p><div id="bl" class="list"></div>
 </section>
 <section id="search" hidden>
- <div class="filters"><input id="sq" placeholder="اكتب أي كلمة: طبيب، مهندس، تعليم رقص..."><select id="sc"></select></div>
+ <div class="filters"><input id="sq" placeholder="اكتب أي كلمة: طبيب، مهندس، تعليم رقص..."><select id="sc"></select><button class="chip" id="sall">الكل (من غير كلمة)</button></div>
  <p class="note">البحث هنا داخل كل ما تم جمعه من صفحات منشورة. لو مفيش نتيجة، مفيش بحث حي من الموبايل، اطلب من المساعد يشغّل بحث جديد للمجال ده.</p>
  <div id="sl" class="list"></div>
 </section>
 </main>
+<section id="msg" hidden>
+ <div class="filters"><input id="mco" list="mcl" placeholder="اسم الشركة"><datalist id="mcl"></datalist><input id="mro" placeholder="الوظيفة (اختياري) مثل Graphic Designer"></div>
+ <div class="filters"><select id="mlg"><option value="ar">عربي</option><option value="en">English</option></select><input id="mwa" inputmode="numeric" placeholder="رقم واتساب الشركة (اختياري)"></div>
+ <textarea id="mtx" rows="12"></textarea>
+ <div class="acts"><button id="mcp">نسخ الرسالة</button><a id="msd" class="g" target="_blank" rel="noopener">إرسال على واتساب</a></div>
+ <p class="note" id="mnt"></p>
+</section>
 <div id="ov" hidden><div class="bar"><button id="back">رجوع</button><a id="ext" target="_blank" rel="noopener">فتح خارج التطبيق</a></div><iframe id="fr" referrerpolicy="no-referrer"></iframe><p id="fm" class="note">لو الصفحة فاضية، الموقع بيمنع العرض داخل التطبيق: استخدم "فتح خارج التطبيق".</p></div>
 <script src="app.js"></script></body></html>
