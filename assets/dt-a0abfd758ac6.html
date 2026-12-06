@@ -1596,6 +1596,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     var cc=$('#fCountry').value;if(cc==='OTHER')cc=($('#fCountryCustom').value||'').trim().toUpperCase();
     if(!/^[A-Z]{2}$/.test(cc)){toast('اكتب كود الدولة (حرفين)');return}
     if(!more)FOFF=0;
+    var _c=$('#fCat').value,_ct=$('#fCity').value.trim(),_sl=$('#fCountry').selectedOptions[0],_cn=_sl?_sl.textContent.replace(/ \(.*/,''):cc;
     var b=$('#goFind');b.disabled=true;b.innerHTML='<span class="spin"></span> بيدوّر...';
     $('#fStatus').textContent='بسأل خريطة OpenStreetMap المفتوحة (ممكن ياخد لحد دقيقة)…';
     var cat=$('#fCat').value;
@@ -1623,7 +1624,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         nx();nx();nx()})();
       if($('#fMore'))$('#fMore').onclick=function(){FOFF+=20;doFind(true)};
       $('#fAll').onclick=function(){batchAll(r.items,meta)};
-    }).catch(function(e){$('#fStatus').textContent='';var sel=$('#fCountry').selectedOptions[0];var cn=sel?sel.textContent.replace(/ \(.*/,''):cc;var ct=$('#fCity').value.trim();$('#fOut').innerHTML='<div class="card"><h3>مفيش نتايج</h3><div class="mut">دوّرت على "'+esc($('#fCat').value)+'" في '+esc(cn)+(ct?' — '+esc(ct):'')+' في قاعدة الأرقام المنشورة (مفيش مطابقة) وفي خريطة OpenStreetMap (مش رادة دلوقتي). مفيش نتايج أعرضها — جرّب نشاط تاني أو بلد تاني أو شيل "من غير موقع".</div></div>'}).then(function(){b.disabled=false;b.textContent='هات الشركات'});
+    }).catch(function(e){$('#fStatus').textContent='';$('#fOut').innerHTML='<div class="card"><h3>مفيش نتايج</h3><div class="mut">دوّرت على "'+esc(_c)+'" في '+esc(_cn)+(_ct?' — '+esc(_ct):'')+' في قاعدة الأرقام المنشورة (مفيش مطابقة) وفي خريطة OpenStreetMap (مش رادة دلوقتي). مفيش نتايج أعرضها — جرّب نشاط تاني أو بلد تاني أو شيل "من غير موقع".</div></div>'}).then(function(){b.disabled=false;b.textContent='هات الشركات'});
   }
   $('#goFind').onclick=function(){doFind(false)};
   function batchAll(items,meta){
