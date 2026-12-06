@@ -1623,19 +1623,20 @@ setInterval(chk,90000);document.addEventListener('visibilitychange',function(){i
     function done(){
       $('#awOut').innerHTML=rows.join('')+'<div class="mut" style="margin-top:8px;font-size:11px">التقييم حساب من شكل الاسم فقط (الطول والامتداد والشرطات والأرقام) — مش سعر سوق ومش وعد بسعر.</div>';
     }
-    fetch('https://web.archive.org/cdx/search/cdx?url='+encodeURIComponent(d)+'&output=json&limit=2000&fl=timestamp&collapse=timestamp:6')
+    fetch('https://archive.org/wayback/available?url='+encodeURIComponent(d))
       .then(function(r){ return r.ok? r.json(): Promise.reject(r.status); })
       .then(function(j){
-        var list=(j||[]).slice(1);
-        if(!list.length){ rows.unshift('<div class="kv"><b>Wayback</b><span>مفيش أرشيف لهذا الدومين</span></div>'); }
-        else {
-          var first=list[0][0], last=list[list.length-1][0];
-          function f(t){ return t.slice(0,4)+'-'+t.slice(4,6)+'-'+t.slice(6,8); }
-          rows.unshift('<div class="kv"><b>Wayback</b><span>'+list.length+' أرشيف<br>أول: '+f(first)+'<br>آخر: '+f(last)+'</span></div>');
+        var c=j && j.archived_snapshots && j.archived_snapshots.closest;
+        if(c && c.available){
+          var t=c.timestamp||''; var f=t.slice(0,4)+'-'+t.slice(4,6)+'-'+t.slice(6,8);
+          rows.unshift('<div class="kv"><b>Wayback</b><span>مؤرشف ✓<br>أقرب نسخة: '+f+'<br><a href="'+esc(c.url)+'" target="_blank" rel="noopener" style="color:var(--gold)">افتح النسخة</a></span></div>');
+        } else {
+          rows.unshift('<div class="kv"><b>Wayback</b><span>مفيش نسخة مؤرشفة</span></div>');
         }
         done();
       })
       .catch(function(e){ rows.unshift('<div class="kv"><b>Wayback</b><span>مردّش ('+e+')</span></div>'); done(); });
+
   };
 })();
 
