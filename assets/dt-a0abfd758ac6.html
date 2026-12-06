@@ -2852,10 +2852,10 @@ function runComp(){
   if(!/^[A-Z]{2}$/.test(cc)){toast('اكتب كود الدولة بحرفين');return}
   var out=$('#cfOut'), st=$('#cfSt'), btn=$('#cfGo');
   if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span> بيدوّر…'}
-  if(st)st.textContent='بسأل خريطة OpenStreetMap — أول 12 ثانية بس، ولو اتأخر بنقولك.';
+  if(st)st.textContent='بسأل خريطة OpenStreetMap — ممكن ياخد لحد 45 ثانية، والنتايج بتظهر أول ما ترجع.';
   out.innerHTML='<div class="card"><div class="skel" style="width:70%"></div><div class="skel" style="width:50%"></div></div>';
   var t0=Date.now();
-  cap(apiRaw({action:'discover',country:cc,city:'',cat:f,nosite:false,offset:0,limit:20},25000),12000)
+  cap(apiRaw({action:'discover',country:cc,city:'',cat:f,nosite:false,offset:0,limit:20},95000),90000)
     .then(function(r){
       if(st)st.textContent='';
       var items=(r&&r.items)||[];
