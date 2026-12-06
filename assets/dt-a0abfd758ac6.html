@@ -656,11 +656,18 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     </div>
 
 <div id="admDash" style="display:none">
-  <div class="card">
+  <div class="card" id="admHeadCard">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <h3 style="margin:0"><span class="hdot"></span>لوحة التحكم</h3>
     </div>
     <div class="mut" style="margin-top:6px">من هنا بتظبط كل حاجة في التطبيق.</div>
+  </div>
+  <div class="card" id="admMailCard">
+    <h4>إيميل الأدمن</h4>
+    <div class="mut" style="margin-bottom:6px">اللوحة دي محلية على الجهاز ده، وبتظهر بس للحساب اللي مسجّل دخول بنفس الإيميل.</div>
+    <input type="text" id="admMail" dir="ltr" autocapitalize="none" placeholder="you@gmail.com">
+    <button class="btn sm" id="admMailSave" style="margin-top:8px">حفظ الإيميل</button>
+    <div class="mut" id="admMailMsg" style="margin-top:6px"></div>
   </div>
   <div class="card adm-sec"><h4>الأقسام — ظهور وترتيب</h4><div id="admSecList"></div></div>
   <div class="card adm-sec"><h4>أسماء الأقسام</h4><div id="admNames"></div></div>
@@ -2193,17 +2200,42 @@ setInterval(chk,90000);document.addEventListener('visibilitychange',function(){i
 
   function openDash(){ var d=$('#admDash'); if(d) d.style.display='block'; renderDash(); }
   /* الأدمن = الحساب المسجّل نفسه. مفيش زر أدمن ولا بوابة باسورد منفصلة. */
-  /* إيميل الأدمن الثابت. فاضي = مفيش أدمن على الجهاز ده. اللوحة محلية على الجهاز بس. */
-  var ADMIN_EMAIL='';
+  /* إيميل الأدمن الثابت. اللوحة محلية على الجهاز ده بس. */
+  var ADMIN_EMAIL='domainshop684@gmail.com';
+  function admGet(k){var v='';try{v=localStorage.getItem(k)||''}catch(e){};if(!v)return '';try{v=JSON.parse(v)}catch(e){}return String(v||'').trim().toLowerCase()}
+  function admEmail(){return admGet('dt_adm_email_v')||String(ADMIN_EMAIL).trim().toLowerCase()}
   window.__admRefresh=function(){
     var a=null,s=null;
     try{ a=JSON.parse(localStorage.getItem('dt_acct')||'null') }catch(e){}
     try{ s=JSON.parse(localStorage.getItem('dt_sess')||'null') }catch(e){}
     if(!(s&&s.exp&&s.exp>Date.now())) s=null;
     var d=$('#admDash'); if(!d) return;
-    var on=!!(a&&s&&a.email&&ADMIN_EMAIL&&String(a.email).trim().toLowerCase()===String(ADMIN_EMAIL).trim().toLowerCase());
-    d.style.display=on?'block':'none';
+    var me=String((a&&a.email)||'').trim().toLowerCase();
+    var target=admEmail();
+    var own=admGet('dt_adm_owner');
+    var on=!!(me&&target&&me===target);
+    var fix=!!(me&&own&&me===own&&!on);
+    d.style.display=(on||fix)?'block':'none';
+    var hd=$('#admHeadCard'); if(hd) hd.style.display=on?'block':'none';
+    var secs=d.querySelectorAll('.adm-sec');
+    for(var i=0;i<secs.length;i++) secs[i].style.display=on?'block':'none';
+    var mi=$('#admMail');
+    if(mi&&!mi.value) mi.value=admEmail();
+    if(fix){ var m2=$('#admMailMsg'); if(m2) m2.textContent='إيميل الأدمن المحفوظ مش مطابق لحسابك. اكتب الإيميل الصح هنا وهترجع اللوحة.'; }
     if(on){ try{ renderDash(); }catch(e){} }
+  };
+  var admSave=$('#admMailSave');
+  if(admSave) admSave.onclick=function(){
+    var v=($('#admMail').value||'').trim().toLowerCase();
+    if(!v||v.indexOf('@')<1||v.indexOf('.')<0){toast('اكتب إيميل صح');return}
+    var a=null;try{a=JSON.parse(localStorage.getItem('dt_acct')||'null')}catch(e){}
+    try{
+      localStorage.setItem('dt_adm_email_v',JSON.stringify(v));
+      if(a&&a.email) localStorage.setItem('dt_adm_owner',JSON.stringify(String(a.email).trim().toLowerCase()));
+    }catch(e){}
+    var m=$('#admMailMsg'); if(m) m.textContent='اتحفظ: '+v;
+    toast('اتحفظ');
+    window.__admRefresh();
   };
   setTimeout(function(){ try{ window.__admRefresh(); }catch(e){} },0);
   var an=$('#admNotif'); if(an) an.onclick=function(){
