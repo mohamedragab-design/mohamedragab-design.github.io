@@ -299,6 +299,14 @@ body.light #notifSheet .ns{background:#fff}
     </div>
   </section>
 
+    <div class="card">
+      <h3>الأرشيف والتقييم</h3>
+      <div class="mut" style="margin-bottom:8px">أول وآخر أرشفة من Wayback، وعدد الأرشيفات، وتقييم تقديري لسعر الدومين (مش سعر السوق، حساب من شكل الاسم).</div>
+      <button class="btn sm" id="awGo">افحص الأرشيف والتقييم</button>
+      <div id="awOut" style="margin-top:10px"></div>
+    </div>
+  </section>
+
   <!-- عملاء -->
   <section class="sec" id="s-leads">
     <div class="card">
@@ -1583,6 +1591,52 @@ setInterval(chk,90000);document.addEventListener('visibilitychange',function(){i
     $('#admTitle').value=''; $('#admBody').value=''; renderAdm();
   };
   applyHidden(); renderAdm();
+})();
+
+
+/* ===== v33: archive + valuation ===== */
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function val(d){
+    var name=d.split('.')[0]||'', tld='.'+(d.split('.').pop()||'');
+    var base=40, notes=[];
+    if(name.length<=6) { base+=120; notes.push('اسم قصير'); }
+    else if(name.length<=10){ base+=60; notes.push('طول متوسط'); }
+    else if(name.length>16){ base-=20; notes.push('طويل'); }
+    if(/-/.test(name)){ base-=15; notes.push('فيه شرطة'); }
+    if(/[0-9]/.test(name)){ base-=10; notes.push('فيه أرقام'); }
+    var hot={'.com':2.2,'.io':1.6,'.ai':1.8,'.co':1.2,'.net':0.9,'.org':0.9,'.app':1.0,'.dev':0.9};
+    base=Math.round(base*(hot[tld]||0.55));
+    if(!hot[tld]) notes.push('امتداد أقل طلباً');
+    var lo=Math.max(15,Math.round(base*0.6)), hi=Math.max(lo+10,Math.round(base*1.9));
+    return {lo:lo,hi:hi,notes:notes};
+  }
+  var b=$('#awGo');
+  if(b) b.onclick=function(){
+    var d=($('#dom').value||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'');
+    if(!d){ $('#awOut').innerHTML='<div class="mut">اكتب الدومين فوق الأول.</div>'; return; }
+    var v=val(d);
+    $('#awOut').innerHTML='<div class="mut">بيفحص…</div>';
+    var rows=[];
+    rows.push('<div class="kv"><b>تقييم تقديري</b><span>$'+v.lo+'–$'+v.hi+(v.notes.length?'<br><span class="mut" style="font-size:11px">'+v.notes.join(' • ')+'</span>':'')+'</span></div>');
+    function done(){
+      $('#awOut').innerHTML=rows.join('')+'<div class="mut" style="margin-top:8px;font-size:11px">التقييم حساب من شكل الاسم فقط (الطول والامتداد والشرطات والأرقام) — مش سعر سوق ومش وعد بسعر.</div>';
+    }
+    fetch('https://web.archive.org/cdx/search/cdx?url='+encodeURIComponent(d)+'&output=json&limit=2000&fl=timestamp&collapse=timestamp:6')
+      .then(function(r){ return r.ok? r.json(): Promise.reject(r.status); })
+      .then(function(j){
+        var list=(j||[]).slice(1);
+        if(!list.length){ rows.unshift('<div class="kv"><b>Wayback</b><span>مفيش أرشيف لهذا الدومين</span></div>'); }
+        else {
+          var first=list[0][0], last=list[list.length-1][0];
+          function f(t){ return t.slice(0,4)+'-'+t.slice(4,6)+'-'+t.slice(6,8); }
+          rows.unshift('<div class="kv"><b>Wayback</b><span>'+list.length+' أرشيف<br>أول: '+f(first)+'<br>آخر: '+f(last)+'</span></div>');
+        }
+        done();
+      })
+      .catch(function(e){ rows.unshift('<div class="kv"><b>Wayback</b><span>مردّش ('+e+')</span></div>'); done(); });
+  };
 })();
 
 </script>
