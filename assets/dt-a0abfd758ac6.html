@@ -2057,22 +2057,19 @@ setInterval(chk,90000);document.addEventListener('visibilitychange',function(){i
   function openDash(){ var d=$('#admDash'); if(d) d.style.display='block'; renderDash(); }
   /* الأدمن = الحساب المسجّل نفسه. مفيش زر أدمن ولا بوابة باسورد منفصلة. */
   var ADMKEY='dt_adm_email';
-  function isAdmin(){
-    var a=acct(), s=sess();
-    if(!a||!s||!a.email) return false;
-    var m=store(ADMKEY,null); if(!m) return false;
-    return String(a.email).trim().toLowerCase()===String(m).trim().toLowerCase();
-  }
-  function admRefresh(){
-    var a=acct(), s=sess();
-    if(a&&s&&a.email&&!store(ADMKEY,null)) save(ADMKEY,String(a.email).trim());
+  window.__admRefresh=function(){
+    var a=null,s=null;
+    try{ a=JSON.parse(localStorage.getItem('dt_acct')||'null') }catch(e){}
+    try{ s=JSON.parse(localStorage.getItem('dt_sess')||'null') }catch(e){}
+    if(!(s&&s.exp&&s.exp>Date.now())) s=null;
     var d=$('#admDash'); if(!d) return;
-    var on=isAdmin();
+    var m=store(ADMKEY,null);
+    if(a&&s&&a.email&&!m){ save(ADMKEY,String(a.email).trim()); m=store(ADMKEY,null); }
+    var on=!!(a&&s&&a.email&&m&&String(a.email).trim().toLowerCase()===String(m).trim().toLowerCase());
     d.style.display=on?'block':'none';
     if(on){ try{ renderDash(); }catch(e){} }
-  }
-  window.__admRefresh=admRefresh;
-  setTimeout(function(){ try{ if(window.__admRefresh) window.__admRefresh(); }catch(e){} },0);
+  };
+  setTimeout(function(){ try{ window.__admRefresh(); }catch(e){} },0);
   var an=$('#admNotif'); if(an) an.onclick=function(){
     if(!window.Notification){ toast('الجهاز مش بيدعم التنبيهات'); return; }
     Notification.requestPermission().then(function(p){ renderNotif(); });
