@@ -615,6 +615,25 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       <div id="folList" class="mut" style="margin-top:10px">لسه مفيش متابعة.</div>
     </div>
     <div class="card">
+      <h3><span class="hdot"></span>محفظتي</h3>
+      <div class="mut" style="margin-bottom:8px">دوميناتك: المسجّل، سعر الشراء، تاريخ الانتهاء، ولينك البيع. كل حاجة على جهازك، وفيه تصدير CSV.</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap">
+        <input type="text" id="pfD" placeholder="example.com" dir="ltr" autocapitalize="none" style="flex:1 1 140px">
+        <input type="text" id="pfR" placeholder="المسجّل" dir="ltr" style="flex:1 1 110px">
+      </div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
+        <input type="text" id="pfP" placeholder="سعر الشراء $" dir="ltr" inputmode="decimal" style="flex:1 1 90px">
+        <input type="text" id="pfE" placeholder="ينتهي 2027-05-01" dir="ltr" style="flex:1 1 130px">
+      </div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
+        <input type="text" id="pfL" placeholder="لينك البيع (اختياري)" dir="ltr" autocapitalize="none" style="flex:1 1 150px">
+        <button class="btn sm" id="pfAdd">أضف</button>
+      </div>
+      <div id="portSum" class="mut" style="margin-top:10px"></div>
+      <div id="portList" style="margin-top:8px"></div>
+      <button class="copy" id="pfCsv" style="margin-top:8px">تصدير CSV</button>
+    </div>
+    <div class="card">
       <h3><span class="hdot"></span>كوبونات</h3>
       <div class="mut" style="margin-bottom:10px">أكواد خصم متأكدة من مصادرها. اضغط الكود ينتسخ.</div>
       <div id="cpList"></div>
@@ -2174,16 +2193,15 @@ setInterval(chk,90000);document.addEventListener('visibilitychange',function(){i
 
   function openDash(){ var d=$('#admDash'); if(d) d.style.display='block'; renderDash(); }
   /* الأدمن = الحساب المسجّل نفسه. مفيش زر أدمن ولا بوابة باسورد منفصلة. */
-  var ADMKEY='dt_adm_email';
+  /* إيميل الأدمن الثابت. فاضي = مفيش أدمن على الجهاز ده. اللوحة محلية على الجهاز بس. */
+  var ADMIN_EMAIL='';
   window.__admRefresh=function(){
     var a=null,s=null;
     try{ a=JSON.parse(localStorage.getItem('dt_acct')||'null') }catch(e){}
     try{ s=JSON.parse(localStorage.getItem('dt_sess')||'null') }catch(e){}
     if(!(s&&s.exp&&s.exp>Date.now())) s=null;
     var d=$('#admDash'); if(!d) return;
-    var m=store(ADMKEY,null);
-    if(a&&s&&a.email&&!m){ save(ADMKEY,String(a.email).trim()); m=store(ADMKEY,null); }
-    var on=!!(a&&s&&a.email&&m&&String(a.email).trim().toLowerCase()===String(m).trim().toLowerCase());
+    var on=!!(a&&s&&a.email&&ADMIN_EMAIL&&String(a.email).trim().toLowerCase()===String(ADMIN_EMAIL).trim().toLowerCase());
     d.style.display=on?'block':'none';
     if(on){ try{ renderDash(); }catch(e){} }
   };
@@ -2399,6 +2417,63 @@ function auRender(which){
     });
   };
 }
+
+/* ---------- portfolio (my domains) ---------- */
+function port(){var a=[];try{a=JSON.parse(localStorage.getItem('dt_port')||'[]')}catch(e){}return a||[]}
+function portSave(a){localStorage.setItem('dt_port',JSON.stringify(a));portRender()}
+function pfPrices(){try{var c=JSON.parse(localStorage.getItem('dt_prices')||'null');return (c&&c.tlds)?c:{tlds:{}}}catch(e){return {tlds:{}}}}
+function pfDays(d){if(!d)return null;var t=Date.parse(d);if(isNaN(t))return null;return Math.round((t-Date.now())/86400000)}
+function pfTld(d){var p=String(d||'').split('.');return p.length>1?p.slice(1).join('.'):''}
+function portRender(){
+  var box=$('#portList');if(!box)return;
+  var a=port(),sum=$('#portSum'),pr=pfPrices();
+  if(!a.length){box.innerHTML='<div class="mut">لسه مفيش دومينات. ضيف أول واحد من فوق.</div>';if(sum)sum.textContent='';return}
+  var soon=0,cost=0,noPrice=0;
+  box.innerHTML=a.map(function(x,idx){
+    var d=pfDays(x.exp),cls=(d==null?'':(d<0?'bad':(d<=90?'warn':'ok')));
+    if(d!=null&&d>=0&&d<=90)soon++;
+    var pl=pr.tlds[pfTld(x.d)];
+    if(pl&&pl.renew){cost+=parseFloat(pl.renew)||0}else{noPrice++}
+    var h='<div class="kv" style="align-items:flex-start"><b dir="ltr" style="text-align:left">'+esc(x.d)+'</b><span style="text-align:left">';
+    h+=(x.exp?('<span class="tag '+cls+'">ينتهي '+esc(x.exp)+(d!=null?(' • '+d+' يوم'):'')+'</span> '):'<span class="tag">مفيش تاريخ انتهاء</span> ');
+    if(x.reg)h+='<span class="mut">'+esc(x.reg)+'</span> ';
+    if(x.paid)h+='<span class="mut">• اشتريت بـ $'+esc(x.paid)+'</span> ';
+    if(x.url)h+='<a class="copy" target="_blank" rel="noopener" href="'+esc(x.url)+'">معروض</a> ';
+    h+='<button class="copy" data-pf="'+idx+'">حذف</button></span></div>';
+    return h;
+  }).join('');
+  if(sum){
+    var pd=pr.date?(' • الأسعار قُرئت '+pr.date):'';
+    sum.innerHTML='المحفظة: <b>'+a.length+'</b> دومين • بينتهي في 90 يوم: <b>'+soon+'</b> • تجديد 12 شهر تقديري: <b>$'+Math.round(cost)+'</b>'+(noPrice?(' (فيه '+noPrice+' امتداد مفيش له سعر منشور)'):'')+esc(pd);
+  }
+  $$('#portList [data-pf]').forEach(function(b){b.onclick=function(){
+    var a2=port();a2.splice(+b.dataset.pf,1);portSave(a2);toast('اتشال');
+  }});
+}
+if($('#pfAdd'))$('#pfAdd').onclick=function(){
+  var d=($('#pfD').value||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0];
+  if(!d||d.indexOf('.')<0){toast('اكتب دومين صح');return}
+  var a=port();
+  for(var i=0;i<a.length;i++){if(a[i].d===d){toast('الدومين موجود في المحفظة');return}}
+  a.unshift({d:d,reg:($('#pfR').value||'').trim(),paid:($('#pfP').value||'').replace(/[^0-9.]/g,''),exp:($('#pfE').value||'').trim(),url:($('#pfL').value||'').trim(),at:Date.now()});
+  portSave(a);
+  $('#pfD').value='';$('#pfR').value='';$('#pfP').value='';$('#pfE').value='';$('#pfL').value='';
+  toast('اتضاف');
+};
+if($('#pfCsv'))$('#pfCsv').onclick=function(){
+  var a=port();
+  if(!a.length){toast('مفيش دومينات');return}
+  var csv='domain,registrar,paid,expiry,listing\n'+a.map(function(x){
+    return [x.d,x.reg||'',x.paid||'',x.exp||'',x.url||''].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(',');
+  }).join('\n');
+  try{
+    var bl=new Blob([csv],{type:'text/csv;charset=utf-8'});
+    var u=URL.createObjectURL(bl);
+    var el=document.createElement('a');el.href=u;el.download='portfolio.csv';document.body.appendChild(el);el.click();
+    setTimeout(function(){document.body.removeChild(el);URL.revokeObjectURL(u)},1500);
+    toast('اتصدّر');
+  }catch(e){toast('التصدير مش متاح هنا')}
+};
 
 /* ---------- coupons ---------- */
 function cps(){return ls('dt_coupons',[]).filter(function(c){return c&&c.code})}
@@ -2744,7 +2819,7 @@ function buySignals(d){
 /* ---------- wire it all ---------- */
 function init(){
   paintHeads();
-  auRender(); cpRender(); cpAdminRender(); folRender(); try{ if(window.__admRefresh) window.__admRefresh(); }catch(e){}
+  auRender(); cpRender(); cpAdminRender(); folRender(); try{ if(window.__admRefresh) window.__admRefresh(); }catch(e){} try{ portRender(); }catch(e){}
   $$('.subseg').forEach(function(sg){
     Array.prototype.slice.call(sg.querySelectorAll('button')).forEach(function(b){
       b.onclick=function(){goTab(b.dataset.sub)};
