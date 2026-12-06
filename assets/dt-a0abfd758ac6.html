@@ -146,6 +146,26 @@ nav button.on i{filter:none}
 @keyframes sp{to{transform:rotate(360deg)}}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 @media(max-width:520px){h1{font-size:22px}.card{padding:15px;border-radius:16px}.hero .big{font-size:44px}}
+
+/* ===== v22: light mode + accent + account ===== */
+.brandline{font-size:10.5px;font-weight:800;letter-spacing:.5px;color:var(--gold);opacity:.9;margin-top:3px}
+body.light{--bg:#f5f7fb;--bg2:#fff;--card:#fff;--card2:#fff;--line:rgba(16,24,40,.09);--line2:rgba(16,24,40,.14);--txt:#111827;--mut:#5b6a83;--ok:#0f9d63;--warn:#b57514;--bad:#c93b52;--sh:0 6px 20px rgba(16,24,40,.08);background:radial-gradient(900px 500px at 100% -10%,rgba(230,196,127,.18),transparent 60%),radial-gradient(700px 420px at 0% 0%,rgba(120,150,240,.12),transparent 55%),#f5f7fb}
+body.light header{background:linear-gradient(180deg,#fff,#f8f9fd);border-bottom:1px solid rgba(16,24,40,.08);box-shadow:0 4px 16px rgba(16,24,40,.06)}
+body.light nav{background:rgba(255,255,255,.95);border-top:1px solid rgba(16,24,40,.08);box-shadow:0 -6px 20px rgba(16,24,40,.06)}
+body.light nav button{color:#5b6a83}
+body.light input[type=text],body.light input[type=password],body.light select,body.light textarea{background:#fff;color:#111827;border-color:rgba(16,24,40,.14)}
+body.light .card,body.light .lead,body.light .hero{background:#fff;border-color:rgba(16,24,40,.09)}
+body.light .mut,body.light .rs li,body.light .kv b,body.light .lead .u{color:#4b5b73}
+body.light .copy{background:#f1f4fa;border-color:rgba(16,24,40,.12);color:#111827}
+body.light .btn.ghost{background:#f1f4fa;color:#111827;border-color:rgba(16,24,40,.12)}
+body.light .tag{background:#f1f4fa;color:#33415c}
+body.light .wm-t{background:linear-gradient(120deg,#8a6a1e,#c9a253 55%,#7d5f1c);-webkit-background-clip:text;background-clip:text}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid rgba(127,127,127,.25);cursor:pointer}
+.sw.on{outline:2px solid var(--txt);outline-offset:2px}
+.row.swr{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;gap:6px;background:rgba(127,127,127,.10);padding:5px;border-radius:14px}
+.seg button{flex:1;border:none;background:transparent;color:var(--mut);font-weight:800;padding:9px;border-radius:11px;font-family:inherit;font-size:14px}
+.seg button.on{background:linear-gradient(180deg,#f0d49a,#d8b063);color:#141a26}
 </style>
 </head>
 <body>
@@ -163,13 +183,16 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
     <button class="btn" id="loginBtn">دخول</button>
     <div class="mut" id="gateErr" style="color:var(--bad);margin-top:8px"></div>
   </div>
-  <div class="mut" style="text-align:center;margin-top:10px">الأداة دي لمحمد رجب بس. لو نسيت الباسورد كلم المساعد.</div>
+  <div class="mut" style="text-align:center;margin-top:10px">لو نسيت الباسورد كلم المساعد.</div>
 </div>
 
 <div id="app" style="display:none">
 <header>
   <div class="wrap hrow">
-    <div class="wm"><span class="wm-m">ت</span><span class="wm-t">تسويق الدومينات</span></div>
+    <div>
+      <div class="wm"><span class="wm-m">ت</span><span class="wm-t">تسويق الدومينات</span></div>
+      <div class="brandline">منصة الدومينات العالمية</div>
+    </div>
     <div style="flex:1">
       <div class="sub" id="hdrSub">دومين • عملاء • فحص شركات • شيت</div>
     </div>
@@ -196,6 +219,13 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
       <button class="btn" id="bkGo">افحص القائمة</button>
     </div>
     <div id="bkOut"></div>
+    <div class="card">
+      <h3>ابحث عن دومين للبيع (كل المنصات)</h3>
+      <div class="mut" style="margin-bottom:8px">اكتب الدومين أو كلمة. المتاح/المحجوز من RDAP + DNS، وكل منصة بتفتح والبحث جاهز جواها. السعر الرقمي بيظهر بس لما نقراه من مصدر حقيقي.</div>
+      <input type="text" id="dsQ" placeholder="example.com أو كلمة" dir="ltr" autocapitalize="none" spellcheck="false">
+      <button class="btn" id="dsGo" style="margin-top:8px">ابحث</button>
+      <div id="dsOut" style="margin-top:10px"></div>
+    </div>
     <div class="card" id="srcCard">
       <h3>مصادر العملاء (كل دول العالم)</h3>
       <div class="mut" style="margin-bottom:8px">اختار الدولة والنشاط، والأداة بتبنيلك استعلام بحث بنطاق الدولة وبتفتحه. محركات البحث بتمنع الفحص التلقائي فالنتايج بتتفتح في المتصفح.</div>
@@ -326,6 +356,42 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
     </div>
   </section>
 
+  <!-- حسابي -->
+  <section class="sec" id="s-acc">
+    <div class="card">
+      <h3>حسابي</h3>
+      <label>الاسم</label>
+      <input type="text" id="accName" placeholder="اسمك">
+      <label style="margin-top:10px">الإيميل (اختياري)</label>
+      <input type="text" id="accMail" placeholder="you@mail.com" dir="ltr" autocapitalize="none">
+      <label style="margin-top:12px">اللغة</label>
+      <div class="seg" id="accLang"><button data-l="ar" class="on">عربي</button><button data-l="en">English</button></div>
+      <label style="margin-top:12px">الوضع</label>
+      <div class="seg" id="accMode"><button data-m="dark" class="on">داكن</button><button data-m="light">فاتح</button></div>
+      <label style="margin-top:12px">لون الهوية</label>
+      <div class="row swr" id="accAccent" style="margin-top:6px"></div>
+      <button class="btn" id="accSave" style="margin-top:14px">حفظ الإعدادات</button>
+      <div class="mut" id="accInfo" style="margin-top:8px">الإعدادات بتتحفظ على الجهاز وبتفضل معاك بعد ما تقفل التطبيق.</div>
+    </div>
+    <div class="card">
+      <h3>المفضلة</h3>
+      <div class="mut" style="margin-bottom:8px">كل دومين بحثت عنه أو حفظته. دوّر فيه وافتحه تاني بضغطة.</div>
+      <input type="text" id="favSearch" placeholder="دوّر في المفضلة" dir="ltr" autocapitalize="none">
+      <div id="favList" class="mut" style="margin-top:8px">لسه مفيش حاجة.</div>
+    </div>
+    <div class="card">
+      <h3>متابعة دومين</h3>
+      <div class="mut" style="margin-bottom:8px">بيفحص الحالة والسعر التقديري وعلامة البيع، ويقارنها بآخر مرة. أي تغيير بيظهر هنا.</div>
+      <input type="text" id="folAdd" placeholder="example.com" dir="ltr" autocapitalize="none">
+      <div class="row" style="margin-top:8px"><button class="btn sm" id="folGo">تابع</button><button class="copy" id="folChk">افحص التغييرات</button></div>
+      <div id="folList" class="mut" style="margin-top:10px">لسه مفيش متابعة.</div>
+    </div>
+    <div class="card">
+      <h3>كوبونات</h3>
+      <div id="cpList" class="mut">مفيش كوبون متأكد منه دلوقتي. مش بنكتب أي كود مش مقروء من مصدر رسمي — أول ما يظهر كود حقيقي بسعره ومصدره وتاريخه هيتكتب هنا.</div>
+    </div>
+  </section>
+
 </div>
 
 <nav>
@@ -334,6 +400,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
   <button data-tab="sites"><i>🏢</i>شركات</button>
   <button data-tab="sheet"><i>📋</i>الشيت</button>
   <button data-tab="msg"><i>✉️</i>رسالة</button>
+  <button data-tab="acc"><i>👤</i>حسابي</button>
 </nav>
 </div>
 
@@ -609,7 +676,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
         if(r.notes&&r.notes.length)h+='<div class="mut" style="margin-top:6px">'+esc(r.notes.join(' • '))+'</div>';
         h+='</div>';
         LEADS.forEach(function(l,i){h+=leadCard(l,i)});
-        $('#lOut').innerHTML=h;loadLeadIcons();
+        $('#lOut').innerHTML=h;loadLeadIcons();addLeadLinks();
         $$('#lOut [data-msg]').forEach(function(btn){
           btn.onclick=function(){
             var l=LEADS[+btn.dataset.msg];
@@ -1080,6 +1147,144 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
     $('#dkOut').innerHTML='<div class="kv"><b>الاستعلام</b><span dir="auto">'+esc(q)+'</span></div>'+(cx?'<div class="mut">لغة الدولة: '+esc(cx[1])+' (جرّب النشاط بلغتها كمان)</div>':'')+'<div class="row" style="margin-top:8px"><button class="btn sm" id="dkCopy">نسخ</button><a class="btn sm ghost" href="'+url+'" target="_blank">فتح في Google</a><a class="btn sm ghost" href="'+bing+'" target="_blank">فتح في Bing</a></div>';
     $('#dkCopy').onclick=function(){try{navigator.clipboard.writeText(q);toast('اتنسخ')}catch(e){toast('انسخ يدوي')}};
   };
+
+  /* ===== v22: theme, account, favourites, follows, domain search ===== */
+  function cfg(){var o={};try{o=JSON.parse(localStorage.getItem('dt_theme')||'{}')}catch(e){}return o}
+  function applyTheme(){
+    var c=cfg();
+    document.body.classList.toggle('light',c.mode==='light');
+    var acc=c.accent||'#e6c47f';
+    document.documentElement.style.setProperty('--gold',acc);
+    document.documentElement.style.setProperty('--gold2',shade(acc,-18));
+  }
+  function shade(hex,p){
+    var n=parseInt(hex.replace('#',''),16),r=(n>>16)+p,g=((n>>8)&255)+p,b=(n&255)+p;
+    r=Math.max(0,Math.min(255,r));g=Math.max(0,Math.min(255,g));b=Math.max(0,Math.min(255,b));
+    return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+  }
+  var ACCENTS=['#e6c47f','#7fd4c1','#8fb4ff','#f0a3c8','#c6a8ff'];
+  function renderAcc(){
+    var c=cfg(),cur=c.accent||ACCENTS[0];
+    $('#accAccent').innerHTML=ACCENTS.map(function(a){return '<span class="sw'+(a===cur?' on':'')+'" data-a="'+a+'" style="background:'+a+'"></span>'}).join('');
+    $$('#accAccent .sw').forEach(function(s){s.onclick=function(){var c2=cfg();c2.accent=s.dataset.a;localStorage.setItem('dt_theme',JSON.stringify(c2));renderAcc();applyTheme()}});
+    $$('#accMode button').forEach(function(b){b.classList.toggle('on',(c.mode||'dark')===b.dataset.m)});
+    var a={};try{a=JSON.parse(localStorage.getItem('dt_acc')||'{}')}catch(e){}
+    if(a.name)$('#accName').value=a.name; if(a.mail)$('#accMail').value=a.mail;
+    $$('#accLang button').forEach(function(b){b.classList.toggle('on',(a.lang||'ar')===b.dataset.l)});
+  }
+  $$('#accMode button').forEach(function(b){b.onclick=function(){var c=cfg();c.mode=b.dataset.m;localStorage.setItem('dt_theme',JSON.stringify(c));renderAcc();applyTheme();toast(b.dataset.m==='light'?'الوضع الفاتح':'الوضع الداكن')}});
+  $$('#accLang button').forEach(function(b){b.onclick=function(){var a={};try{a=JSON.parse(localStorage.getItem('dt_acc')||'{}')}catch(e){}a.lang=b.dataset.l;localStorage.setItem('dt_acc',JSON.stringify(a));LANG=b.dataset.l;renderAcc();toast(b.dataset.l==='en'?'English':'عربي')}});
+  $('#accSave').onclick=function(){
+    var a={name:$('#accName').value.trim(),mail:$('#accMail').value.trim(),lang:(function(){var x=document.querySelector('#accLang button.on');return x?x.dataset.l:'ar'})()};
+    localStorage.setItem('dt_acc',JSON.stringify(a));toast('اتحفظ على الجهاز');
+  };
+
+  function favAll(){
+    var out=[];
+    try{(JSON.parse(localStorage.getItem('dt_hist')||'[]')||[]).forEach(function(x){if(x&&x.domain&&out.indexOf(x.domain)<0)out.push(x.domain)})}catch(e){}
+    try{(JSON.parse(localStorage.getItem('dt_fav')||'[]')||[]).forEach(function(x){if(x&&out.indexOf(x)<0)out.push(x)})}catch(e){}
+    return out;
+  }
+  function renderFav(){
+    var q=($('#favSearch').value||'').toLowerCase();
+    var all=favAll().filter(function(d){return !q||d.toLowerCase().indexOf(q)>=0});
+    if(!all.length){$('#favList').innerHTML='لسه مفيش حاجة.';return}
+    $('#favList').innerHTML=all.slice(0,60).map(function(d){
+      return '<div class="kv"><b dir="ltr">'+esc(d)+'</b><span><a class="copy" href="#" data-fd="'+esc(d)+'">افتح</a> <a class="copy" href="#" data-ff="'+esc(d)+'">تابع</a></span></div>';
+    }).join('');
+    $$('#favList [data-fd]').forEach(function(a){a.onclick=function(e){e.preventDefault();$('#dom').value=a.dataset.fd;$('#dom2').value=a.dataset.fd;$$('nav button')[0].click();toast('جهز للتحليل')}});
+    $$('#favList [data-ff]').forEach(function(a){a.onclick=function(e){e.preventDefault();addFollow(a.dataset.ff)}});
+  }
+  $('#favSearch').oninput=renderFav;
+
+  function follows(){var o={};try{o=JSON.parse(localStorage.getItem('dt_follow')||'{}')}catch(e){}return o}
+  function saveFollows(o){localStorage.setItem('dt_follow',JSON.stringify(o))}
+  function addFollow(d){
+    d=String(d||'').trim().toLowerCase();if(!d){toast('اكتب دومين');return}
+    var f=follows();if(f[d]){toast('متابَع أصلاً');return}
+    f[d]={at:Date.now(),avail:'',lo:0,hi:0,sale:false};saveFollows(f);renderFollows();toast('بقى في المتابعة')
+  }
+  function renderFollows(changes){
+    var f=follows(),keys=Object.keys(f);
+    if(!keys.length){$('#folList').innerHTML='لسه مفيش متابعة.';return}
+    $('#folList').innerHTML=keys.map(function(k){
+      var x=f[k]||{},ch=changes&&changes[k];
+      return '<div class="kv"><b dir="ltr">'+esc(k)+'</b><span style="text-align:left;max-width:62%">'+esc(x.avail||'—')+(x.hi?' • $'+x.lo+'–$'+x.hi:'')+(x.sale?' • معروض للبيع':'')+(ch?'<br><span style="color:var(--ok)">'+esc(ch)+'</span>':'')+'<br><a class="copy" href="#" data-fx="'+esc(k)+'">شيل</a></span></div>';
+    }).join('');
+    $$('#folList [data-fx]').forEach(function(a){a.onclick=function(e){e.preventDefault();var f2=follows();delete f2[a.dataset.fx];saveFollows(f2);renderFollows()}});
+  }
+  $('#folGo').onclick=function(){addFollow($('#folAdd').value);$('#folAdd').value=''};
+  $('#folChk').onclick=function(){
+    var f=follows(),keys=Object.keys(f);if(!keys.length){toast('مفيش متابعة');return}
+    var b=$('#folChk');b.disabled=true;b.textContent='بيفحص...';
+    var ch={};
+    Promise.all(keys.slice(0,10).map(function(k){
+      return api({action:'domsearch',q:k},45000).then(function(r){
+        var p=f[k]||{},n={at:Date.now(),avail:r.avail||'',lo:r.est?r.est.lo:0,hi:r.est?r.est.hi:0,sale:false};
+        try{n.sale=/عرض للبيع|sale|Sedo|Afternic|Dan/i.test(JSON.stringify((r.details||[]).filter(function(d){return d[0]==='عرض للبيع؟'})))}catch(e){}
+        if(p.avail&&n.avail&&p.avail!==n.avail)ch[k]='اتغيّرت الحالة: '+p.avail+' → '+n.avail;
+        else if(p.hi&&n.hi&&(n.hi>p.hi||n.lo<p.lo))ch[k]='التقدير اتغيّر: $'+p.lo+'–$'+p.hi+' → $'+n.lo+'–$'+n.hi;
+        else if(n.sale&&!p.sale)ch[k]='بقى معروض للبيع';
+        f[k]=n;
+      }).catch(function(){})
+    })).then(function(){saveFollows(f);renderFollows(ch);b.disabled=false;b.textContent='افحص التغييرات';toast(Object.keys(ch).length?Object.keys(ch).length+' دومين اتغيّر':'مفيش تغيير')});
+  };
+
+  $('#dsGo').onclick=function(){
+    var q=$('#dsQ').value.trim();if(!q){toast('اكتب دومين أو كلمة');return}
+    var b=$('#dsGo');b.disabled=true;b.innerHTML='<span class="spin"></span>';
+    $('#dsOut').innerHTML='';
+    api({action:'domsearch',q:q},60000).then(function(r){
+      var h='';
+      if(r.mode==='domain'){
+        var cls=r.avail==='متاح'?'ok':r.avail==='محجوز'?'warn':'';
+        h+='<div class="card"><h3>'+esc(r.q)+' <span class="tag '+cls+'">'+esc(r.avail)+'</span></h3>';
+        (r.details||[]).forEach(function(d){
+          h+='<div class="kv"><b>'+esc(d[0])+'</b><span class="tag '+(d[2]||'')+'" style="max-width:64%;text-align:right;white-space:normal;direction:auto">'+esc(d[1])+'</span></div>';
+        });
+        if(r.est&&r.est.basis)h+='<div class="mut" style="margin-top:8px">'+esc(r.est.basis)+'</div>';
+        h+='<div class="row" style="margin-top:10px"><button class="copy" id="dsFav">حفظ في المفضلة</button><button class="copy" id="dsFol">تابع</button><button class="copy" id="dsAst">سبردومينات وتشابهات</button></div><div id="dsAstOut"></div></div>';
+      }else{
+        h+='<div class="card"><h3>بحث بكلمة: '+esc(r.q)+'</h3><div class="mut">'+(r.notes||[]).map(esc).join(' • ')+'</div></div>';
+      }
+      h+='<div class="card"><h3>المنصات</h3>';
+      (r.platforms||[]).forEach(function(p){
+        h+='<div class="kv"><b>'+esc(p.ar)+'</b><span style="text-align:left"><span class="mut">'+(p.price?esc(p.price):'السعر من المنصة')+'</span> <a class="copy" target="_blank" rel="noopener" href="'+esc(p.url)+'">افتح</a></span></div>';
+      });
+      if(r.lists&&r.lists.length){h+='<div class="mut" style="margin-top:12px">قوائم الجملة</div>';r.lists.forEach(function(l){h+='<div class="kv"><b>'+esc(l.ar)+'</b><a class="copy" target="_blank" rel="noopener" href="'+esc(l.url)+'">افتح</a></div>'})}
+      if(r.notes&&r.notes.length)h+='<div class="mut" style="margin-top:8px">'+r.notes.map(esc).join(' • ')+'</div>';
+      h+='</div>';
+      $('#dsOut').innerHTML=h;
+      if($('#dsFav'))$('#dsFav').onclick=function(){
+        var arr=[];try{arr=JSON.parse(localStorage.getItem('dt_fav')||'[]')}catch(e){}
+        if(arr.indexOf(r.q)<0)arr.unshift(r.q);localStorage.setItem('dt_fav',JSON.stringify(arr));renderFav();toast('اتحفظ في المفضلة')
+      };
+      if($('#dsFol'))$('#dsFol').onclick=function(){addFollow(r.q)};
+      if($('#dsAst'))$('#dsAst').onclick=function(){
+        $('#dsAstOut').innerHTML='<div class="mut" style="margin-top:8px">بيفحص…</div>';
+        api({action:'assets',domain:r.q},60000).then(function(a){
+          var s='<div style="margin-top:10px"><b>سبردومينات ('+(a.subdomains||[]).length+')</b><div class="mut" dir="ltr" style="text-align:left">'+((a.subdomains||[]).slice(0,25).join(' · ')||'مفيش')+'</div>';
+          s+='<b style="display:block;margin-top:8px">تشابهات مسجّلة</b><div class="mut" dir="ltr" style="text-align:left">'+((a.typos||[]).filter(function(t){return t.registered}).map(function(t){return t.domain}).join(' · ')||'مفيش مسجّل')+'</div>';
+          s+='<div class="mut" style="margin-top:6px">'+esc(a.note||'')+'</div></div>';
+          $('#dsAstOut').innerHTML=s;
+        }).catch(function(e){$('#dsAstOut').innerHTML='<div class="mut">مشكلة: '+esc(e.message)+'</div>'});
+      };
+    }).catch(function(e){toast('مشكلة: '+e.message)}).then(function(){b.disabled=false;b.textContent='ابحث'});
+  };
+
+  function addLeadLinks(){
+    $$('#lOut .lead').forEach(function(el,i){
+      var l=LEADS[i];if(!l||!l.links)return;
+      var h='';
+      if(l.links.ads)h+='<a class="copy" target="_blank" rel="noopener" href="'+esc(l.links.ads)+'">إعلاناته (Meta)</a>';
+      if(l.links.google_ads)h+='<a class="copy" target="_blank" rel="noopener" href="'+esc(l.links.google_ads)+'">إعلانات Google</a>';
+      if(l.links.jobs)h+='<a class="copy" target="_blank" rel="noopener" href="'+esc(l.links.jobs)+'">وظايف عنده</a>';
+      if(!h)return;
+      var row=document.createElement('div');row.className='row';row.style.marginTop='8px';row.innerHTML=h;el.appendChild(row);
+    });
+  }
+
+  renderAcc();applyTheme();renderFav();renderFollows();
   // auto login
   var p=localStorage.getItem('dt_pw');
   if(p){PW=p;api({action:'status'},20000).then(function(){start()}).catch(function(){PW='';localStorage.removeItem('dt_pw')})}
