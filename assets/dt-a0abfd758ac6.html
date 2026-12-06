@@ -2072,7 +2072,7 @@ setInterval(chk,90000);document.addEventListener('visibilitychange',function(){i
     if(on){ try{ renderDash(); }catch(e){} }
   }
   window.__admRefresh=admRefresh;
-  setTimeout(function(){ try{ admRefresh(); }catch(e){} },0);
+  setTimeout(function(){ try{ if(window.__admRefresh) window.__admRefresh(); }catch(e){} },0);
   var an=$('#admNotif'); if(an) an.onclick=function(){
     if(!window.Notification){ toast('الجهاز مش بيدعم التنبيهات'); return; }
     Notification.requestPermission().then(function(p){ renderNotif(); });
@@ -2169,7 +2169,7 @@ function goTab(t){
       b.classList.toggle('on', b.dataset.sub===t);
     });
   });
-  if(t==='acc'){ try{ admRefresh(); }catch(e){} }
+  if(t==='acc'){ try{ if(window.__admRefresh) window.__admRefresh(); }catch(e){} }
   window.scrollTo(0,0);
 }
 window.goTab=goTab;
@@ -2210,7 +2210,7 @@ function waSend(name,mail){
   window.open('https://wa.me/201020183683?text='+encodeURIComponent(txt),'_blank');
 }
 function auRender(which){
-  try{ admRefresh(); }catch(e){}
+  try{ if(window.__admRefresh) window.__admRefresh(); }catch(e){}
   var box=$('#auBox'); if(!box)return;
   var a=acct(), s=sess();
   if(a&&s){
@@ -2629,7 +2629,7 @@ function buySignals(d){
 /* ---------- wire it all ---------- */
 function init(){
   paintHeads();
-  auRender(); cpRender(); cpAdminRender(); folRender(); try{ admRefresh(); }catch(e){}
+  auRender(); cpRender(); cpAdminRender(); folRender(); try{ if(window.__admRefresh) window.__admRefresh(); }catch(e){}
   $$('.subseg').forEach(function(sg){
     Array.prototype.slice.call(sg.querySelectorAll('button')).forEach(function(b){
       b.onclick=function(){goTab(b.dataset.sub)};
