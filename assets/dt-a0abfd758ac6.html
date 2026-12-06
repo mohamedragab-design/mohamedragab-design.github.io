@@ -1514,7 +1514,85 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     else h+='<button class="copy" data-ns="'+i+'">حفظ (من غير موقع)</button>';
     h+='</div></div>';return h;
   }
+  /* ---------- find companies: published-numbers dataset first, OSM as fallback (v3.8) ---------- */
+  var __fnumCache=null;
+  function fnumData(){
+    if(__fnumCache)return Promise.resolve(__fnumCache);
+    return fetch('/numbers/data/business.json?v='+(new Date().toISOString().slice(0,10)),{cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error('num '+r.status);return r.json()})
+      .then(function(j){__fnumCache=j.rows||[];return __fnumCache});
+  }
+  function fhost(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return String(u||'')}}
+  var FCAT={clinic:'عياد|clinic|طبيب|دكتور|medical|dental',realestate:'عقار|real estate|realestate|property',construction:'مقاول|contracting|construction|هندسي',hotel:'فندق|hotel|resort|منتجع',restaurant:'مطعم|restaurant|cafe|كافيه|قهوة|coffee',factory:'مصنع|factory|industrial',school:'أكاديم|اكاديم|تدريب|training|school|academy|تعليم|جامعة',lawyer:'محام|lawyer|legal',accountant:'محاسب|account',car:'سيار|\\bcar\\b|auto|motor|ورش',beauty:'تجميل|beauty|salon|صالون|spa|كوافير',gym:'جيم|gym|fitness|رياض',pharmacy:'صيدل|pharmac',travel:'سياح|travel|سفر|tourism',it:'مبرمج|تطبيق|software|developer|tech|تقني|برمجة',furniture:'أثاث|اثاث|furniture|ديكور|decor'};
+  function fnumRe(cat){
+    var s=String(cat||'').toLowerCase().trim();
+    if(FCAT[s])return new RegExp(FCAT[s],'i');
+    var t=s.split(/[\s,\/]+/).filter(function(w){return w.length>2}).map(function(w){return w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')});
+    return t.length?new RegExp(t.join('|'),'i'):null;
+  }
+  function findNum(cc,cat){
+    var re=fnumRe(cat); if(!re)return Promise.resolve(null);
+    return fnumData().then(function(rows){
+      var seen={},out=[];
+      rows.forEach(function(r){
+        if(String(r.country||'').toUpperCase()!==cc)return;
+        var hay=(r.name||'')+' '+(r.field||'')+' '+(r.site||'');
+        if(!re.test(hay))return;
+        var k=String(r.number||'').replace(/[^0-9]/g,'');
+        if(!k||seen[k])return; seen[k]=1; out.push(r);
+      });
+      out.sort(function(a,b){return (b.status==='whatsapp')-(a.status==='whatsapp')});
+      return out;
+    }).catch(function(){return null});
+  }
+  function fnumRow(r,cname,cat){
+    var num=String(r.number||'').replace(/[^0-9]/g,'');
+    var nm=String(r.name||'').trim(); if(!nm||nm.length>80)nm=fhost(r.site||r.source);
+    return {id:'num:'+num,company:nm,country:cname,industry:r.field||cat,website:r.site||'',age:'',psi:'',mobile:'+'+num,seo:'',ssl:'',
+      contact:'+'+num+(r.status==='whatsapp'?' (واتساب)':''),problem:'—',service:'',status:'جديد',score:'',
+      date:r.checked||new Date().toISOString().slice(0,10),audit:null,meta:{company:nm,phone:num,whatsapp:r.status==='whatsapp'}};
+  }
+  function renderFindNum(items,cc,cat,city){
+    var wa=items.filter(function(x){return x.status==='whatsapp'}).length;
+    var sel=$('#fCountry').selectedOptions[0];
+    var cname=sel?sel.textContent.replace(/ \(.*/,''):cc;
+    var h='<div class="card"><h3>'+items.length+' شركة في "'+esc(cat)+'" — '+esc(cname)+'</h3>'
+      +'<div class="mut" style="margin-top:4px">من قاعدة الأرقام المنشورة على مواقع أصحابها (مش بحث جوجل) • '+wa+' عندهم واتساب • كل صف تحته المصدر وتاريخ الفحص.</div>'
+      +(city?'<div class="mut" style="margin-top:4px">القاعدة مش فيها مدينة، فالنتايج على مستوى البلد كله — مش مقصورة على '+esc(city)+'.</div>':'')
+      +'<div class="row" style="margin-top:8px"><button class="btn sm" id="fNumSave">احفظ الكل في الشيت</button></div></div><div id="fNumCards">';
+    items.slice(0,60).forEach(function(r,i){
+      var num=String(r.number||'').replace(/[^0-9]/g,'');
+      var nm=String(r.name||'').trim(); if(!nm||nm.length>80)nm=fhost(r.site||r.source);
+      h+='<div class="card cmp"><div class="cmp-h"><b dir="auto">'+esc(nm)+'</b><span class="mut" dir="ltr">+'+esc(num)+'</span></div>'
+        +'<div class="cmp-a mut" dir="auto">'+esc(r.field||'')+' • '+esc(fhost(r.site||r.source))+'</div><div class="row">'
+        +(r.status==='whatsapp'?'<a class="btn sm" href="https://wa.me/'+esc(num)+'" target="_blank" rel="noopener">واتساب</a>':'')
+        +'<a class="btn sm ghost" href="tel:+'+esc(num)+'">اتصال</a>'
+        +(r.site?'<a class="btn sm ghost" href="'+esc(r.site)+'" target="_blank" rel="noopener">موقعهم</a>':'')
+        +'<button class="btn sm ghost" data-save="'+i+'">حفظ في الشيت</button></div>'
+        +'<div class="mut" style="margin-top:6px;font-size:11.5px">المصدر: <a href="'+esc(r.source||r.site||'#')+'" target="_blank" rel="noopener" style="color:var(--gold)">صفحة '+esc(fhost(r.source||r.site))+'</a> • اتفحص '+esc(r.checked||'')+'</div></div>';
+    });
+    h+='</div>';
+    $('#fOut').innerHTML=h;
+    $$('#fNumCards [data-save]').forEach(function(bt){bt.onclick=function(){
+      var ok=addRaw(fnumRow(items[+bt.dataset.save],cname,cat));
+      renderSheet();bt.textContent=ok?'اتحفظ':'موجود';bt.disabled=true;
+    }});
+    var all=$('#fNumSave');
+    if(all)all.onclick=function(){var n=0;items.forEach(function(r){if(addRaw(fnumRow(r,cname,cat)))n++});renderSheet();all.textContent=n?'اتحفظ '+n+' في الشيت':'كله محفوظ';all.disabled=true};
+  }
   function doFind(more){
+    var cc=$('#fCountry').value;if(cc==='OTHER')cc=($('#fCountryCustom').value||'').trim().toUpperCase();
+    if(!/^[A-Z]{2}$/.test(cc)){toast('اكتب كود الدولة (حرفين)');return}
+    if(!more)FOFF=0;
+    var b=$('#goFind');b.disabled=true;b.innerHTML='<span class="spin"></span> بيدوّر...';
+    var cat=$('#fCat').value, city=$('#fCity').value.trim();
+    $('#fStatus').textContent='بدوّر في قاعدة الأرقام المنشورة…';
+    findNum(cc,cat).then(function(items){
+      if(items&&items.length){$('#fStatus').textContent='';renderFindNum(items,cc,cat,city);return}
+      return osmFind(more);
+    }).catch(function(){return osmFind(more)}).then(function(){b.disabled=false;b.textContent='هات الشركات'});
+  }
+  function osmFind(more){
     var cc=$('#fCountry').value;if(cc==='OTHER')cc=($('#fCountryCustom').value||'').trim().toUpperCase();
     if(!/^[A-Z]{2}$/.test(cc)){toast('اكتب كود الدولة (حرفين)');return}
     if(!more)FOFF=0;
@@ -1545,7 +1623,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         nx();nx();nx()})();
       if($('#fMore'))$('#fMore').onclick=function(){FOFF+=20;doFind(true)};
       $('#fAll').onclick=function(){batchAll(r.items,meta)};
-    }).catch(function(e){$('#fStatus').textContent='';toast('مشكلة: '+e.message)}).then(function(){b.disabled=false;b.textContent='هات الشركات'});
+    }).catch(function(e){$('#fStatus').textContent='';var sel=$('#fCountry').selectedOptions[0];var cn=sel?sel.textContent.replace(/ \(.*/,''):cc;var ct=$('#fCity').value.trim();$('#fOut').innerHTML='<div class="card"><h3>مفيش نتايج</h3><div class="mut">دوّرت على "'+esc($('#fCat').value)+'" في '+esc(cn)+(ct?' — '+esc(ct):'')+' في قاعدة الأرقام المنشورة (مفيش مطابقة) وفي خريطة OpenStreetMap (مش رادة دلوقتي). مفيش نتايج أعرضها — جرّب نشاط تاني أو بلد تاني أو شيل "من غير موقع".</div></div>'}).then(function(){b.disabled=false;b.textContent='هات الشركات'});
   }
   $('#goFind').onclick=function(){doFind(false)};
   function batchAll(items,meta){
