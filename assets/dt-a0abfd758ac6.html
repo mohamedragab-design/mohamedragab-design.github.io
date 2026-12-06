@@ -2902,7 +2902,7 @@ function numData(){
 }
 function fieldRegex(f){
   var s=String(f||'').toLowerCase().trim(), parts=[];
-  if(/design|designer|graphic|brand|identity|logo|creative|تصميم|جرافيك|هوي|براند|لوجو|مصمم/.test(s))parts.push('design|designer|graphic|brand|identity|logo|creative|studio|جرافيك|تصميم|هوي|براند|لوجو|مصمم|ستوديو|استوديو');
+  if(/design|designer|graphic|brand|identity|logo|creative|تصميم|جرافيك|هوي|براند|لوجو|مصمم/.test(s))parts.push('graphic|branding|brand identity|visual identity|logo|جرافيك|هوية بصرية|هويه|براند|لوجو|مصمم');
   if(/advert|\bads?\b|دعاي|اعلان|إعلان/.test(s))parts.push('advert|\\bads?\\b|دعاي|اعلان|إعلان');
   if(/market|تسويق/.test(s))parts.push('market|تسويق');
   if(/photo|تصوير|فوتو/.test(s))parts.push('photo|تصوير|فوتو');
