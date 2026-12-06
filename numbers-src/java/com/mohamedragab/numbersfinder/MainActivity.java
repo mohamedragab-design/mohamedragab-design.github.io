@@ -16,7 +16,7 @@ import android.widget.TextView;
 
 public class MainActivity extends Activity {
     static final String HOME = "https://mohamedragab-design.github.io/numbers/";
-    static final String VERSION_LABEL = "v1.0 (1)";
+    static final String VERSION_LABEL = "v1.1 (2)";
     WebView web;
 
     @Override
@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " NumbersFinder/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " NumbersFinder/1.1");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -62,9 +62,46 @@ public class MainActivity extends Activity {
             } catch (Exception e) { }
             return true;
         }
+        String pkg = socialPkg(host);
+        if (pkg != null && (sch.equals("https") || sch.equals("http"))) {
+            if (openSocial(u, pkg)) return true;
+            return false; // nothing handled it: show the page in the WebView
+        }
         if (sch.equals("https")) return false;
         if (sch.equals("http")) { web.loadUrl(u.buildUpon().scheme("https").build().toString()); return true; }
         return true;
+    }
+
+    static String socialPkg(String h) {
+        if (h.endsWith("instagram.com")) return "com.instagram.android";
+        if (h.endsWith("facebook.com") || h.equals("fb.com") || h.equals("fb.me")) return "com.facebook.katana";
+        if (h.endsWith("tiktok.com")) return "com.zhiliaoapp.musically";
+        if (h.equals("x.com") || h.endsWith(".x.com") || h.endsWith("twitter.com")) return "com.twitter.android";
+        if (h.endsWith("linkedin.com")) return "com.linkedin.android";
+        if (h.endsWith("youtube.com") || h.equals("youtu.be")) return "com.google.android.youtube";
+        return null;
+    }
+
+    boolean openSocial(Uri u, String pkg) {
+        String[] pkgs = pkg.equals("com.zhiliaoapp.musically") ? new String[]{pkg, "com.ss.android.ugc.trill"}
+            : pkg.equals("com.facebook.katana") ? new String[]{pkg, "com.facebook.lite"} : new String[]{pkg};
+        for (String p : pkgs) {
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, u);
+                i.setPackage(p);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return true;
+            } catch (Exception e) { }
+        }
+        // app not installed or does not take this link: open the app itself if installed, else fall back to the WebView
+        for (String p : pkgs) {
+            try {
+                Intent l = getPackageManager().getLaunchIntentForPackage(p);
+                if (l != null) { l.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(l); return true; }
+            } catch (Exception e) { }
+        }
+        return false;
     }
 
     @Override public void onBackPressed() {
