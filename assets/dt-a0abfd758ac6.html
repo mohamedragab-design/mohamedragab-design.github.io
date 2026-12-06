@@ -630,11 +630,7 @@ summary{cursor:pointer;font-size:12.5px;color:var(--gold);font-weight:600}
       pa.textContent=t;try{window.print()}catch(e){toast('الطباعة مش شغالة هنا، استخدم تنزيل HTML')}
     };
     target.querySelector('#auDl').onclick=function(){
-      var t=reportText(a,meta);var doc='<!doctype html><meta charset="utf-8"><title>'+esc(a.host)+'</title><body dir="rtl" style="font:15px/1.9 Tahoma,Arial,sans-serif;max-width:720px;margin:24px auto;white-space:pre-wrap">'+esc(t)+'<script>
-(function(){try{var LM=document.lastModified;var busy=0;function chk(){if(busy)return;busy=1;fetch(location.pathname+'?hb='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){var m=r.headers.get('last-modified');if(m&&new Date(m).getTime()>new Date(LM).getTime()+2000){location.replace(location.pathname+'?v='+Date.now())}}).catch(function(){}).then(function(){setTimeout(function(){busy=0},5000)})}
-setInterval(chk,90000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});}catch(e){}})();
-</script>
-</body>';
+      var t=reportText(a,meta);var doc='<!doctype html><meta charset="utf-8"><title>'+esc(a.host)+'</title><body dir="rtl" style="font:15px/1.9 Tahoma,Arial,sans-serif;max-width:720px;margin:24px auto;white-space:pre-wrap">'+esc(t)+'</body>';
       var u=URL.createObjectURL(new Blob([doc],{type:'text/html'}));var l=document.createElement('a');l.href=u;l.download='report-'+a.host+'.html';document.body.appendChild(l);l.click();setTimeout(function(){URL.revokeObjectURL(u);l.remove()},1500);toast('اتنزل (افتحه واطبع PDF من المتصفح)');
     };
     target.querySelector('#auSave').onclick=function(){saveRow(a,meta);toast('اتحفظ في الشيت')};
@@ -938,6 +934,10 @@ setInterval(chk,90000);document.addEventListener('visibilitychange',function(){i
   var p=localStorage.getItem('dt_pw');
   if(p){PW=p;api({action:'status'},20000).then(function(){start()}).catch(function(){PW='';localStorage.removeItem('dt_pw')})}
 })();
+</script>
+<script>
+(function(){try{var LM=document.lastModified;var busy=0;function chk(){if(busy)return;busy=1;fetch(location.pathname+'?hb='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){var m=r.headers.get('last-modified');if(m&&new Date(m).getTime()>new Date(LM).getTime()+2000){location.replace(location.pathname+'?v='+Date.now())}}).catch(function(){}).then(function(){setTimeout(function(){busy=0},5000)})}
+setInterval(chk,90000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});}catch(e){}})();
 </script>
 </body>
 </html>
