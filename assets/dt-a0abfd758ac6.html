@@ -1101,8 +1101,22 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     if(place){extras.push(place);extras.push(place+' company');extras.push(place+' jobs')}
     if(mk&&mk.toLowerCase()!==place.toLowerCase()){extras.push(mk);extras.push(mk+' company')}
     var where=place||mk||'كل العالم';
+    var BUYER_URL='https://ggfszanqfmipjusvmyta.supabase.co/functions/v1/buyer-search';
+    var srv=function(){
+      return fetch(BUYER_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({domain:base||label,cc:cc,market:mk,limit:20})})
+        .then(function(r){ if(!r.ok) throw new Error('srv '+r.status); return r.json(); })
+        .then(function(j){
+          if(!j||!j.ok||!(j.buyers||[]).length) throw new Error('srv empty');
+          var good=j.buyers.map(function(b){
+            var ch={emails:b.emails||[],tel:b.tel||[],wa:b.wa||[],social:b.social||{}};
+            ch.total=ch.emails.length+ch.tel.length+ch.wa.length+Object.keys(ch.social).length;
+            return {name:b.name||b.host,host:b.host,url:b.url,ch:ch,src:'web',hits:1};
+          });
+          return {good:good,tried:j.checked||0,cands:j.candidates||good.length,kw:(j.terms||terms).join(' / '),dom:dom,where:j.market||where,srcs:(j.sources||[]).map(function(x){return x.name}).filter(function(x,i,arr){return arr.indexOf(x)===i}),srvms:j.ms};
+        });
+    };
     if(st)st.textContent='بدوّر بالكلمات: '+terms.join(' / ')+' — في '+where+' …';
-    return Promise.all(terms.map(function(t){
+    var local=function(){ return Promise.all(terms.map(function(t){
       return Promise.all([buyerSrcClearbit(t,extras),buyerSrcWiki(t)]).then(function(r){ add(r[0],t); add(r[1],t); }).catch(function(){});
     })).then(function(){
       var list=order.map(function(h){ var c=map[h]; c.hits=Object.keys(c.terms||{}).length; c.local=(cc&&h.slice(-(cc.length+1))==='.'+cc.toLowerCase())?1:0; return c; });
@@ -1131,6 +1145,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         return {good:good,tried:done,cands:all,kw:terms.join(' / '),dom:dom,where:where,srcs:Object.keys(srcUsed)};
       });
     });
+    };
+    return srv().catch(local);
   }
   function buyerCard(c,i){
     var ch=c.ch,s=ch.social||{};
@@ -1152,7 +1168,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   function renderBuyers(res){
     var g=res.good||[],n=g.length,target=20;
     var h='<div class="card"><h3>النتيجة: '+n+' مشتري محتمل'+(n<target?' من هدف '+target:'')+'</h3>';
-    h+='<div class="mut">الكلمة: '+esc(res.kw)+' • السوق: '+esc(res.where||'كل العالم')+' • اتفحص '+res.tried+' شركة من '+res.cands+' • المصادر اللي ردت: '+esc((res.srcs||[]).map(function(k){return k==='clearbit'?'Clearbit':(k==='wikidata'?'Wikidata':'بحث')}).join(' + ')||'—')+' • كل شركة تحت ليها قناة تواصل حقيقية واحدة على الأقل من موقعها.</div>';
+    h+='<div class="mut">الكلمة: '+esc(res.kw)+' • السوق: '+esc(res.where||'كل العالم')+' • اتفحص '+res.tried+' شركة من '+res.cands+' • '+(res.srvms?('الوقت '+Math.round(res.srvms/1000)+' ث • '):'')+'المصادر اللي ردت: '+esc((res.srcs||[]).map(function(k){return k==='clearbit'?'Clearbit':(k==='wikidata'?'Wikidata':k)}).join(' + ')||'—')+' • كل شركة تحت ليها قناة تواصل حقيقية واحدة على الأقل من موقعها.</div>';
     if(n<target)h+='<div class="mut" style="margin-top:6px;color:#f0b556">وصلت لـ '+n+' من '+target+'. '+(res.tried-n)+' شركة من اللي اتفحصت مفيش عندها أي إيميل أو تليفون أو لينكدإن منشور، و'+(res.cands-res.tried)+' لسه ما اتفحصتش عشان الوقت.</div>';
     h+='</div>';
     if(!n)h+='<div class="card"><div class="mut">مفيش شركة عندها قناة تواصل منشورة في النتايج. جرّب كلمة أوسع أو اسم المجال لوحده.</div></div>';
