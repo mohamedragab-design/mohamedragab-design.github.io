@@ -59,7 +59,7 @@ function rJobs(){
  const all=jList();window.__L=all;all.forEach((r,i)=>r.__i=i);
  const by={};all.forEach(r=>by[r.source]=(by[r.source]||0)+1);const wc=all.filter(r=>r.c&&Object.keys(r.c).length).length;
  $('#jn').textContent=`${all.length} إعلان وظيفة (${wc} منهم عليهم تواصل منشور على موقع الشركة)${onlyApplied?' - اللي علّمته كـ قدّمت بس':''}${devOnly?' - تطبيقات ومواقع بس':''}${newOnly?' - الجديد بس (آخر ٢٤ ساعة)':''}. الأحدث أولاً بين اللي تاريخه ظاهر. التحديث: ${JG||'…'}`;
- $('#js').textContent='حسب المصدر: '+(e=>e.slice(0,8).map(([k,v])=>k+' '+v).join(' · ')+(e.length>8?' · مواقع أخرى '+e.slice(8).reduce((s,x)=>s+x[1],0)+' (من '+(e.length-8)+' موقع)':''))(Object.entries(by).sort((a,b)=>b[1]-a[1]))+'. النتائج من بحث الويب العام ومن واجهات التوظيف العامة (Workable, Greenhouse, Lever, Ashby, SmartRecruiters, LinkedIn)، مش من جوجل نفسه ومش عدد مفتوح. الوظايف بتتحدث أوتوماتيك كل 3 ساعات من المصادر دي.';
+ $('#js').textContent='حسب المصدر: '+(e=>e.slice(0,8).map(([k,v])=>k+' '+v).join(' · ')+(e.length>8?' · مواقع أخرى '+e.slice(8).reduce((s,x)=>s+x[1],0)+' (من '+(e.length-8)+' موقع)':''))(Object.entries(by).sort((a,b)=>b[1]-a[1]))+'. النتائج من بحث الويب العام ومن واجهات التوظيف العامة (Workable, Greenhouse, Lever, Ashby, SmartRecruiters, LinkedIn)، مش من جوجل نفسه ومش عدد مفتوح. الوظايف بتتحدث أوتوماتيك كل ساعة ونص تقريباً من المصادر دي.';
  shown=120;drawJobs();
 }
 (function(){const cb=document.querySelector('.chips');if(cb&&!cb.querySelector('[data-q="@new"]')){const nb=document.createElement('button');nb.className='chip';nb.dataset.q='@new';nb.textContent='جديد (٢٤ ساعة)';nb.onclick=()=>{newOnly=!newOnly;nb.classList.toggle('on',newOnly);rJobs()};cb.appendChild(nb)}})();
