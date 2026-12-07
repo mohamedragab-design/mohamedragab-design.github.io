@@ -58,7 +58,7 @@ function rJobs(){
  $('#js').textContent='حسب المصدر: '+(e=>e.slice(0,8).map(([k,v])=>k+' '+v).join(' · ')+(e.length>8?' · مواقع أخرى '+e.slice(8).reduce((s,x)=>s+x[1],0)+' (من '+(e.length-8)+' موقع)':''))(Object.entries(by).sort((a,b)=>b[1]-a[1]))+'. النتائج من بحث الويب العام ومن واجهات التوظيف العامة (Workable, Greenhouse, Lever, Ashby, SmartRecruiters, LinkedIn)، مش من جوجل نفسه ومش عدد مفتوح.';
  shown=120;drawJobs();
 }
-document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(b.dataset.q==='@applied'){onlyApplied=!onlyApplied;b.classList.toggle('on',onlyApplied);rJobs();return}$('#jq').value=b.dataset.q;rJobs()});
+document.querySelectorAll('.chips .chip').forEach(b=>b.onclick=()=>{if(b.dataset.q==='@applied'){onlyApplied=!onlyApplied;b.classList.toggle('on',onlyApplied);rJobs();return}$('#jq').value=b.dataset.q;rJobs()});
 document.addEventListener('click',e=>{const m=e.target.closest('#jmore');if(m){shown+=120;drawJobs();return}
  const ap=e.target.closest('[data-app]');if(ap){const r=window.__L[+ap.dataset.app];if(r){toggleApplied(r.url);drawJobs()}return}
  const cp=e.target.closest('[data-copy]');if(cp){const v=cp.dataset.copy;if(navigator.clipboard)navigator.clipboard.writeText(v);toast('اتنسخ: '+v)}});
