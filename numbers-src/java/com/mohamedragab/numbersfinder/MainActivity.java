@@ -13,18 +13,14 @@ import android.webkit.WebView;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebViewClient;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
 public class MainActivity extends Activity {
     static final String HOME = "https://mohamedragab-design.github.io/numbers/";
-    static final String VERSION_LABEL = "v1.3 (4)";
-    static final String CV_URL = "https://mohamedragab-design.github.io/numbers/cv/Mohamed-Ragab-CV-821a5c3c.pdf";
+    static final String VERSION_LABEL = "v1.4 (5)";
+    static final int REQ_PICK = 41;
+    String pTo = "", pSubj = "", pBody = "";
     WebView web;
 
     @Override
@@ -38,7 +34,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " NumbersFinder/1.3");
+        s.setUserAgentString(s.getUserAgentString() + " NumbersFinder/1.4");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -58,47 +54,39 @@ public class MainActivity extends Activity {
         if (b == null) web.loadUrl(HOME); else web.restoreState(b);
     }
 
-    /** Called from the page: sends the application with the CV attached. */
+    /** Called from the page: he picks his CV from the phone, then the mail app opens with it attached. */
     public class Bridge {
         @JavascriptInterface
-        public void shareCv(String to, String subject, String body) { shareCvNow(to, subject, body); }
+        public void pickSend(String to, String subject, String body) { pickSendNow(to, subject, body); }
     }
 
-    void shareCvNow(final String to, final String subject, final String body) {
-        final File f = CvProvider.cvFile(this);
-        if (f.exists() && f.length() > 1000) { sendWithCv(to, subject, body); return; }
-        new Thread(new Runnable() {
-            public void run() {
-                boolean ok = false;
-                try {
-                    HttpURLConnection c = (HttpURLConnection) new URL(CV_URL).openConnection();
-                    c.setConnectTimeout(15000); c.setReadTimeout(25000); c.setInstanceFollowRedirects(true);
-                    InputStream in = c.getInputStream();
-                    FileOutputStream o = new FileOutputStream(f);
-                    byte[] buf = new byte[8192]; int n;
-                    while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
-                    o.close(); in.close();
-                    ok = f.length() > 1000;
-                } catch (Exception e) { ok = false; }
-                final boolean good = ok;
-                runOnUiThread(new Runnable() { public void run() {
-                    if (good) sendWithCv(to, subject, body); else mailOnly(to, subject, body);
-                }});
-            }
-        }).start();
+    void pickSendNow(String to, String subject, String body) {
+        pTo = to == null ? "" : to; pSubj = subject == null ? "" : subject; pBody = body == null ? "" : body;
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+        i.setType("*/*");
+        i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+            "application/pdf", "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        try { startActivityForResult(Intent.createChooser(i, "Choose your CV"), REQ_PICK); }
+        catch (Exception e) { mailOnly(pTo, pSubj, pBody); }
     }
 
-    void sendWithCv(String to, String subject, String body) {
-        Uri cu = Uri.parse("content://com.mohamedragab.numbersfinder.cv/cv.pdf");
-        Intent i = new Intent(Intent.ACTION_SEND);
-        i.setType("application/pdf");
-        i.putExtra(Intent.EXTRA_STREAM, cu);
-        i.putExtra(Intent.EXTRA_SUBJECT, subject);
-        i.putExtra(Intent.EXTRA_TEXT, body);
-        if (to != null && to.length() > 0) i.putExtra(Intent.EXTRA_EMAIL, new String[]{to});
-        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        try { startActivity(Intent.createChooser(i, "Send application")); }
-        catch (Exception e) { mailOnly(to, subject, body); }
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        if (req == REQ_PICK && res == RESULT_OK && data != null && data.getData() != null) {
+            Uri u = data.getData();
+            String t = data.getType() == null ? "application/pdf" : data.getType();
+            Intent s = new Intent(Intent.ACTION_SEND);
+            s.setType(t);
+            s.putExtra(Intent.EXTRA_STREAM, u);
+            s.putExtra(Intent.EXTRA_SUBJECT, pSubj);
+            s.putExtra(Intent.EXTRA_TEXT, pBody);
+            if (pTo.length() > 0) s.putExtra(Intent.EXTRA_EMAIL, new String[]{pTo});
+            s.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            try { startActivity(Intent.createChooser(s, "Send application")); }
+            catch (Exception e) { mailOnly(pTo, pSubj, pBody); }
+        }
+        super.onActivityResult(req, res, data);
     }
 
     void mailOnly(String to, String subject, String body) {
