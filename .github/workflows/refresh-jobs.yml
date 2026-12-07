@@ -3,6 +3,7 @@ name: Refresh job listings
 on:
   schedule:
     - cron: "17 */3 * * *"
+    - cron: "47 1-22/3 * * *"
   workflow_dispatch:
 
 permissions:
