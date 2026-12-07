@@ -13,6 +13,19 @@ function rWanted(){const c=$('#wc').value,q=$('#wq').value.trim();const l=W.filt
 function rBiz(){const l=bFilter($('#bf').value,$('#bc').value,0,$('#bg').value,$('#bs').value);$('#bn').textContent=`${l.length} نتيجة. كل رقم اتقرأ من صفحة حقيقية، ورابط الواتساب معناه الصفحة نفسها حاطاه.`;$('#bl').innerHTML=l.slice(0,200).map(bCard).join('')||'<p class="note">مفيش نتائج.</p>'}
 let ALL=false;function rSearch(){const q=$('#sq').value.trim();if(!q&&!ALL){$('#sl').innerHTML='';return}const l=bFilter(q,$('#sc').value,0,'','');$('#sl').innerHTML=(l.length?l:[]).slice(0,100).map(bCard).join('')||'<p class="note">مفيش نتيجة جوه البيانات المجمعة.</p>'}
 let WG='',JG='';
+
+function appsLog(){try{return JSON.parse(localStorage.getItem('apps')||'[]')}catch{return[]}}
+function drawApps(){const l=appsLog().slice(0,12);$('#mal').innerHTML=l.length?l.map(x=>`<div class="row"><b>${esc(x.company||'—')}</b> · ${esc(x.title||'')} <span class="meta">${new Date(x.t).toLocaleDateString('ar-EG')} · ${x.to?esc(x.to):'من غير إيميل'}</span></div>`).join(''):'<p class="note">لسه مفيش تقديمات مسجلة.</p>'}
+function recordApp(o){const l=appsLog();l.unshift(o);localStorage.setItem('apps',JSON.stringify(l.slice(0,200)));drawApps()}
+function sendApp(){
+ const cur=window.__cur||{};const to=(cur.c&&cur.c.mail)||'';const body=$('#mtx').value;
+ const lg=applyLang(cur.country);const subj=(lg==='en'?`Application: ${cur.title||''} - Mohamed Ragab`:`تقديم على وظيفة ${cur.title||''} - محمد رجب`);
+ recordApp({t:Date.now(),company:cur.company||$('#mco').value,title:cur.title||$('#mro').value,to,method:(window.NApp&&window.NApp.shareCv)?'app':'web'});
+ if(window.NApp&&window.NApp.shareCv){window.NApp.shareCv(to,subj,body);$('#mst').textContent='الرسالة والـ CV جاهزين في تطبيق الميل: اضغط إرسال هناك.';return}
+ const a=document.createElement('a');a.href=CVPDF;a.download='Mohamed-Ragab-CV.pdf';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>{location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body)},600);
+ $('#mst').textContent='نزّلنا الـ CV وفتحنا الميل: ضيف الملف اللي نزل وابعت.';
+}
 const GULF=/^(EG|SA|AE|KW|QA|BH|OM)$/;
 function applyLang(cc){return GULF.test(cc||'')?'ar':'en'}
 function mailto(r,to){const lg=applyLang(r.country);const s=(lg==='en'?`Application: ${r.title} - Mohamed Ragab`:`تقديم على وظيفة ${r.title} - محمد رجب`);
@@ -33,17 +46,19 @@ Promise.all([fetch('data/business.json').then(r=>r.json()),fetch('data/wanted.js
  ['jc','jq'].forEach(i=>$('#'+i).oninput=rJobs);rJobs();['wc','wq'].forEach(i=>$('#'+i).oninput=rWanted);['bc','bf','bg','bs'].forEach(i=>$('#'+i).oninput=rBiz);['sq','sc'].forEach(i=>$('#'+i).oninput=()=>{ALL=false;rSearch()});$('#sall').onclick=()=>{ALL=true;$('#sq').value='';rSearch()};rWanted();rBiz()});
 
 const SITE='https://mohamedragab-design.github.io/';
+const CVPDF='https://mohamedragab-design.github.io/numbers/cv/Mohamed-Ragab-CV-821a5c3c.pdf',CVDOCX='https://mohamedragab-design.github.io/numbers/cv/Mohamed-Ragab-CV-821a5c3c.docx';
 function msgText(co,role,lg){const c=(co||'').trim(),r=(role||'').trim();
- if(lg==='en')return `Hello${c?' '+c+' team':''},\n\n`+(r?`I saw your opening for ${r}${c?' at '+c:''} and wanted to reach out directly. `:`I am looking for companies that may need design help${c?' and came across '+c:''}. `)+`I'm Mohamed Ragab, a graphic designer. I work on logos and branding, social media page management and design, and video editing.\n\nMy work: ${SITE}\n\nIf it helps, I can send a few samples that fit your field. Thank you for your time.\n\nMohamed Ragab`;
- return `السلام عليكم${c?' فريق '+c:''}،\n\n`+(r?`شفت إعلانكم عن وظيفة ${r}${c?' في '+c:''} وحبيت أتواصل معاكم مباشرة. `:`بدوّر على شركات ممكن تحتاج مصمم${c?' وقابلت '+c:''}. `)+`أنا محمد رجب، مصمم جرافيك. شغلي في تصميم اللوجو والهوية البصرية، وإدارة وتصميم صفحات السوشيال ميديا، ومونتاج الفيديو.\n\nأعمالي: ${SITE}\n\nلو مناسب، أبعتلكم كام نموذج قريب من مجالكم. شكراً لوقتكم.\n\nمحمد رجب`}
+ if(lg==='en')return `Hello${c?' '+c+' team':''},\n\n`+(r?`I saw your opening for ${r}${c?' at '+c:''} and wanted to reach out directly. `:`I am looking for companies that may need design help${c?' and came across '+c:''}. `)+`I'm Mohamed Ragab, a graphic designer. I work on logos and branding, social media page management and design, and video editing.\n\nMy work: ${SITE}\nCV: ${CVPDF}\n\nIf it helps, I can send a few samples that fit your field. Thank you for your time.\n\nMohamed Ragab`;
+ return `السلام عليكم${c?' فريق '+c:''}،\n\n`+(r?`شفت إعلانكم عن وظيفة ${r}${c?' في '+c:''} وحبيت أتواصل معاكم مباشرة. `:`بدوّر على شركات ممكن تحتاج مصمم${c?' وقابلت '+c:''}. `)+`أنا محمد رجب، مصمم جرافيك. شغلي في تصميم اللوجو والهوية البصرية، وإدارة وتصميم صفحات السوشيال ميديا، ومونتاج الفيديو.\n\nأعمالي: ${SITE}\nالسيرة الذاتية: ${CVPDF}\n\nلو مناسب، أبعتلكم كام نموذج قريب من مجالكم. شكراً لوقتكم.\n\nمحمد رجب`}
 let edited=false;
 function rMsg(force){if(edited&&!force)return;$('#mtx').value=msgText($('#mco').value,$('#mro').value,$('#mlg').value);edited=false;updSend()}
 function updSend(){const n=($('#mwa').value||'').replace(/\D/g,'');const t=encodeURIComponent($('#mtx').value);$('#msd').href=(n?`https://wa.me/${n}`:'https://wa.me/')+`?text=${t}`;$('#mse').href='mailto:?subject='+encodeURIComponent('Application: '+($('#mro').value||'designer')+' - Mohamed Ragab')+'&body='+t;$('#mnt').textContent=n?'هيفتح واتساب على رقم الشركة والرسالة جاهزة.':'من غير رقم، واتساب هيفتح ويخليك تختار الشخص. الرسالة جاهزة. الرسالة قابلة للتعديل قبل الإرسال.'}
 ['mco','mro','mlg'].forEach(i=>$('#'+i).oninput=()=>rMsg(true));$('#mwa').oninput=updSend;$('#mtx').oninput=()=>{edited=true;updSend()};
+$('#msend').onclick=sendApp;
 $('#mcp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('#mtx').value);$('#mcp').textContent='اتنسخت'; setTimeout(()=>$('#mcp').textContent='نسخ الرسالة',1500)};
-function openMsg(co,role,wa){document.querySelector('.tabs button[data-t=msg]').click();$('#mco').value=co||'';$('#mro').value=role||'';$('#mwa').value=wa||'';rMsg(true);scrollTo(0,0)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-msg]');if(b){const i=+b.dataset.msg;const r=window.__L[i];openMsg(r.company,r.title,(r.c&&r.c.wa)||r.number||'')}});
-rMsg(true);
+function openMsg(co,role,wa,row){window.__cur=row||null;document.querySelector('.tabs button[data-t=msg]').click();$('#mco').value=co||'';$('#mro').value=role||'';$('#mwa').value=wa||'';rMsg(true);scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-msg]');if(b){const i=+b.dataset.msg;const r=window.__L[i];openMsg(r.company,r.title,(r.c&&r.c.wa)||r.number||'',r)}});
+rMsg(true);drawApps();
 
 if(location.hash==='#msg')document.querySelector('.tabs button[data-t=msg]').click();
 
