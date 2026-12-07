@@ -35,6 +35,8 @@ function sendApp(){
 }
 
 const GULF=/^(EG|SA|AE|KW|QA|BH|OM)$/;
+const DEVRE=/mobile (app )?develop|application develop|app develop|ios develop|android develop|flutter|react native|web develop|web design|frontend|front-end|front end|backend|back-end|full ?stack|wordpress|laravel|php develop|shopify develop|node\.?js|django|ruby on rails|software develop|software engineer|programmer|javascript develop|typescript develop|react develop|angular develop|vue\.?js|web engineer|mobile engineer|software architect|مطور|مبرمج/i,BADRE=/data scien|machine learning engineer|devops|site reliability|security engineer|qa engineer|test engineer|salesforce|sap |embedded|firmware|hardware|network engineer|database admin|support engineer|solution architect|business analyst|scrum|product owner|technical writer|recruit/i;
+const isDev=t=>DEVRE.test(t||'')&&!BADRE.test(t||'');
 function applyLang(cc){return GULF.test(cc||'')?'ar':'en'}
 function mailto(r,to){const lg=applyLang(r.country);const s=(lg==='en'?`Application: ${r.title} - Mohamed Ragab`:`تقديم على وظيفة ${r.title} - محمد رجب`);
  return `mailto:${to}?subject=${encodeURIComponent(s)}&body=${encodeURIComponent(msgText(r.company,r.title,lg))}`}
@@ -42,7 +44,7 @@ function jCard(r){const c=r.c||{};const has=c.wa||c.fb||c.ig||c.tel||c.mail;
  return `<div class="card"><h3>${esc(r.title)}</h3><div class="meta"><b>${esc(r.company||'الشركة غير ظاهرة في الإعلان')}</b></div><div class="meta"><span class="tag">${CN[r.country]||''}</span>${r.city?`<span class="tag">${esc(r.city.slice(0,30))}</span>`:''}<span class="tag">${esc(r.source)}</span> ${esc(r.posted||'التاريخ غير ظاهر')}</div>
  ${has?`<div class="meta">تواصل منشور على موقع الشركة نفسه</div>`:`<div class="nodirect">مفيش تواصل مباشر منشور: استخدم رابط التقديم.</div>`}
  <div class="acts">${c.wa?`<a class="g" href="https://wa.me/${esc(c.wa)}">واتساب</a>`:''}${c.fb?`<a target="_blank" rel="noopener" data-in href="${esc(c.fb)}">فيسبوك</a>`:''}${c.ig?`<a target="_blank" rel="noopener" data-in href="${esc(c.ig)}">انستجرام</a>`:''}${c.tel?`<a href="tel:${esc(c.tel)}">اتصال</a>`:''}${c.mail?`<a href="mailto:${esc(c.mail)}">إيميل</a>`:''}<a class="g" target="_blank" rel="noopener" href="${esc(r.url)}">قدّم على الموقع</a><button data-msg="${r.__i}">رسالة جاهزة</button><button data-app="${r.__i}">${appliedSet().has(r.url)?'✓ قدّمت عليه':'علّم كـ قدّمت'}</button>${c.mail?`<a href="${mailto(r,c.mail)}">إيميل تقديم</a>`:``}${r.company_site?`<a target="_blank" rel="noopener" data-in href="${esc(r.company_site)}">موقع الشركة</a>`:''}</div></div>`}
-function jFilter(){const c=$('#jc').value,q=$('#jq').value.trim().toLowerCase();return J.filter(r=>(!c||r.country===c)&&(!q||(q==='ai'?/\bai\b|artificial/i.test(r.title):(r.title+' '+r.company).toLowerCase().includes(q))))}
+function jFilter(){const c=$('#jc').value,q=$('#jq').value.trim().toLowerCase();return J.filter(r=>(!c||r.country===c)&&(!q||(q==='@dev'?isDev(r.title):q==='ai'?/\bai\b|artificial/i.test(r.title):(r.title+' '+r.company).toLowerCase().includes(q))))}
 let shown=120,onlyApplied=false;
 function jList(){const l=jFilter().filter(r=>!onlyApplied||appliedSet().has(r.url));
  return [...l].sort((a,b)=>(b.posted||'').localeCompare(a.posted||''));}
