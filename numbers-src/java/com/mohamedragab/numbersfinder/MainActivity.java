@@ -16,7 +16,7 @@ import android.widget.TextView;
 
 public class MainActivity extends Activity {
     static final String HOME = "https://mohamedragab-design.github.io/numbers/";
-    static final String VERSION_LABEL = "v1.1 (2)";
+    static final String VERSION_LABEL = "v1.2 (3)";
     WebView web;
 
     @Override
@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " NumbersFinder/1.1");
+        s.setUserAgentString(s.getUserAgentString() + " NumbersFinder/1.2");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -66,6 +66,11 @@ public class MainActivity extends Activity {
         if (pkg != null && (sch.equals("https") || sch.equals("http"))) {
             if (openSocial(u, pkg)) return true;
             return false; // nothing handled it: show the page in the WebView
+        }
+        // any site outside the app opens in the real browser, so application pages work normally
+        boolean appHost = host.endsWith("mohamedragab-design.github.io");
+        if ((sch.equals("https") || sch.equals("http")) && !appHost) {
+            try { Intent i = new Intent(Intent.ACTION_VIEW, u); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); return true; } catch (Exception e) { }
         }
         if (sch.equals("https")) return false;
         if (sch.equals("http")) { web.loadUrl(u.buildUpon().scheme("https").build().toString()); return true; }

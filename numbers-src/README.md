@@ -1,6 +1,8 @@
-# Numbers Finder APK (com.mohamedragab.numbersfinder) v1.1 (versionCode 2)
+# Numbers Finder APK (com.mohamedragab.numbersfinder) v1.2 (versionCode 3)
 Thin WebView shell for https://mohamedragab-design.github.io/numbers/ . wa.me / whatsapp / tel links open WhatsApp or the dialer; everything else stays in the WebView; back button goes back in history. Version label bottom-left.
 Build: ./build.sh with build-tools 34 (android-14 folder), platform-34 android.jar in $B (default /tmp/b), JDK 17. Needs KS (mr2.jks restored from vault "DomainTool keystore mr2.jks (full b64 in username)") and KS_PASS (vault "DomainTool keystore password"). Key alias mr. Same signing key as the domain tool app. The key is not in the repo.
-Output: assets/numbers-finder-v1.1.apk
+Output: assets/numbers-finder-v1.2.apk
 
 v1.1: Instagram/Facebook/TikTok/X/LinkedIn/YouTube links open the native app (VIEW intent with package, then the app launch intent), and fall back to the WebView if neither works.
+
+v1.2: every link to a site outside the app (job ads, application pages, company sites) opens in the phone's real browser instead of the in-app WebView, so forms and logins work normally. The web page dropped its in-app frame for the same reason.
