@@ -24,7 +24,7 @@ import android.widget.TextView;
 
 public class MainActivity extends Activity {
     static final String HOME = "https://mohamedragab-design.github.io/numbers/";
-    static final String VERSION_LABEL = "v1.5 (6)";
+    static final String VERSION_LABEL = "v1.6 (7)";
     static final String CV_URL = "https://mohamedragab-design.github.io/numbers/cv/Mohamed-Ragab-CV-821a5c3c.pdf";
     static final int REQ_PICK = 41;
     String pTo = "", pSubj = "", pBody = "";
@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " NumbersFinder/1.5");
+        s.setUserAgentString(s.getUserAgentString() + " NumbersFinder/1.6");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
