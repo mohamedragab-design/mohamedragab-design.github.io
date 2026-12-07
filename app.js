@@ -3,17 +3,17 @@
 (function () {
   'use strict';
   var T = {
-    en: { view: 'See the work', hire: 'Hire me', work: 'Selected work', workSub: 'Seventeen featured brands, each in its own colors.', allWork: 'All projects on Behance', allSub: 'Every project from my Behance profile, newest first. Tap one to open it.', more: 'Show more', about: 'About me', open: 'Open on Behance',
+    en: { view: 'See the work', hire: 'Hire me', work: 'Selected work', workSub: 'Eighteen featured brands, each in its own colors.', allWork: 'All projects on Behance', allSub: 'Every project from my Behance profile, newest first. Tap one to open it.', more: 'Show more', about: 'About me', open: 'Open on Behance', page: 'View the full project',
       reel: 'Video samples', reelSub: 'Brand reveals and short films. Tap a clip to play it.', reelBtn: 'Open the full folder',
       reviews: 'What clients wrote', reviewsSub: 'Real comments from my client reviews post on Facebook, word for word.', reviewsBtn: 'Read them on Facebook',
       contactBtn: 'Message me on Behance', contact: 'Let us build yours.', contactText: 'Tell me about your brand. Logos, identity, social designs, ad films and edits.',
       stats: ['Projects completed', 'Years in marketing design', 'Video samples', 'Client reviews'], lang: 'عربي', menu: ['Work', 'ZAIN ARENA', 'Videos', 'Reviews', 'Contact'], by: 'Scroll', zainBtn: 'Visit the app website', zainPlay: 'Get it on Google Play', close: 'Close' },
-    ar: { view: 'شوف الشغل', hire: 'اطلبني', work: 'أعمال مختارة', workSub: '١٧ علامة مميزة، كل واحدة بألوانها.', allWork: 'كل مشاريعي على بيهانس', allSub: 'كل المشاريع اللي على بروفايلي في بيهانس، من الأحدث. اضغط على أي مشروع لفتحه.', more: 'اعرض أكتر', about: 'نبذة عني', open: 'افتح على بيهانس',
+    ar: { view: 'شوف الشغل', hire: 'اطلبني', work: 'أعمال مختارة', workSub: '١٨ علامة مميزة، كل واحدة بألوانها.', allWork: 'كل مشاريعي على بيهانس', allSub: 'كل المشاريع اللي على بروفايلي في بيهانس، من الأحدث. اضغط على أي مشروع لفتحه.', more: 'اعرض أكتر', about: 'نبذة عني', open: 'افتح على بيهانس', page: 'صفحة المشروع كاملة',
       reel: 'نماذج فيديو', reelSub: 'كشف علامات وأفلام قصيرة. اضغط على أي فيديو لتشغيله.', reelBtn: 'افتح الفولدر كامل',
       reviews: 'كلام العملاء', reviewsSub: 'تعليقات حقيقية من بوست ريفيوهات العملاء على فيسبوك، بنصها.', reviewsBtn: 'اقراها على فيسبوك',
       contactBtn: 'كلمني على بيهانس', contact: 'خلينا نبني شغلك.', contactText: 'احكيلي عن علامتك. شعارات، هوية، تصميمات سوشيال، إعلانات ومونتاج.',
       stats: ['مشروع منفذ', 'سنين في تصميم التسويق', 'نموذج فيديو', 'تقييم عميل'], lang: 'EN', menu: ['الشغل', 'ZAIN ARENA', 'الفيديو', 'الآراء', 'تواصل'], by: 'انزل', zainBtn: 'افتح موقع التطبيق', zainPlay: 'حمّل التطبيق من جوجل بلاي', close: 'إغلاق' },
-    es: { view: 'Ver el trabajo', hire: 'Contrátame', work: 'Trabajos seleccionados', workSub: 'Diecisiete marcas, cada una con sus colores.', allWork: 'Todos los proyectos en Behance', allSub: 'Todos los proyectos de mi perfil de Behance, los más nuevos primero.', more: 'Ver más', about: 'Sobre mí', open: 'Abrir en Behance',
+    es: { view: 'Ver el trabajo', hire: 'Contrátame', work: 'Trabajos seleccionados', workSub: 'Dieciocho marcas, cada una con sus colores.', allWork: 'Todos los proyectos en Behance', allSub: 'Todos los proyectos de mi perfil de Behance, los más nuevos primero.', more: 'Ver más', about: 'Sobre mí', open: 'Abrir en Behance', page: 'Ver el proyecto completo',
       reel: 'Muestras de vídeo', reelSub: 'Presentaciones de marca y piezas cortas.', reelBtn: 'Abrir la carpeta completa',
       reviews: 'Lo que dicen los clientes', reviewsSub: 'Comentarios reales de clientes en Facebook.', reviewsBtn: 'Leerlos en Facebook',
       contactBtn: 'Escríbeme en Behance', contact: 'Construyamos la tuya.', contactText: 'Cuéntame sobre tu marca. Logotipos, identidad, diseño para redes, anuncios y edición.',
@@ -41,6 +41,7 @@
     return '<section class="mr-chapter" id="' + esc(p.id) + '" data-accent="' + color(p.accent, '#d6b25e') + '" data-bg="' + color(p.bg, '#141a24') + '" data-ink="' + color(p.ink, '#f4efe6') + '" style="--c-accent:' + color(p.accent, '#d6b25e') + '">' +
       '<div class="mr-chapter-num" aria-hidden="true">' + esc(p.num) + '</div>' +
       '<div class="mr-chapter-head" data-rv><span class="mr-chip">' + esc((p.tags || []).join(' · ')) + '</span><h3>' + esc(p.en) + '</h3><p class="mr-ar" dir="rtl">' + esc(p.ar) + '</p><p class="mr-sector">' + esc(L(p.sector)) + '</p><p class="mr-desc">' + esc(L(p.desc)) + '</p>' +
+      (p.page ? '<a class="mr-link" href="' + esc(p.page) + '">' + t.page + ' <span aria-hidden="true">&#8599;</span></a> ' : '') +
       (p.behance ? '<a class="mr-link" href="' + esc(safeUrl(p.behance)) + '" target="_blank" rel="noopener">' + t.open + ' <span aria-hidden="true">&#8599;</span></a>' : '') + '</div>' +
       '<div class="mr-stage" data-rv><div class="mr-glow"></div>' + (imgs[0] ? '<button type="button" class="mr-hero-img" data-lb="' + esc(imgs[0]) + '" aria-label="' + esc(p.en) + '"><img src="' + esc(imgs[0]) + '" alt="' + esc(p.en) + ' logo" loading="lazy"></button>' : '') + '</div>' +
       (p.videos && p.videos.length ? '<div class="mr-films" data-rv>' + p.videos.map(function (v) { return '<figure class="mr-film"><video controls playsinline preload="none" poster="' + esc(safeUrl(v.poster || '')) + '" src="' + esc(safeUrl(v.src)) + '"></video>' + (p.videos.length > 1 ? '<figcaption>' + esc(v.title || '') + '</figcaption>' : '') + '</figure>'; }).join('') + '</div>' : '') +

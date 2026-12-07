@@ -582,6 +582,43 @@
     "assets/images/tayba-5.webp",
     "assets/images/tayba-6.webp"
    ]
+  },
+  {
+   "id": "orabi",
+   "num": "18",
+   "en": "ORABI",
+   "ar": "محمد عرابي للمقاولات العامة",
+   "sector": {
+    "en": "Brand identity & social media for a contracting company",
+    "ar": "هوية بصرية وتصميمات سوشيال لشركة مقاولات"
+   },
+   "desc": {
+    "en": "A brand identity and a 12-post social set for Mohamed Orabi General Contracting (roads and ready-mix concrete, Atfih, Giza). The logo turns the O into a ring road with a tower, a bridge and a tunnel inside it; the posts walk through the actual work, from breaking ground and site grading to construction, road paving and quality control. Navy for trust, teal for movement, one layout system across all twelve.",
+    "ar": "هوية بصرية و12 تصميم سوشيال لشركة محمد عرابي للمقاولات العامة والطرق والخرسانة الجاهزة في اطفيح بالجيزة. الشعار بيحوّل حرف O لطريق دائري وجواه برج وكوبري ونفق، والتصميمات بتحكي الشغل نفسه: من الحفر وتجهيز الموقع، للإنشاءات، للطرق والرصف، لحد الجودة في التنفيذ. أزرق كحلي للثقة وتركواز للحركة، ونظام واحد في الاثناشر تصميم."
+   },
+   "tags": [
+    "Branding",
+    "Social Media",
+    "Logo"
+   ],
+   "accent": "#3ec8d6",
+   "bg": "#0e1c36",
+   "ink": "#eef4f8",
+   "page": "orabi-branding.html",
+   "images": [
+    "assets/images/orabi-1.webp",
+    "assets/images/orabi-2.webp",
+    "assets/images/orabi-3.webp",
+    "assets/images/orabi-4.webp",
+    "assets/images/orabi-5.webp",
+    "assets/images/orabi-6.webp",
+    "assets/images/orabi-7.webp",
+    "assets/images/orabi-8.webp",
+    "assets/images/orabi-9.webp",
+    "assets/images/orabi-10.webp",
+    "assets/images/orabi-11.webp",
+    "assets/images/orabi-12.webp"
+   ]
   }
  ],
  "videos": [
@@ -2288,7 +2325,7 @@
    "view": "See the work",
    "hire": "Hire me",
    "work": "Selected work",
-   "workSub": "Seventeen featured brands, each in its own colors.",
+   "workSub": "Eighteen featured brands, each in its own colors.",
    "allWork": "All projects on Behance",
    "allSub": "Every project from my Behance profile, newest first. Tap one to open it.",
    "more": "Show more",
@@ -2320,13 +2357,14 @@
    "by": "Scroll",
    "zainBtn": "Visit the app website",
    "zainPlay": "Get it on Google Play",
-   "close": "Close"
+   "close": "Close",
+   "page": "View the full project"
   },
   "ar": {
    "view": "شوف الشغل",
    "hire": "اطلبني",
    "work": "أعمال مختارة",
-   "workSub": "١٧ علامة مميزة، كل واحدة بألوانها.",
+   "workSub": "١٨ علامة مميزة، كل واحدة بألوانها.",
    "allWork": "كل مشاريعي على بيهانس",
    "allSub": "كل المشاريع اللي على بروفايلي في بيهانس، من الأحدث. اضغط على أي مشروع لفتحه.",
    "more": "اعرض أكتر",
@@ -2358,13 +2396,14 @@
    "by": "انزل",
    "zainBtn": "افتح موقع التطبيق",
    "zainPlay": "حمّل التطبيق من جوجل بلاي",
-   "close": "إغلاق"
+   "close": "إغلاق",
+   "page": "صفحة المشروع كاملة"
   },
   "es": {
    "view": "Ver el trabajo",
    "hire": "Contrátame",
    "work": "Trabajos seleccionados",
-   "workSub": "Diecisiete marcas, cada una con sus colores.",
+   "workSub": "Dieciocho marcas, cada una con sus colores.",
    "allWork": "Todos los proyectos en Behance",
    "allSub": "Todos los proyectos de mi perfil de Behance, los más nuevos primero.",
    "more": "Ver más",
@@ -2396,7 +2435,8 @@
    "by": "Scroll",
    "zainBtn": "Visitar la web de la app",
    "zainPlay": "Descargar en Google Play",
-   "close": "Cerrar"
+   "close": "Cerrar",
+   "page": "Ver el proyecto completo"
   }
  },
  "banner": {
