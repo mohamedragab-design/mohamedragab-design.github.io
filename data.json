@@ -618,6 +618,13 @@
     "assets/images/orabi-10.webp",
     "assets/images/orabi-11.webp",
     "assets/images/orabi-12.webp"
+   ],
+   "videos": [
+    {
+     "src": "assets/videos/orabi-film.mp4",
+     "poster": "assets/videos/orabi-film.jpg",
+     "title": "ORABI — فيلم تعريفي"
+    }
    ]
   }
  ],
