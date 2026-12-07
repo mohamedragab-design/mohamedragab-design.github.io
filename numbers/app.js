@@ -21,9 +21,11 @@ let cvName='';
 function sendApp(){
  const cur=window.__cur||{};const to=(cur.c&&cur.c.mail)||'';const body=$('#mtx').value;
  const lg=applyLang(cur.country);const subj=(lg==='en'?`Application: ${cur.title||''} - Mohamed Ragab`:`تقديم على وظيفة ${cur.title||''} - محمد رجب`);
- recordApp({t:Date.now(),company:cur.company||$('#mco').value,title:cur.title||$('#mro').value,to,method:(window.NApp&&window.NApp.pickSend)?'app':'web'});
+ recordApp({t:Date.now(),company:cur.company||$('#mco').value,title:cur.title||$('#mro').value,to,method:(window.NApp&&(window.NApp.shareCv||window.NApp.pickSend))?'app':'web'});
+ if(window.NApp&&window.NApp.shareCv){window.NApp.shareCv(to,subj,body);$('#mst').textContent='الرسالة والـ CV جاهزين في تطبيق الميل: اضغط إرسال هناك.';return}
  if(window.NApp&&window.NApp.pickSend){window.NApp.pickSend(to,subj,body);$('#mst').textContent='اختار ملف الـ CV من اللي هيظهر، وبعدها تطبيق الميل هيفتح بالرسالة والملف جواه.';return}
- location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+ const dl=document.createElement('a');dl.href=CVPDF;dl.download='Mohamed-Ragab-CV.pdf';document.body.appendChild(dl);dl.click();dl.remove();
+ setTimeout(()=>{location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body)},600);
  $('#mst').textContent=cvName?('فتحنا تطبيق الميل. ضيف الملف اللي اخترته ('+cvName+') وابعت.'):'فتحنا تطبيق الميل. ضيف الـ CV من جهازك وابعت.';
 }
 
@@ -47,9 +49,10 @@ Promise.all([fetch('data/business.json').then(r=>r.json()),fetch('data/wanted.js
  ['jc','jq'].forEach(i=>$('#'+i).oninput=rJobs);rJobs();['wc','wq'].forEach(i=>$('#'+i).oninput=rWanted);['bc','bf','bg','bs'].forEach(i=>$('#'+i).oninput=rBiz);['sq','sc'].forEach(i=>$('#'+i).oninput=()=>{ALL=false;rSearch()});$('#sall').onclick=()=>{ALL=true;$('#sq').value='';rSearch()};rWanted();rBiz()});
 
 const SITE='https://mohamedragab-design.github.io/';
+const CVPDF='https://mohamedragab-design.github.io/numbers/cv/Mohamed-Ragab-CV-821a5c3c.pdf',CVDOCX='https://mohamedragab-design.github.io/numbers/cv/Mohamed-Ragab-CV-821a5c3c.docx';
 function msgText(co,role,lg){const c=(co||'').trim(),r=(role||'').trim();
- if(lg==='en')return `Hello${c?' '+c+' team':''},\n\n`+(r?`I saw your opening for ${r}${c?' at '+c:''} and wanted to reach out directly. `:`I am looking for companies that may need design help${c?' and came across '+c:''}. `)+`I'm Mohamed Ragab, a graphic designer. I work on logos and branding, social media page management and design, and video editing.\n\nMy work: ${SITE}\n\nIf it helps, I can send a few samples that fit your field. Thank you for your time.\n\nMohamed Ragab`;
- return `السلام عليكم${c?' فريق '+c:''}،\n\n`+(r?`شفت إعلانكم عن وظيفة ${r}${c?' في '+c:''} وحبيت أتواصل معاكم مباشرة. `:`بدوّر على شركات ممكن تحتاج مصمم${c?' وقابلت '+c:''}. `)+`أنا محمد رجب، مصمم جرافيك. شغلي في تصميم اللوجو والهوية البصرية، وإدارة وتصميم صفحات السوشيال ميديا، ومونتاج الفيديو.\n\nأعمالي: ${SITE}\n\nلو مناسب، أبعتلكم كام نموذج قريب من مجالكم. شكراً لوقتكم.\n\nمحمد رجب`}
+ if(lg==='en')return `Hello${c?' '+c+' team':''},\n\n`+(r?`I saw your opening for ${r}${c?' at '+c:''} and wanted to reach out directly. `:`I am looking for companies that may need design help${c?' and came across '+c:''}. `)+`I'm Mohamed Ragab, a graphic designer. I work on logos and branding, social media page management and design, and video editing.\n\nMy work: ${SITE}\nCV: ${CVPDF}\n\nIf it helps, I can send a few samples that fit your field. Thank you for your time.\n\nMohamed Ragab`;
+ return `السلام عليكم${c?' فريق '+c:''}،\n\n`+(r?`شفت إعلانكم عن وظيفة ${r}${c?' في '+c:''} وحبيت أتواصل معاكم مباشرة. `:`بدوّر على شركات ممكن تحتاج مصمم${c?' وقابلت '+c:''}. `)+`أنا محمد رجب، مصمم جرافيك. شغلي في تصميم اللوجو والهوية البصرية، وإدارة وتصميم صفحات السوشيال ميديا، ومونتاج الفيديو.\n\nأعمالي: ${SITE}\nالسيرة الذاتية: ${CVPDF}\n\nلو مناسب، أبعتلكم كام نموذج قريب من مجالكم. شكراً لوقتكم.\n\nمحمد رجب`}
 let edited=false;
 function rMsg(force){if(edited&&!force)return;$('#mtx').value=msgText($('#mco').value,$('#mro').value,$('#mlg').value);edited=false;updSend()}
 function updSend(){const n=($('#mwa').value||'').replace(/\D/g,'');const t=encodeURIComponent($('#mtx').value);$('#msd').href=(n?`https://wa.me/${n}`:'https://wa.me/')+`?text=${t}`;$('#mnt').textContent=n?'هيفتح واتساب على رقم الشركة والرسالة جاهزة.':'من غير رقم، واتساب هيفتح ويخليك تختار الشخص. الرسالة جاهزة. الرسالة قابلة للتعديل قبل الإرسال.'}

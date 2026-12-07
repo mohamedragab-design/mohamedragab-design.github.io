@@ -11,6 +11,12 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.JavascriptInterface;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import android.webkit.WebViewClient;
 
 import android.widget.FrameLayout;
@@ -18,7 +24,8 @@ import android.widget.TextView;
 
 public class MainActivity extends Activity {
     static final String HOME = "https://mohamedragab-design.github.io/numbers/";
-    static final String VERSION_LABEL = "v1.4 (5)";
+    static final String VERSION_LABEL = "v1.5 (6)";
+    static final String CV_URL = "https://mohamedragab-design.github.io/numbers/cv/Mohamed-Ragab-CV-821a5c3c.pdf";
     static final int REQ_PICK = 41;
     String pTo = "", pSubj = "", pBody = "";
     WebView web;
@@ -34,7 +41,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " NumbersFinder/1.4");
+        s.setUserAgentString(s.getUserAgentString() + " NumbersFinder/1.5");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -58,6 +65,47 @@ public class MainActivity extends Activity {
     public class Bridge {
         @JavascriptInterface
         public void pickSend(String to, String subject, String body) { pickSendNow(to, subject, body); }
+
+        @JavascriptInterface
+        public void shareCv(String to, String subject, String body) { shareCvNow(to, subject, body); }
+    }
+
+    /** Sends the hosted CV straight into the mail app as the attachment. */
+    void shareCvNow(final String to, final String subject, final String body) {
+        final File f = CvProvider.cvFile(this);
+        if (f.exists() && f.length() > 1000) { sendWithCv(to, subject, body); return; }
+        new Thread(new Runnable() {
+            public void run() {
+                boolean ok = false;
+                try {
+                    HttpURLConnection c = (HttpURLConnection) new URL(CV_URL).openConnection();
+                    c.setConnectTimeout(15000); c.setReadTimeout(25000); c.setInstanceFollowRedirects(true);
+                    InputStream in = c.getInputStream();
+                    FileOutputStream o = new FileOutputStream(f);
+                    byte[] buf = new byte[8192]; int n;
+                    while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
+                    o.close(); in.close();
+                    ok = f.length() > 1000;
+                } catch (Exception e) { ok = false; }
+                final boolean good = ok;
+                runOnUiThread(new Runnable() { public void run() {
+                    if (good) sendWithCv(to, subject, body); else mailOnly(to, subject, body);
+                }});
+            }
+        }).start();
+    }
+
+    void sendWithCv(String to, String subject, String body) {
+        Uri cu = Uri.parse("content://com.mohamedragab.numbersfinder.cv/cv.pdf");
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType("application/pdf");
+        i.putExtra(Intent.EXTRA_STREAM, cu);
+        i.putExtra(Intent.EXTRA_SUBJECT, subject);
+        i.putExtra(Intent.EXTRA_TEXT, body);
+        if (to != null && to.length() > 0) i.putExtra(Intent.EXTRA_EMAIL, new String[]{to});
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try { startActivity(Intent.createChooser(i, "Send application")); }
+        catch (Exception e) { mailOnly(to, subject, body); }
     }
 
     void pickSendNow(String to, String subject, String body) {
