@@ -45,9 +45,10 @@ function jCard(r){const c=r.c||{};const has=c.wa||c.fb||c.ig||c.tel||c.mail;
  ${has?`<div class="meta">تواصل منشور على موقع الشركة نفسه</div>`:`<div class="nodirect">مفيش تواصل مباشر منشور: استخدم رابط التقديم.</div>`}
  <div class="acts">${c.wa?`<a class="g" href="https://wa.me/${esc(c.wa)}">واتساب</a>`:''}${c.fb?`<a target="_blank" rel="noopener" data-in href="${esc(c.fb)}">فيسبوك</a>`:''}${c.ig?`<a target="_blank" rel="noopener" data-in href="${esc(c.ig)}">انستجرام</a>`:''}${c.tel?`<a href="tel:${esc(c.tel)}">اتصال</a>`:''}${c.mail?`<a href="mailto:${esc(c.mail)}">إيميل</a>`:''}<a class="g" target="_blank" rel="noopener" href="${esc(r.url)}">قدّم على الموقع</a><button data-msg="${r.__i}">رسالة جاهزة</button><button data-app="${r.__i}">${appliedSet().has(r.url)?'✓ قدّمت عليه':'علّم كـ قدّمت'}</button>${c.mail?`<a href="${mailto(r,c.mail)}">إيميل تقديم</a>`:``}${r.company_site?`<a target="_blank" rel="noopener" data-in href="${esc(r.company_site)}">موقع الشركة</a>`:''}</div></div>`}
 function jFilter(){const c=$('#jc').value,q=$('#jq').value.trim().toLowerCase();return J.filter(r=>(!c||r.country===c)&&(!q||(q==='@dev'?isDev(r.title):q==='ai'?/\bai\b|artificial/i.test(r.title):(r.title+' '+r.company).toLowerCase().includes(q))))}
-let shown=120,onlyApplied=false;
-function jList(){const l=jFilter().filter(r=>!onlyApplied||appliedSet().has(r.url));
- return [...l].sort((a,b)=>(b.posted||'').localeCompare(a.posted||''));}
+let shown=120,onlyApplied=false,devOnly=false;
+function jList(){const l=jFilter().filter(r=>(!onlyApplied||appliedSet().has(r.url))&&(!devOnly||isDev(r.title)));
+ const ts=r=>{const t=Date.parse(r.posted||'');return isNaN(t)?0:t};
+ return [...l].sort((a,b)=>ts(b)-ts(a));}
 function drawJobs(){
  const l=window.__L||[],part=l.slice(0,shown);
  $('#jl').innerHTML=part.map(jCard).join('')||'<p class="note">مفيش نتائج.</p>';
@@ -56,11 +57,11 @@ function drawJobs(){
 function rJobs(){
  const all=jList();window.__L=all;all.forEach((r,i)=>r.__i=i);
  const by={};all.forEach(r=>by[r.source]=(by[r.source]||0)+1);const wc=all.filter(r=>r.c&&Object.keys(r.c).length).length;
- $('#jn').textContent=`${all.length} إعلان وظيفة (${wc} منهم عليهم تواصل منشور على موقع الشركة)${onlyApplied?' - اللي علّمته كـ قدّمت بس':''}. الأحدث أولاً بين اللي تاريخه ظاهر. التحديث: ${JG||'…'}`;
+ $('#jn').textContent=`${all.length} إعلان وظيفة (${wc} منهم عليهم تواصل منشور على موقع الشركة)${onlyApplied?' - اللي علّمته كـ قدّمت بس':''}${devOnly?' - تطبيقات ومواقع بس':''}. الأحدث أولاً بين اللي تاريخه ظاهر. التحديث: ${JG||'…'}`;
  $('#js').textContent='حسب المصدر: '+(e=>e.slice(0,8).map(([k,v])=>k+' '+v).join(' · ')+(e.length>8?' · مواقع أخرى '+e.slice(8).reduce((s,x)=>s+x[1],0)+' (من '+(e.length-8)+' موقع)':''))(Object.entries(by).sort((a,b)=>b[1]-a[1]))+'. النتائج من بحث الويب العام ومن واجهات التوظيف العامة (Workable, Greenhouse, Lever, Ashby, SmartRecruiters, LinkedIn)، مش من جوجل نفسه ومش عدد مفتوح.';
  shown=120;drawJobs();
 }
-document.querySelectorAll('.chips .chip').forEach(b=>b.onclick=()=>{if(b.dataset.q==='@applied'){onlyApplied=!onlyApplied;b.classList.toggle('on',onlyApplied);rJobs();return}$('#jq').value=b.dataset.q;rJobs()});
+document.querySelectorAll('.chips .chip').forEach(b=>b.onclick=()=>{const q=b.dataset.q||'';if(q.charAt(0)==='@'){if(q==='@applied'){onlyApplied=!onlyApplied;b.classList.toggle('on',onlyApplied)}else if(q==='@dev'){devOnly=!devOnly;b.classList.toggle('on',devOnly)}rJobs();return}$('#jq').value=q;rJobs()});
 document.addEventListener('click',e=>{const m=e.target.closest('#jmore');if(m){shown+=120;drawJobs();return}
  const ap=e.target.closest('[data-app]');if(ap){const r=window.__L[+ap.dataset.app];if(r){toggleApplied(r.url);drawJobs()}return}
  const cp=e.target.closest('[data-copy]');if(cp){const v=cp.dataset.copy;if(navigator.clipboard)navigator.clipboard.writeText(v);toast('اتنسخ: '+v)}});
