@@ -21,58 +21,22 @@ from datetime import datetime, timezone
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
                     '(KHTML, like Gecko) Chrome/124.0 Safari/537.36'}
 
-COUNTRIES = [
-    (r'egypt|cairo|alexandria|giza|مصر', 'EG'),
-    (r'saudi|riyadh|jeddah|dammam|السعودية', 'SA'),
-    (r'emirates|dubai|abu dhabi|sharjah|uae|الإمارات', 'AE'),
-    (r'kuwait|الكويت', 'KW'),
-    (r'qatar|doha|قطر', 'QA'),
-    (r'bahrain|manama|البحرين', 'BH'),
-    (r'\boman\b|muscat|عمان', 'OM'),
-    (r'jordan|amman', 'JO'),
-    (r'morocco|casablanca|rabat', 'MA'),
-    (r'united states|usa|u\.s\.|\bus\b|new york|san francisco|austin|seattle|boston|chicago|los angeles|miami|denver|atlanta', 'US'),
-    (r'canada|toronto|vancouver|montreal', 'CA'),
-    (r'united kingdom|\buk\b|london|manchester|edinburgh', 'GB'),
-    (r'germany|deutschland|berlin|munich|hamburg|frankfurt|köln|cologne', 'DE'),
-    (r'france|paris|lyon', 'FR'),
-    (r'netherlands|amsterdam|rotterdam', 'NL'),
-    (r'spain|madrid|barcelona', 'ES'),
-    (r'italy|milan|rome', 'IT'),
-    (r'portugal|lisbon|porto', 'PT'),
-    (r'poland|warsaw|krakow', 'PL'),
-    (r'ireland|dublin', 'IE'),
-    (r'sweden|stockholm', 'SE'),
-    (r'switzerland|zurich|geneva', 'CH'),
-    (r'austria|vienna', 'AT'),
-    (r'belgium|brussels', 'BE'),
-    (r'turkey|istanbul|ankara', 'TR'),
-    (r'india|bangalore|bengaluru|mumbai|delhi|hyderabad|pune|chennai', 'IN'),
-    (r'singapore', 'SG'),
-    (r'indonesia|jakarta', 'ID'),
-    (r'philippines|manila', 'PH'),
-    (r'malaysia|kuala lumpur', 'MY'),
-    (r'vietnam|hanoi|ho chi minh', 'VN'),
-    (r'japan|tokyo', 'JP'),
-    (r'pakistan|karachi|lahore|islamabad', 'PK'),
-    (r'australia|sydney|melbourne', 'AU'),
-    (r'brazil|sao paulo|são paulo', 'BR'),
-    (r'mexico|mexico city', 'MX'),
-    (r'argentina|buenos aires', 'AR'),
-    (r'south africa|cape town|johannesburg', 'ZA'),
-    (r'nigeria|lagos', 'NG'),
-    (r'kenya|nairobi', 'KE'),
-]
+import geoloc as G
 
-REGIONS = [
-    ('مصر', r'egypt|cairo|alexandria|giza'),
-    ('الخليج', r'saudi|riyadh|jeddah|uae|dubai|abu dhabi|qatar|doha|kuwait|bahrain|manama|oman|muscat|jordan|amman|lebanon|beirut'),
-    ('أوروبا', r'united kingdom|london|germany|berlin|munich|hamburg|france|paris|netherlands|amsterdam|spain|madrid|barcelona|italy|milan|portugal|lisbon|poland|warsaw|ireland|dublin|sweden|stockholm|switzerland|zurich|austria|vienna|belgium|brussels|denmark|copenhagen|norway|oslo|finland|helsinki|czech|prague|greece|athens|romania|bucharest|estonia|tallinn|lithuania|vilnius|latvia|riga|cyprus|malta|turkey|istanbul|europe|emea'),
-    ('أمريكا', r'united states|usa|u\.s\.|canada|toronto|new york|san francisco|austin|seattle|boston|chicago|los angeles|miami|denver|atlanta|brazil|mexico|argentina|colombia|chile|latam|americas'),
-    ('آسيا وأفريقيا', r'india|singapore|indonesia|jakarta|philippines|manila|malaysia|vietnam|thailand|bangkok|japan|tokyo|china|hong kong|taiwan|pakistan|karachi|lahore|bangladesh|dhaka|sri lanka|australia|sydney|melbourne|new zealand|south africa|nigeria|kenya|nairobi'),
-]
-REMOTE_WORDS = ('remote', 'anywhere', 'worldwide', 'global', 'distributed', 'work from home',
-                'home-based', 'home based', 'hybrid', 'emea', 'mena', 'apac')
+REMOTE_WORDS = G.REMOTE_WORDS
+
+
+def country_code(loc):
+    return G.parse(loc)[0] or 'OTHER'
+
+
+def region_of(loc):
+    return G.parse(loc)[1]
+
+
+def is_remote(loc):
+    t = (loc or '').lower()
+    return any(w in t for w in G.REMOTE_WORDS)
 
 
 def get_json(url, timeout=30, tries=2):
@@ -115,27 +79,6 @@ def iso_date(v):
         return email.utils.parsedate_to_datetime(s).strftime('%Y-%m-%d')
     except Exception:
         return ''
-
-
-def country_code(loc):
-    t = (loc or '').lower()
-    for pat, code in COUNTRIES:
-        if re.search(pat, t):
-            return code
-    return 'REMOTE' if any(w in t for w in REMOTE_WORDS) else 'OTHER'
-
-
-def region_of(loc):
-    t = (loc or '').lower()
-    for name, pat in REGIONS:
-        if re.search(pat, t):
-            return name
-    return 'عن بعد' if any(w in t for w in REMOTE_WORDS) else 'أخرى'
-
-
-def is_remote(loc):
-    t = (loc or '').lower()
-    return any(w in t for w in REMOTE_WORDS)
 
 
 def level_of(title):
