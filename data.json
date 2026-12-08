@@ -64,572 +64,8 @@
  },
  "projects": [
   {
-   "id": "illuminator",
-   "en": "The Illuminator",
-   "ar": "مؤسسة المنير للمحاماة",
-   "sector": {
-    "en": "Law firm branding & social design",
-    "ar": "هوية لمكتب محاماة وتصميمات سوشيال"
-   },
-   "desc": {
-    "en": "A social media set for Al Mounir law firm: logo-led covers for Facebook and Instagram built around trust and detail. Arabic typography, deep green and gold, cinematic office photography, with a clear call to consult.",
-    "ar": "سِت تصميمات سوشيال لمؤسسة المنير للمحاماة والاستشارات القانونية: أغلفة للفيسبوك والإنستجرام مبنية على الثقة والتفاصيل. خط عربي واضح، أخضر غامق وذهبي، وصور مكتبية سينمائية، مع دعوة صريحة للاستشارة."
-   },
-   "tags": [
-    "Social Media",
-    "Branding"
-   ],
-   "accent": "#c8a44d",
-   "bg": "#0b1411",
-   "ink": "#f4ecdc",
-   "behance": "https://www.behance.net/gallery/259176929/The-Illuminator",
-   "images": [
-    "assets/images/illuminator-1.jpg",
-    "assets/images/illuminator-2.jpg",
-    "assets/images/illuminator-3.jpg"
-   ],
-   "num": "01"
-  },
-  {
-   "id": "ytg",
-   "en": "YTG",
-   "ar": "يوسف التلاوي جروب",
-   "sector": {
-    "en": "Marble & agricultural export, ad films",
-    "ar": "تصدير رخام ومحاصيل زراعية، أفلام إعلانية"
-   },
-   "desc": {
-    "en": "Two export ad films for Youssef Alteley Group: one for marble and stone, one for crops. Logo-led, cinematic and built for international buyers.",
-    "ar": "فيلمين إعلانيين لمجموعة يوسف التلاوي للتصدير: واحد للرخام والأحجار وواحد للمحاصيل. اللوجو حاضر في الفيديو بشكل سينمائي موجّه للمشترين في الخارج."
-   },
-   "tags": [
-    "Video Ad",
-    "Branding"
-   ],
-   "accent": "#c9b79c",
-   "bg": "#12100d",
-   "ink": "#f5efe4",
-   "behance": "https://www.behance.net/gallery/259142599/YTG-Youssef-Alteley-Group-Export-Ad-Films",
-   "images": [
-    "assets/images/ytg-1.webp"
-   ],
-   "videos": [
-    {
-     "src": "assets/videos/ytg-stones.mp4",
-     "poster": "assets/videos/ytg-stones.jpg",
-     "title": "Marble & Stone"
-    },
-    {
-     "src": "assets/videos/ytg-crops.mp4",
-     "poster": "assets/videos/ytg-crops.jpg",
-     "title": "Crops"
-    }
-   ],
-   "num": "02"
-  },
-  {
-   "id": "shamis",
-   "en": "SHAMIS",
-   "ar": "شميس جروب",
-   "sector": {
-    "en": "Mobile phones & accessories, video ad",
-    "ar": "موبايلات وإكسسوارات، فيلم إعلاني"
-   },
-   "desc": {
-    "en": "A video ad for SHAMIS Group, built around the shop, the products and a clear call to visit.",
-    "ar": "فيلم إعلاني لشميس جروب عن المحل والمنتجات ودعوة واضحة للزيارة."
-   },
-   "tags": [
-    "Video Ad",
-    "Branding"
-   ],
-   "accent": "#4da3ff",
-   "bg": "#0a111d",
-   "ink": "#eef4ff",
-   "behance": "https://www.behance.net/gallery/259141989/SHAMIS-Mobile-Phones-Accessories-Video-Ad",
-   "images": [
-    "assets/images/shamis-1.webp"
-   ],
-   "videos": [
-    {
-     "src": "assets/videos/shamis-film.mp4",
-     "poster": "assets/videos/shamis-film.jpg",
-     "title": "SHAMIS"
-    }
-   ],
-   "num": "03"
-  },
-  {
-   "id": "mrshady",
-   "en": "MR SHADY",
-   "ar": "مستر شادي",
-   "sector": {
-    "en": "Automotive glass, Cairo, video ad",
-    "ar": "زجاج سيارات في القاهرة، فيلم إعلاني"
-   },
-   "desc": {
-    "en": "A video ad for MR SHADY Automotive Glass: workshop, logo and identity in one short film.",
-    "ar": "فيلم إعلاني لمستر شادي لزجاج السيارات: الورشة واللوجو والهوية في فيلم قصير."
-   },
-   "tags": [
-    "Video Ad",
-    "Branding"
-   ],
-   "accent": "#5ec2ff",
-   "bg": "#0a0f14",
-   "ink": "#eaf6ff",
-   "behance": "https://www.behance.net/gallery/259142231/MR-SHADY-Automotive-Glass-Video-Ad",
-   "images": [
-    "assets/images/mrshady-1.webp"
-   ],
-   "videos": [
-    {
-     "src": "assets/videos/mrshady-film.mp4",
-     "poster": "assets/videos/mrshady-film.jpg",
-     "title": "MR SHADY"
-    }
-   ],
-   "num": "04"
-  },
-  {
-   "id": "ekhwa",
-   "en": "EL-EKHWA",
-   "ar": "مؤسسة الأخوة",
-   "sector": {
-    "en": "Electrical & power infrastructure, video ad",
-    "ar": "أعمال كهربائية وبنية تحتية للطاقة، فيلم إعلاني"
-   },
-   "desc": {
-    "en": "A 60-second film for EL-EKHWA Electrical Services following the path of power from the grid to the home.",
-    "ar": "فيلم دقيقة لمؤسسة الأخوة للأعمال الكهربائية عن رحلة الطاقة من المنظومة لحد البيت."
-   },
-   "tags": [
-    "Video Ad",
-    "Branding"
-   ],
-   "accent": "#ffc83d",
-   "bg": "#0d0c08",
-   "ink": "#fff6dc",
-   "behance": "https://www.behance.net/gallery/259142331/EL-EKHWA-Electrical-Power-Infrastructure-Video-Ad",
-   "images": [
-    "assets/images/ekhwa-1.webp"
-   ],
-   "videos": [
-    {
-     "src": "assets/videos/ekhwa-film.mp4",
-     "poster": "assets/videos/ekhwa-film.jpg",
-     "title": "EL-EKHWA"
-    }
-   ],
-   "num": "05"
-  },
-  {
-   "id": "siraj",
-   "num": "06",
-   "en": "Al-Siraj",
-   "ar": "السراج",
-   "sector": {
-    "en": "Contracting & general supply",
-    "ar": "مقاولات وتوريدات عامة وتشطيبات"
-   },
-   "desc": {
-    "en": "A brand mark built from layered architecture and a bronze finish, made to feel solid, trusted and built to last.",
-    "ar": "علامة مبنية من طبقات معمارية بلمسة برونزية، تعطي إحساس الثبات والثقة والجودة."
-   },
-   "tags": [
-    "Branding",
-    "Logo"
-   ],
-   "accent": "#c89b5a",
-   "bg": "#17120c",
-   "ink": "#f6ecdc",
-   "behance": "https://www.behance.net/gallery/258837573/Al-Siraj",
-   "images": [
-    "assets/images/siraj-1.webp",
-    "assets/images/siraj-2.webp",
-    "assets/images/siraj-3.webp",
-    "assets/images/siraj-4.webp",
-    "assets/images/siraj-5.webp",
-    "assets/images/siraj-6.webp"
-   ]
-  },
-  {
-   "id": "legend",
-   "num": "07",
-   "en": "Al-Ostora",
-   "ar": "الأسطورة",
-   "sector": {
-    "en": "Digital transformation",
-    "ar": "التحول الرقمي"
-   },
-   "desc": {
-    "en": "A hexagon emblem with a circuit-board core in emerald and gold, written to say technology with heritage.",
-    "ar": "شعار سداسي بقلب دوائر إلكترونية بالأخضر والذهبي، يجمع بين التقنية والأصالة."
-   },
-   "tags": [
-    "Branding",
-    "Tech"
-   ],
-   "accent": "#34d27a",
-   "bg": "#07140f",
-   "ink": "#e9fbf1",
-   "behance": "https://www.behance.net/gallery/258837437/The-Legend-IT-Teacher",
-   "images": [
-    "assets/images/legend-1.webp",
-    "assets/images/legend-2.webp",
-    "assets/images/legend-3.webp",
-    "assets/images/legend-4.webp",
-    "assets/images/legend-5.webp",
-    "assets/images/legend-6.webp"
-   ]
-  },
-  {
-   "id": "nine9",
-   "num": "08",
-   "en": "NINE",
-   "ar": "ناين",
-   "sector": {
-    "en": "Industrial & urban development",
-    "ar": "للتنمية الصناعية والعمرانية"
-   },
-   "desc": {
-    "en": "A bold number nine that becomes a skyline, in deep navy with crisp chrome edges.",
-    "ar": "رقم تسعة قوي يتحول إلى أفق مدينة، بالكحلي العميق وحواف معدنية حادة."
-   },
-   "tags": [
-    "Branding",
-    "Logo"
-   ],
-   "accent": "#6f95ff",
-   "bg": "#0a1020",
-   "ink": "#eaf0ff",
-   "behance": "https://www.behance.net/gallery/258834483/NINE-9",
-   "images": [
-    "assets/images/nine9-1.webp",
-    "assets/images/nine9-2.webp",
-    "assets/images/nine9-3.webp",
-    "assets/images/nine9-4.webp",
-    "assets/images/nine9-5.webp",
-    "assets/images/nine9-6.webp"
-   ]
-  },
-  {
-   "id": "hadidy",
-   "num": "09",
-   "en": "Al Hadidy",
-   "ar": "عقارات الحديدي",
-   "sector": {
-    "en": "Real estate",
-    "ar": "عقارات"
-   },
-   "desc": {
-    "en": "A tower with a golden window and a soft orbit line. Clean, premium, easy to place on any sign.",
-    "ar": "برج بنافذة ذهبية وخط مداري ناعم، نظيف وفخم ويصلح لأي لافتة."
-   },
-   "tags": [
-    "Branding",
-    "Real estate"
-   ],
-   "accent": "#d1a64a",
-   "bg": "#101113",
-   "ink": "#f4f1e8",
-   "behance": "https://www.behance.net/gallery/258648643/AL-HADIDY",
-   "images": [
-    "assets/images/hadidy-1.webp",
-    "assets/images/hadidy-2.webp",
-    "assets/images/hadidy-3.webp",
-    "assets/images/hadidy-4.webp",
-    "assets/images/hadidy-5.webp",
-    "assets/images/hadidy-6.webp"
-   ]
-  },
-  {
-   "id": "alittihad",
-   "num": "10",
-   "en": "Al Ittihad",
-   "ar": "الاتحاد",
-   "sector": {
-    "en": "International motors",
-    "ar": "للسيارات الدولية"
-   },
-   "desc": {
-    "en": "Chrome wings rising from a road. Speed, trust and a silver finish on a night-black ground.",
-    "ar": "أجنحة كروم تخرج من طريق، سرعة وثقة وفضي على أرضية سوداء."
-   },
-   "tags": [
-    "Branding",
-    "Automotive"
-   ],
-   "accent": "#d2d8e2",
-   "bg": "#08090c",
-   "ink": "#f2f4f8",
-   "behance": "https://www.behance.net/gallery/258648455/ALITTHAD",
-   "images": [
-    "assets/images/alittihad-1.webp",
-    "assets/images/alittihad-2.webp",
-    "assets/images/alittihad-3.webp",
-    "assets/images/alittihad-4.webp",
-    "assets/images/alittihad-5.webp",
-    "assets/images/alittihad-6.webp"
-   ]
-  },
-  {
-   "id": "israa",
-   "num": "11",
-   "en": "Al-Israa",
-   "ar": "مصنع الإسراء",
-   "sector": {
-    "en": "Mosque rug factory",
-    "ar": "لحصير المساجد"
-   },
-   "desc": {
-    "en": "A shield and an unrolling green carpet, a mark that reads craft and calm at once.",
-    "ar": "درع وسجادة خضراء تنفرد، علامة تجمع الحرفة والسكينة."
-   },
-   "tags": [
-    "Branding",
-    "Packaging"
-   ],
-   "accent": "#52b872",
-   "bg": "#0b1510",
-   "ink": "#eaf5ee",
-   "behance": "https://www.behance.net/gallery/258648229/Al-Israa-Mosque-Rug-Brand",
-   "images": [
-    "assets/images/israa-1.webp",
-    "assets/images/israa-2.webp",
-    "assets/images/israa-3.webp",
-    "assets/images/israa-4.webp",
-    "assets/images/israa-5.webp",
-    "assets/images/israa-6.webp"
-   ]
-  },
-  {
-   "id": "elgehiny",
-   "num": "12",
-   "en": "El-Gehiny Paints",
-   "ar": "حازم الجهيني للدهانات",
-   "sector": {
-    "en": "Paints trade & distribution, since 1980",
-    "ar": "لتجارة وتوزيع الدهانات، منذ 1980"
-   },
-   "desc": {
-    "en": "A gold house-frame badge with a paintbrush in the lettering, on navy. Heritage with a trade tool in it.",
-    "ar": "شارة ذهبية على شكل بيت مع فرشاة داخل الحروف، على خلفية كحلية."
-   },
-   "tags": [
-    "Branding",
-    "Badge"
-   ],
-   "accent": "#e0b457",
-   "bg": "#0b1626",
-   "ink": "#fbf1da",
-   "behance": "https://www.behance.net/gallery/258648101/ELGEHINY-FOR-PAINTS",
-   "images": [
-    "assets/images/elgehiny-1.webp",
-    "assets/images/elgehiny-2.webp",
-    "assets/images/elgehiny-3.webp",
-    "assets/images/elgehiny-4.webp",
-    "assets/images/elgehiny-5.webp",
-    "assets/images/elgehiny-6.webp"
-   ]
-  },
-  {
-   "id": "ofoq",
-   "num": "13",
-   "en": "OFOQ",
-   "ar": "أفق",
-   "sector": {
-    "en": "Skyline identity",
-    "ar": "هوية أفق المدينة"
-   },
-   "desc": {
-    "en": "Geometric towers in champagne gold, an Arabic wordmark with room to breathe.",
-    "ar": "أبراج هندسية بالذهبي الشامبانيا، وكتابة عربية بمساحة واسعة."
-   },
-   "tags": [
-    "Branding",
-    "Logo"
-   ],
-   "accent": "#cdb083",
-   "bg": "#100f0d",
-   "ink": "#f5eee1",
-   "behance": "https://www.behance.net/gallery/258647959/OFOQ",
-   "images": [
-    "assets/images/ofoq-1.webp",
-    "assets/images/ofoq-2.webp",
-    "assets/images/ofoq-3.webp",
-    "assets/images/ofoq-4.webp",
-    "assets/images/ofoq-5.webp",
-    "assets/images/ofoq-6.webp"
-   ]
-  },
-  {
-   "id": "rasmy",
-   "num": "14",
-   "en": "Rasmy Group",
-   "ar": "رسمي جروب",
-   "sector": {
-    "en": "Electrical industries & modern technology",
-    "ar": "للصناعات الكهربائية والتكنولوجيا الحديثة"
-   },
-   "desc": {
-    "en": "RS monogram wrapped in a gold orbit with a lightning bolt. Industrial and energetic.",
-    "ar": "مونوجرام RS داخل مدار ذهبي مع برق، صناعي ومليان طاقة."
-   },
-   "tags": [
-    "Branding",
-    "Industrial"
-   ],
-   "accent": "#f0b400",
-   "bg": "#0d0c08",
-   "ink": "#fff7dc",
-   "behance": "https://www.behance.net/gallery/258647841/RASMY-GROUP",
-   "images": [
-    "assets/images/rasmy-1.webp",
-    "assets/images/rasmy-2.webp",
-    "assets/images/rasmy-3.webp",
-    "assets/images/rasmy-4.webp",
-    "assets/images/rasmy-5.webp",
-    "assets/images/rasmy-6.webp"
-   ]
-  },
-  {
-   "id": "abosanad",
-   "num": "15",
-   "en": "Abo Sanad",
-   "ar": "أبو سند",
-   "sector": {
-    "en": "Iron, hardware & trade",
-    "ar": "للحدايد والتجارة"
-   },
-   "desc": {
-    "en": "A crowned wrench badge in red chrome. Loud, friendly and made for a shop sign.",
-    "ar": "شارة بمفاتيح وتاج بالأحمر الكروم، قوية وودودة ومناسبة للافتة المحل."
-   },
-   "tags": [
-    "Branding",
-    "Badge"
-   ],
-   "accent": "#ff4146",
-   "bg": "#161012",
-   "ink": "#fff0ef",
-   "behance": "https://www.behance.net/gallery/258647075/Abo-Sanad",
-   "images": [
-    "assets/images/abosanad-1.webp",
-    "assets/images/abosanad-2.webp",
-    "assets/images/abosanad-3.webp",
-    "assets/images/abosanad-4.webp",
-    "assets/images/abosanad-5.webp",
-    "assets/images/abosanad-6.webp"
-   ]
-  },
-  {
-   "id": "mazaya",
-   "num": "16",
-   "en": "Mazaya",
-   "ar": "مزايا",
-   "sector": {
-    "en": "Import & export",
-    "ar": "للاستيراد والتصدير"
-   },
-   "desc": {
-    "en": "Two interlocked letters, M and Z, in brushed platinum and gold on dark stone.",
-    "ar": "حرفان M وZ متداخلان بالبلاتيني والذهبي على حجر داكن."
-   },
-   "tags": [
-    "Branding",
-    "Monogram"
-   ],
-   "accent": "#c9bfa4",
-   "bg": "#0e1011",
-   "ink": "#f2efe6",
-   "behance": "https://www.behance.net/gallery/258459329/MAZAYA",
-   "images": [
-    "assets/images/mazaya-1.webp",
-    "assets/images/mazaya-2.webp",
-    "assets/images/mazaya-3.webp",
-    "assets/images/mazaya-4.webp",
-    "assets/images/mazaya-5.webp",
-    "assets/images/mazaya-6.webp"
-   ]
-  },
-  {
-   "id": "tayba",
-   "num": "17",
-   "en": "Tayba Group",
-   "ar": "مجموعة طيبة",
-   "sector": {
-    "en": "Price list system",
-    "ar": "منظومة قوائم الأسعار"
-   },
-   "desc": {
-    "en": "A set of price-list sheets that stay readable at a glance, with green and red status cues.",
-    "ar": "مجموعة قوائم أسعار واضحة من أول نظرة، مع ألوان أخضر وأحمر للحالة."
-   },
-   "tags": [
-    "Graphic design",
-    "Layout"
-   ],
-   "accent": "#3ccf77",
-   "bg": "#0c1118",
-   "ink": "#e8f0f6",
-   "behance": "https://www.behance.net/gallery/257972465/Price-List-Tayba-Group",
-   "images": [
-    "assets/images/tayba-1.webp",
-    "assets/images/tayba-2.webp",
-    "assets/images/tayba-3.webp",
-    "assets/images/tayba-4.webp",
-    "assets/images/tayba-5.webp",
-    "assets/images/tayba-6.webp"
-   ]
-  },
-  {
-   "id": "orabi",
-   "num": "18",
-   "en": "ORABI",
-   "ar": "محمد عرابي للمقاولات العامة",
-   "sector": {
-    "en": "Brand identity & social media for a contracting company",
-    "ar": "هوية بصرية وتصميمات سوشيال لشركة مقاولات"
-   },
-   "desc": {
-    "en": "A brand identity and a 12-post social set for Mohamed Orabi General Contracting (roads and ready-mix concrete, Atfih, Giza). The logo turns the O into a ring road with a tower, a bridge and a tunnel inside it; the posts walk through the actual work, from breaking ground and site grading to construction, road paving and quality control. Navy for trust, teal for movement, one layout system across all twelve.",
-    "ar": "هوية بصرية و12 تصميم سوشيال لشركة محمد عرابي للمقاولات العامة والطرق والخرسانة الجاهزة في اطفيح بالجيزة. الشعار بيحوّل حرف O لطريق دائري وجواه برج وكوبري ونفق، والتصميمات بتحكي الشغل نفسه: من الحفر وتجهيز الموقع، للإنشاءات، للطرق والرصف، لحد الجودة في التنفيذ. أزرق كحلي للثقة وتركواز للحركة، ونظام واحد في الاثناشر تصميم."
-   },
-   "tags": [
-    "Branding",
-    "Social Media",
-    "Logo"
-   ],
-   "accent": "#3ec8d6",
-   "bg": "#0e1c36",
-   "ink": "#eef4f8",
-   "page": "orabi-branding.html",
-   "images": [
-    "assets/images/orabi-1.webp",
-    "assets/images/orabi-2.webp",
-    "assets/images/orabi-3.webp",
-    "assets/images/orabi-4.webp",
-    "assets/images/orabi-5.webp",
-    "assets/images/orabi-6.webp",
-    "assets/images/orabi-7.webp",
-    "assets/images/orabi-8.webp",
-    "assets/images/orabi-9.webp",
-    "assets/images/orabi-10.webp",
-    "assets/images/orabi-11.webp",
-    "assets/images/orabi-12.webp"
-   ],
-   "videos": [
-    {
-     "src": "assets/videos/orabi-film.mp4",
-     "poster": "assets/videos/orabi-film.jpg",
-     "title": "ORABI — فيلم تعريفي"
-    }
-   ]
-  },
-  {
    "id": "alexservice",
-   "num": "19",
+   "num": "01",
    "en": "ALEX SERVICE",
    "ar": "أليكس سيرفس للخدمات — برج العرب",
    "sector": {
@@ -673,6 +109,570 @@
      "poster": "assets/videos/alexservice-film.jpg",
      "title": "ALEX SERVICE"
     }
+   ]
+  },
+  {
+   "id": "orabi",
+   "num": "02",
+   "en": "ORABI",
+   "ar": "محمد عرابي للمقاولات العامة",
+   "sector": {
+    "en": "Brand identity & social media for a contracting company",
+    "ar": "هوية بصرية وتصميمات سوشيال لشركة مقاولات"
+   },
+   "desc": {
+    "en": "A brand identity and a 12-post social set for Mohamed Orabi General Contracting (roads and ready-mix concrete, Atfih, Giza). The logo turns the O into a ring road with a tower, a bridge and a tunnel inside it; the posts walk through the actual work, from breaking ground and site grading to construction, road paving and quality control. Navy for trust, teal for movement, one layout system across all twelve.",
+    "ar": "هوية بصرية و12 تصميم سوشيال لشركة محمد عرابي للمقاولات العامة والطرق والخرسانة الجاهزة في اطفيح بالجيزة. الشعار بيحوّل حرف O لطريق دائري وجواه برج وكوبري ونفق، والتصميمات بتحكي الشغل نفسه: من الحفر وتجهيز الموقع، للإنشاءات، للطرق والرصف، لحد الجودة في التنفيذ. أزرق كحلي للثقة وتركواز للحركة، ونظام واحد في الاثناشر تصميم."
+   },
+   "tags": [
+    "Branding",
+    "Social Media",
+    "Logo"
+   ],
+   "accent": "#3ec8d6",
+   "bg": "#0e1c36",
+   "ink": "#eef4f8",
+   "page": "orabi-branding.html",
+   "images": [
+    "assets/images/orabi-1.webp",
+    "assets/images/orabi-2.webp",
+    "assets/images/orabi-3.webp",
+    "assets/images/orabi-4.webp",
+    "assets/images/orabi-5.webp",
+    "assets/images/orabi-6.webp",
+    "assets/images/orabi-7.webp",
+    "assets/images/orabi-8.webp",
+    "assets/images/orabi-9.webp",
+    "assets/images/orabi-10.webp",
+    "assets/images/orabi-11.webp",
+    "assets/images/orabi-12.webp"
+   ],
+   "videos": [
+    {
+     "src": "assets/videos/orabi-film.mp4",
+     "poster": "assets/videos/orabi-film.jpg",
+     "title": "ORABI — فيلم تعريفي"
+    }
+   ]
+  },
+  {
+   "id": "illuminator",
+   "en": "The Illuminator",
+   "ar": "مؤسسة المنير للمحاماة",
+   "sector": {
+    "en": "Law firm branding & social design",
+    "ar": "هوية لمكتب محاماة وتصميمات سوشيال"
+   },
+   "desc": {
+    "en": "A social media set for Al Mounir law firm: logo-led covers for Facebook and Instagram built around trust and detail. Arabic typography, deep green and gold, cinematic office photography, with a clear call to consult.",
+    "ar": "سِت تصميمات سوشيال لمؤسسة المنير للمحاماة والاستشارات القانونية: أغلفة للفيسبوك والإنستجرام مبنية على الثقة والتفاصيل. خط عربي واضح، أخضر غامق وذهبي، وصور مكتبية سينمائية، مع دعوة صريحة للاستشارة."
+   },
+   "tags": [
+    "Social Media",
+    "Branding"
+   ],
+   "accent": "#c8a44d",
+   "bg": "#0b1411",
+   "ink": "#f4ecdc",
+   "behance": "https://www.behance.net/gallery/259176929/The-Illuminator",
+   "images": [
+    "assets/images/illuminator-1.jpg",
+    "assets/images/illuminator-2.jpg",
+    "assets/images/illuminator-3.jpg"
+   ],
+   "num": "03"
+  },
+  {
+   "id": "ytg",
+   "en": "YTG",
+   "ar": "يوسف التلاوي جروب",
+   "sector": {
+    "en": "Marble & agricultural export, ad films",
+    "ar": "تصدير رخام ومحاصيل زراعية، أفلام إعلانية"
+   },
+   "desc": {
+    "en": "Two export ad films for Youssef Alteley Group: one for marble and stone, one for crops. Logo-led, cinematic and built for international buyers.",
+    "ar": "فيلمين إعلانيين لمجموعة يوسف التلاوي للتصدير: واحد للرخام والأحجار وواحد للمحاصيل. اللوجو حاضر في الفيديو بشكل سينمائي موجّه للمشترين في الخارج."
+   },
+   "tags": [
+    "Video Ad",
+    "Branding"
+   ],
+   "accent": "#c9b79c",
+   "bg": "#12100d",
+   "ink": "#f5efe4",
+   "behance": "https://www.behance.net/gallery/259142599/YTG-Youssef-Alteley-Group-Export-Ad-Films",
+   "images": [
+    "assets/images/ytg-1.webp"
+   ],
+   "videos": [
+    {
+     "src": "assets/videos/ytg-stones.mp4",
+     "poster": "assets/videos/ytg-stones.jpg",
+     "title": "Marble & Stone"
+    },
+    {
+     "src": "assets/videos/ytg-crops.mp4",
+     "poster": "assets/videos/ytg-crops.jpg",
+     "title": "Crops"
+    }
+   ],
+   "num": "04"
+  },
+  {
+   "id": "shamis",
+   "en": "SHAMIS",
+   "ar": "شميس جروب",
+   "sector": {
+    "en": "Mobile phones & accessories, video ad",
+    "ar": "موبايلات وإكسسوارات، فيلم إعلاني"
+   },
+   "desc": {
+    "en": "A video ad for SHAMIS Group, built around the shop, the products and a clear call to visit.",
+    "ar": "فيلم إعلاني لشميس جروب عن المحل والمنتجات ودعوة واضحة للزيارة."
+   },
+   "tags": [
+    "Video Ad",
+    "Branding"
+   ],
+   "accent": "#4da3ff",
+   "bg": "#0a111d",
+   "ink": "#eef4ff",
+   "behance": "https://www.behance.net/gallery/259141989/SHAMIS-Mobile-Phones-Accessories-Video-Ad",
+   "images": [
+    "assets/images/shamis-1.webp"
+   ],
+   "videos": [
+    {
+     "src": "assets/videos/shamis-film.mp4",
+     "poster": "assets/videos/shamis-film.jpg",
+     "title": "SHAMIS"
+    }
+   ],
+   "num": "05"
+  },
+  {
+   "id": "mrshady",
+   "en": "MR SHADY",
+   "ar": "مستر شادي",
+   "sector": {
+    "en": "Automotive glass, Cairo, video ad",
+    "ar": "زجاج سيارات في القاهرة، فيلم إعلاني"
+   },
+   "desc": {
+    "en": "A video ad for MR SHADY Automotive Glass: workshop, logo and identity in one short film.",
+    "ar": "فيلم إعلاني لمستر شادي لزجاج السيارات: الورشة واللوجو والهوية في فيلم قصير."
+   },
+   "tags": [
+    "Video Ad",
+    "Branding"
+   ],
+   "accent": "#5ec2ff",
+   "bg": "#0a0f14",
+   "ink": "#eaf6ff",
+   "behance": "https://www.behance.net/gallery/259142231/MR-SHADY-Automotive-Glass-Video-Ad",
+   "images": [
+    "assets/images/mrshady-1.webp"
+   ],
+   "videos": [
+    {
+     "src": "assets/videos/mrshady-film.mp4",
+     "poster": "assets/videos/mrshady-film.jpg",
+     "title": "MR SHADY"
+    }
+   ],
+   "num": "06"
+  },
+  {
+   "id": "ekhwa",
+   "en": "EL-EKHWA",
+   "ar": "مؤسسة الأخوة",
+   "sector": {
+    "en": "Electrical & power infrastructure, video ad",
+    "ar": "أعمال كهربائية وبنية تحتية للطاقة، فيلم إعلاني"
+   },
+   "desc": {
+    "en": "A 60-second film for EL-EKHWA Electrical Services following the path of power from the grid to the home.",
+    "ar": "فيلم دقيقة لمؤسسة الأخوة للأعمال الكهربائية عن رحلة الطاقة من المنظومة لحد البيت."
+   },
+   "tags": [
+    "Video Ad",
+    "Branding"
+   ],
+   "accent": "#ffc83d",
+   "bg": "#0d0c08",
+   "ink": "#fff6dc",
+   "behance": "https://www.behance.net/gallery/259142331/EL-EKHWA-Electrical-Power-Infrastructure-Video-Ad",
+   "images": [
+    "assets/images/ekhwa-1.webp"
+   ],
+   "videos": [
+    {
+     "src": "assets/videos/ekhwa-film.mp4",
+     "poster": "assets/videos/ekhwa-film.jpg",
+     "title": "EL-EKHWA"
+    }
+   ],
+   "num": "07"
+  },
+  {
+   "id": "siraj",
+   "num": "08",
+   "en": "Al-Siraj",
+   "ar": "السراج",
+   "sector": {
+    "en": "Contracting & general supply",
+    "ar": "مقاولات وتوريدات عامة وتشطيبات"
+   },
+   "desc": {
+    "en": "A brand mark built from layered architecture and a bronze finish, made to feel solid, trusted and built to last.",
+    "ar": "علامة مبنية من طبقات معمارية بلمسة برونزية، تعطي إحساس الثبات والثقة والجودة."
+   },
+   "tags": [
+    "Branding",
+    "Logo"
+   ],
+   "accent": "#c89b5a",
+   "bg": "#17120c",
+   "ink": "#f6ecdc",
+   "behance": "https://www.behance.net/gallery/258837573/Al-Siraj",
+   "images": [
+    "assets/images/siraj-1.webp",
+    "assets/images/siraj-2.webp",
+    "assets/images/siraj-3.webp",
+    "assets/images/siraj-4.webp",
+    "assets/images/siraj-5.webp",
+    "assets/images/siraj-6.webp"
+   ]
+  },
+  {
+   "id": "legend",
+   "num": "09",
+   "en": "Al-Ostora",
+   "ar": "الأسطورة",
+   "sector": {
+    "en": "Digital transformation",
+    "ar": "التحول الرقمي"
+   },
+   "desc": {
+    "en": "A hexagon emblem with a circuit-board core in emerald and gold, written to say technology with heritage.",
+    "ar": "شعار سداسي بقلب دوائر إلكترونية بالأخضر والذهبي، يجمع بين التقنية والأصالة."
+   },
+   "tags": [
+    "Branding",
+    "Tech"
+   ],
+   "accent": "#34d27a",
+   "bg": "#07140f",
+   "ink": "#e9fbf1",
+   "behance": "https://www.behance.net/gallery/258837437/The-Legend-IT-Teacher",
+   "images": [
+    "assets/images/legend-1.webp",
+    "assets/images/legend-2.webp",
+    "assets/images/legend-3.webp",
+    "assets/images/legend-4.webp",
+    "assets/images/legend-5.webp",
+    "assets/images/legend-6.webp"
+   ]
+  },
+  {
+   "id": "nine9",
+   "num": "10",
+   "en": "NINE",
+   "ar": "ناين",
+   "sector": {
+    "en": "Industrial & urban development",
+    "ar": "للتنمية الصناعية والعمرانية"
+   },
+   "desc": {
+    "en": "A bold number nine that becomes a skyline, in deep navy with crisp chrome edges.",
+    "ar": "رقم تسعة قوي يتحول إلى أفق مدينة، بالكحلي العميق وحواف معدنية حادة."
+   },
+   "tags": [
+    "Branding",
+    "Logo"
+   ],
+   "accent": "#6f95ff",
+   "bg": "#0a1020",
+   "ink": "#eaf0ff",
+   "behance": "https://www.behance.net/gallery/258834483/NINE-9",
+   "images": [
+    "assets/images/nine9-1.webp",
+    "assets/images/nine9-2.webp",
+    "assets/images/nine9-3.webp",
+    "assets/images/nine9-4.webp",
+    "assets/images/nine9-5.webp",
+    "assets/images/nine9-6.webp"
+   ]
+  },
+  {
+   "id": "hadidy",
+   "num": "11",
+   "en": "Al Hadidy",
+   "ar": "عقارات الحديدي",
+   "sector": {
+    "en": "Real estate",
+    "ar": "عقارات"
+   },
+   "desc": {
+    "en": "A tower with a golden window and a soft orbit line. Clean, premium, easy to place on any sign.",
+    "ar": "برج بنافذة ذهبية وخط مداري ناعم، نظيف وفخم ويصلح لأي لافتة."
+   },
+   "tags": [
+    "Branding",
+    "Real estate"
+   ],
+   "accent": "#d1a64a",
+   "bg": "#101113",
+   "ink": "#f4f1e8",
+   "behance": "https://www.behance.net/gallery/258648643/AL-HADIDY",
+   "images": [
+    "assets/images/hadidy-1.webp",
+    "assets/images/hadidy-2.webp",
+    "assets/images/hadidy-3.webp",
+    "assets/images/hadidy-4.webp",
+    "assets/images/hadidy-5.webp",
+    "assets/images/hadidy-6.webp"
+   ]
+  },
+  {
+   "id": "alittihad",
+   "num": "12",
+   "en": "Al Ittihad",
+   "ar": "الاتحاد",
+   "sector": {
+    "en": "International motors",
+    "ar": "للسيارات الدولية"
+   },
+   "desc": {
+    "en": "Chrome wings rising from a road. Speed, trust and a silver finish on a night-black ground.",
+    "ar": "أجنحة كروم تخرج من طريق، سرعة وثقة وفضي على أرضية سوداء."
+   },
+   "tags": [
+    "Branding",
+    "Automotive"
+   ],
+   "accent": "#d2d8e2",
+   "bg": "#08090c",
+   "ink": "#f2f4f8",
+   "behance": "https://www.behance.net/gallery/258648455/ALITTHAD",
+   "images": [
+    "assets/images/alittihad-1.webp",
+    "assets/images/alittihad-2.webp",
+    "assets/images/alittihad-3.webp",
+    "assets/images/alittihad-4.webp",
+    "assets/images/alittihad-5.webp",
+    "assets/images/alittihad-6.webp"
+   ]
+  },
+  {
+   "id": "israa",
+   "num": "13",
+   "en": "Al-Israa",
+   "ar": "مصنع الإسراء",
+   "sector": {
+    "en": "Mosque rug factory",
+    "ar": "لحصير المساجد"
+   },
+   "desc": {
+    "en": "A shield and an unrolling green carpet, a mark that reads craft and calm at once.",
+    "ar": "درع وسجادة خضراء تنفرد، علامة تجمع الحرفة والسكينة."
+   },
+   "tags": [
+    "Branding",
+    "Packaging"
+   ],
+   "accent": "#52b872",
+   "bg": "#0b1510",
+   "ink": "#eaf5ee",
+   "behance": "https://www.behance.net/gallery/258648229/Al-Israa-Mosque-Rug-Brand",
+   "images": [
+    "assets/images/israa-1.webp",
+    "assets/images/israa-2.webp",
+    "assets/images/israa-3.webp",
+    "assets/images/israa-4.webp",
+    "assets/images/israa-5.webp",
+    "assets/images/israa-6.webp"
+   ]
+  },
+  {
+   "id": "elgehiny",
+   "num": "14",
+   "en": "El-Gehiny Paints",
+   "ar": "حازم الجهيني للدهانات",
+   "sector": {
+    "en": "Paints trade & distribution, since 1980",
+    "ar": "لتجارة وتوزيع الدهانات، منذ 1980"
+   },
+   "desc": {
+    "en": "A gold house-frame badge with a paintbrush in the lettering, on navy. Heritage with a trade tool in it.",
+    "ar": "شارة ذهبية على شكل بيت مع فرشاة داخل الحروف، على خلفية كحلية."
+   },
+   "tags": [
+    "Branding",
+    "Badge"
+   ],
+   "accent": "#e0b457",
+   "bg": "#0b1626",
+   "ink": "#fbf1da",
+   "behance": "https://www.behance.net/gallery/258648101/ELGEHINY-FOR-PAINTS",
+   "images": [
+    "assets/images/elgehiny-1.webp",
+    "assets/images/elgehiny-2.webp",
+    "assets/images/elgehiny-3.webp",
+    "assets/images/elgehiny-4.webp",
+    "assets/images/elgehiny-5.webp",
+    "assets/images/elgehiny-6.webp"
+   ]
+  },
+  {
+   "id": "ofoq",
+   "num": "15",
+   "en": "OFOQ",
+   "ar": "أفق",
+   "sector": {
+    "en": "Skyline identity",
+    "ar": "هوية أفق المدينة"
+   },
+   "desc": {
+    "en": "Geometric towers in champagne gold, an Arabic wordmark with room to breathe.",
+    "ar": "أبراج هندسية بالذهبي الشامبانيا، وكتابة عربية بمساحة واسعة."
+   },
+   "tags": [
+    "Branding",
+    "Logo"
+   ],
+   "accent": "#cdb083",
+   "bg": "#100f0d",
+   "ink": "#f5eee1",
+   "behance": "https://www.behance.net/gallery/258647959/OFOQ",
+   "images": [
+    "assets/images/ofoq-1.webp",
+    "assets/images/ofoq-2.webp",
+    "assets/images/ofoq-3.webp",
+    "assets/images/ofoq-4.webp",
+    "assets/images/ofoq-5.webp",
+    "assets/images/ofoq-6.webp"
+   ]
+  },
+  {
+   "id": "rasmy",
+   "num": "16",
+   "en": "Rasmy Group",
+   "ar": "رسمي جروب",
+   "sector": {
+    "en": "Electrical industries & modern technology",
+    "ar": "للصناعات الكهربائية والتكنولوجيا الحديثة"
+   },
+   "desc": {
+    "en": "RS monogram wrapped in a gold orbit with a lightning bolt. Industrial and energetic.",
+    "ar": "مونوجرام RS داخل مدار ذهبي مع برق، صناعي ومليان طاقة."
+   },
+   "tags": [
+    "Branding",
+    "Industrial"
+   ],
+   "accent": "#f0b400",
+   "bg": "#0d0c08",
+   "ink": "#fff7dc",
+   "behance": "https://www.behance.net/gallery/258647841/RASMY-GROUP",
+   "images": [
+    "assets/images/rasmy-1.webp",
+    "assets/images/rasmy-2.webp",
+    "assets/images/rasmy-3.webp",
+    "assets/images/rasmy-4.webp",
+    "assets/images/rasmy-5.webp",
+    "assets/images/rasmy-6.webp"
+   ]
+  },
+  {
+   "id": "abosanad",
+   "num": "17",
+   "en": "Abo Sanad",
+   "ar": "أبو سند",
+   "sector": {
+    "en": "Iron, hardware & trade",
+    "ar": "للحدايد والتجارة"
+   },
+   "desc": {
+    "en": "A crowned wrench badge in red chrome. Loud, friendly and made for a shop sign.",
+    "ar": "شارة بمفاتيح وتاج بالأحمر الكروم، قوية وودودة ومناسبة للافتة المحل."
+   },
+   "tags": [
+    "Branding",
+    "Badge"
+   ],
+   "accent": "#ff4146",
+   "bg": "#161012",
+   "ink": "#fff0ef",
+   "behance": "https://www.behance.net/gallery/258647075/Abo-Sanad",
+   "images": [
+    "assets/images/abosanad-1.webp",
+    "assets/images/abosanad-2.webp",
+    "assets/images/abosanad-3.webp",
+    "assets/images/abosanad-4.webp",
+    "assets/images/abosanad-5.webp",
+    "assets/images/abosanad-6.webp"
+   ]
+  },
+  {
+   "id": "mazaya",
+   "num": "18",
+   "en": "Mazaya",
+   "ar": "مزايا",
+   "sector": {
+    "en": "Import & export",
+    "ar": "للاستيراد والتصدير"
+   },
+   "desc": {
+    "en": "Two interlocked letters, M and Z, in brushed platinum and gold on dark stone.",
+    "ar": "حرفان M وZ متداخلان بالبلاتيني والذهبي على حجر داكن."
+   },
+   "tags": [
+    "Branding",
+    "Monogram"
+   ],
+   "accent": "#c9bfa4",
+   "bg": "#0e1011",
+   "ink": "#f2efe6",
+   "behance": "https://www.behance.net/gallery/258459329/MAZAYA",
+   "images": [
+    "assets/images/mazaya-1.webp",
+    "assets/images/mazaya-2.webp",
+    "assets/images/mazaya-3.webp",
+    "assets/images/mazaya-4.webp",
+    "assets/images/mazaya-5.webp",
+    "assets/images/mazaya-6.webp"
+   ]
+  },
+  {
+   "id": "tayba",
+   "num": "19",
+   "en": "Tayba Group",
+   "ar": "مجموعة طيبة",
+   "sector": {
+    "en": "Price list system",
+    "ar": "منظومة قوائم الأسعار"
+   },
+   "desc": {
+    "en": "A set of price-list sheets that stay readable at a glance, with green and red status cues.",
+    "ar": "مجموعة قوائم أسعار واضحة من أول نظرة، مع ألوان أخضر وأحمر للحالة."
+   },
+   "tags": [
+    "Graphic design",
+    "Layout"
+   ],
+   "accent": "#3ccf77",
+   "bg": "#0c1118",
+   "ink": "#e8f0f6",
+   "behance": "https://www.behance.net/gallery/257972465/Price-List-Tayba-Group",
+   "images": [
+    "assets/images/tayba-1.webp",
+    "assets/images/tayba-2.webp",
+    "assets/images/tayba-3.webp",
+    "assets/images/tayba-4.webp",
+    "assets/images/tayba-5.webp",
+    "assets/images/tayba-6.webp"
    ]
   }
  ],
