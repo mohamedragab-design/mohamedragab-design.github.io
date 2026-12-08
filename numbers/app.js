@@ -207,7 +207,7 @@ function socRender(){
  socChips();socDraw();
  const n=window.__S.length;
  $('#socn').textContent=`${n} وظيفة${socReg?' · '+socReg:''}${socLvl?' · '+socLvl:''}${socCat?' · '+socCat:''}${socFresh?' · آخر ٢٤ ساعة':''} — الأحدث أولاً.`;
- $('#socs').textContent=`${SOC.length} وظيفة في القسم · ${SOCSRC.length?SOCSRC.join(' · '):''}`;
+ $('#socs').textContent=`${SOC.length} وظيفة في القسم · ${SOCSRC.length?SOCSRC.slice(0,6).join(' · ')+(SOCSRC.length>6?' · و'+(SOCSRC.length-6)+' مصدر تاني':''):''}`;
 }
 function loadSocial(force){
  if(SOC.length&&!force){socRender();socLiveMaybe();return Promise.resolve()}
