@@ -15,7 +15,7 @@ var RNAME={arab:'مصر والعالم العربي',europe:'أوروبا',world
 var REGIONS=['arab','europe','world'];
 
 var S={tab:'browse',region:'arab',q:'',data:{},loading:false,pass:'',asub:'requests',reqs:[],profs:[],invs:[],feed:[],fsec:'all',frk:'all',fq:'',fseek:false,
-  invite:null,photo:null,done:null,busy:false,sheet:null};
+  invite:null,joinOnly:false,pf:[],psec:'all',prk:'all',pfLoaded:false,photo:null,done:null,busy:false,sheet:null};
 
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
@@ -79,6 +79,25 @@ function gridHtml(){
   }).join('')+'</div>';
 }
 
+function viewOpps(){
+  var segS='<div class="seg" style="flex-wrap:wrap">'+SECS.filter(function(x){return x[0]!=='marriage';}).map(function(x){return '<button data-act="psec" data-id="'+x[0]+'" class="'+(S.psec===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>';
+  var segR='<div class="seg">'+[['all','كل المناطق'],['arab','مصر والعرب'],['europe','أوروبا'],['world','العالم']].map(function(x){return '<button data-act="prk" data-id="'+x[0]+'" class="'+(S.prk===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>';
+  return '<div class="hero"><h1>فرص وإعلانات</h1><p>إعلانات منشورة علنًا في قنوات تيليجرام عامة. كل إعلان بلينكه الأصلي، وأي أرقام فيه بتتخفّى. التقديم بيتم من الإعلان الأصلي نفسه.</p></div>'+segS+segR+'<div id="pitems">'+oppItems()+'</div>';
+}
+function oppItems(){
+  if(!S.pfLoaded)return '<div class="empty">بيحمّل...</div>';
+  if(S.pf===null)return '<div class="empty">مش قادر يوصل للسيرفر. <button class="link" data-act="preload">جرّب تاني</button></div>';
+  var l=S.pf.filter(function(p){return (S.psec==='all'||p.section===S.psec)&&(S.prk==='all'||p.rk===S.prk);});
+  if(!l.length)return '<div class="empty">مفيش إعلانات في القسم ده دلوقتي.</div>';
+  return l.slice(0,60).map(function(p){
+    return '<div class="row"><div class="top"><span class="nm">'+esc(p.source||'')+'</span><span class="st">'+esc((SECS.filter(function(x){return x[0]===p.section;})[0]||['','مجالات تانية'])[1])+'</span><span class="dt">'+fmt(p.at)+'</span></div>'
+     +'<div class="ds">'+esc((p.body||'').slice(0,280))+((p.body||'').length>280?'...':'')+'</div>'
+     +'<div class="btns"><button class="wa" data-act="popen" data-id="'+p.id+'">فتح الإعلان الأصلي</button></div></div>';
+  }).join('');
+}
+function loadOpps(){
+  rpc('meet_feed',{}).then(function(r){S.pf=r||[];S.pfLoaded=true;var e=$('pitems');if(e)e.innerHTML=oppItems();}).catch(function(){S.pf=null;S.pfLoaded=true;var e=$('pitems');if(e)e.innerHTML=oppItems();});
+}
 function viewReg(){
   if(S.done){
     return '<div class="card done"><div class="ck">✓</div><h3 style="margin:0 0 6px">شكرًا ليكي، وصل تسجيلك</h3>'
@@ -88,7 +107,7 @@ function viewReg(){
      +'<button class="btn ghost" data-act="copycode">نسخ الكود</button>'
      +'<button class="btn" data-act="regagain" style="background:var(--soft);color:var(--rose2)">تمام</button></div>';
   }
-  var lead=S.invite?'<div class="hero"><h1>أهلًا بيكي في نصيب</h1><p>سجّلي بياناتك في دقيقة. بروفايلك بيتعمل بس لما تسجّليه إنتي بنفسك، وإنتي اللي بتقرري كل حاجة.</p></div>':'';
+  var lead=(S.invite||S.joinOnly)?'<div class="hero"><h1>أهلًا بيكي في نصيب</h1><p>سجّلي بياناتك في دقيقة. بروفايلك بيتعمل بس لما تسجّليه إنتي بنفسك، وإنتي اللي بتقرري كل حاجة.</p></div>':'';
   var all=[];REGIONS.forEach(function(r){COUNTRIES[r].forEach(function(c){all.push([c,r]);});});
   var opts=all.map(function(x){return '<option value="'+esc(x[0])+'|'+x[1]+'">'+esc(x[0])+'</option>';}).join('');
   var ph=S.photo?'<img src="'+S.photo+'" alt="">':'<img alt="" style="visibility:hidden">';
@@ -216,15 +235,16 @@ function sheetRep(id){
 
 /* ---------- render ---------- */
 function render(){
-  document.body.className=S.invite&&!IS_APP?'invite':'';
+  document.body.className=(S.invite||S.joinOnly)&&!IS_APP?'invite':'';
   var v=$('view');
-  v.innerHTML=S.tab==='browse'?viewBrowse():S.tab==='reg'?viewReg():viewAdmin();
+  v.innerHTML=S.tab==='browse'?viewBrowse():S.tab==='opps'?viewOpps():S.tab==='reg'?viewReg():viewAdmin();
   Array.prototype.forEach.call(document.querySelectorAll('.nb'),function(b){b.classList.toggle('on',b.getAttribute('data-t')===S.tab);});
   if(S.tab==='browse'){
     var q=$('q');if(q)q.addEventListener('input',function(){S.q=q.value;$('grid').innerHTML=gridHtml();});
     if(S.data[S.region]===undefined)loadRegion(S.region);
   }
   var fq=$('fq');if(fq)fq.addEventListener('input',function(){S.fq=fq.value;$('fitems').innerHTML=feedItems();});
+  if(S.tab==='opps'&&!S.pfLoaded)loadOpps();
   if(S.tab==='reg'){var f=$('r-file');if(f)f.addEventListener('change',onFile);}
   }
 function loadRegion(r,force){
@@ -282,6 +302,10 @@ function act(a,el){
   case 'delown':doDelOwn(el);break;
   case 'forgot':openLink(waLink(OWNER_WA,'السلام عليكم، عايزة أحذف بروفايلي من نصيب. الاسم: '));break;
     case 'alogout':confirmBtn(el,function(){setTok('');S.pass='';S.reqs=[];S.profs=[];S.invs=[];S.newLink=null;S.tab='browse';render();toast('اتمسح اللينك من الجهاز');});break;
+  case 'psec':S.psec=id;render();break;
+  case 'prk':S.prk=id;render();break;
+  case 'preload':S.pfLoaded=false;render();break;
+  case 'popen':{var pp2=byId(S.pf||[],parseInt(id,10))||(S.pf||[]).filter(function(x){return String(x.id)===id;})[0];if(pp2&&/^https:\/\/t\.me\//.test(pp2.url||''))openLink(pp2.url);break;}
   case 'fsec':S.fsec=id;render();break;
   case 'frk':S.frk=id;render();break;
   case 'fseek':S.fseek=!S.fseek;render();break;
@@ -381,7 +405,7 @@ window.appBack=function(){if(S.sheet){closeSheet();return true;}if(S.tab!=='brow
 
 function gate(){
   var ok=false;try{ok=localStorage.getItem('ok18')==='1';}catch(e){}
-  if(ok||(S.invite&&!IS_APP))return;
+  if(ok||((S.invite||/[?&]join=1/.test(location.search||''))&&!IS_APP))return;
   var g=document.createElement('div');g.className='gate';
   g.innerHTML='<div class="card"><div class="h2">أهلًا بيك في نصيب</div><p class="p">التطبيق ده للكبار فقط (١٨ سنة أو أكتر) وللتعارف بنية الجواز بس.</p><button class="btn" id="g-ok">أنا ١٨ سنة أو أكتر</button><button class="link" id="g-no">لأ</button></div>';
   document.body.appendChild(g);
@@ -390,6 +414,7 @@ function gate(){
 }
 (function init(){
   var m=/[?&]i=([0-9a-f]{6,20})/i.exec(location.search||'');
+  var jm=/[?&]join=1/.test(location.search||'');if(jm&&!m){S.joinOnly=true;S.tab='reg';}
   if(m){S.invite=m[1].toLowerCase();S.tab='reg';
     var k='inv_'+S.invite;var seen=false;try{seen=sessionStorage.getItem(k)==='1';sessionStorage.setItem(k,'1');}catch(e){}
     if(!seen)rpc('meet_invite_open',{p_code:S.invite}).catch(function(){});
