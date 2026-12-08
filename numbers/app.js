@@ -202,6 +202,7 @@ function socChips(){
 }
 let socCachedLoaded=false;
 function socRender(){
+ if(SOCG)$('#socg').textContent=fmtStamp(SOCG);
  if(!socCachedLoaded){socCachedLoaded=true;try{const c=JSON.parse(localStorage.getItem('soc_live')||'null');if(c&&c.jobs)socMerge(c.jobs)}catch(e){}}
  window.__S=socFiltered();socShown=80;
  socChips();socDraw();
