@@ -626,6 +626,54 @@
      "title": "ORABI — فيلم تعريفي"
     }
    ]
+  },
+  {
+   "id": "alexservice",
+   "num": "19",
+   "en": "ALEX SERVICE",
+   "ar": "أليكس سيرفس للخدمات — برج العرب",
+   "sector": {
+    "en": "Cleaning services, Alexandria — brand identity, social campaign and video ad",
+    "ar": "خدمات تنظيف في برج العرب بالإسكندرية: هوية بصرية وحملة سوشيال وإعلان فيديو"
+   },
+   "desc": {
+    "en": "A full brand identity for Alex Service For Services, a cleaning company in Borg El Arab, Alexandria: a house-shaped mark with an orange spark, a 16-post social campaign covering floors, glass facades, offices and homes, and a 60-second video ad.",
+    "ar": "هوية بصرية كاملة لأليكس سيرفس للخدمات، شركة تنظيف في برج العرب بالإسكندرية: شعار على شكل بيت بلمسة برتقالية، وحملة 16 تصميم سوشيال ميديا بتغطي الأرضيات والواجهات الزجاجية والمكاتب والمنازل، ومعاهم إعلان فيديو 60 ثانية."
+   },
+   "tags": [
+    "Branding",
+    "Social Media",
+    "Video Ad"
+   ],
+   "accent": "#f07a25",
+   "bg": "#0f2340",
+   "ink": "#eef3fa",
+   "page": "alex-service-branding.html",
+   "images": [
+    "assets/images/alexservice-01.jpg",
+    "assets/images/alexservice-02.jpg",
+    "assets/images/alexservice-03.jpg",
+    "assets/images/alexservice-04.jpg",
+    "assets/images/alexservice-05.jpg",
+    "assets/images/alexservice-06.jpg",
+    "assets/images/alexservice-07.jpg",
+    "assets/images/alexservice-08.jpg",
+    "assets/images/alexservice-09.jpg",
+    "assets/images/alexservice-10.jpg",
+    "assets/images/alexservice-11.jpg",
+    "assets/images/alexservice-12.jpg",
+    "assets/images/alexservice-13.jpg",
+    "assets/images/alexservice-14.jpg",
+    "assets/images/alexservice-15.jpg",
+    "assets/images/alexservice-16.jpg"
+   ],
+   "videos": [
+    {
+     "src": "assets/videos/alexservice-film.mp4",
+     "poster": "assets/videos/alexservice-film.jpg",
+     "title": "ALEX SERVICE"
+    }
+   ]
   }
  ],
  "videos": [
@@ -2342,7 +2390,7 @@
    "view": "See the work",
    "hire": "Hire me",
    "work": "Selected work",
-   "workSub": "Eighteen featured brands, each in its own colors.",
+   "workSub": "Nineteen featured brands, each in its own colors.",
    "allWork": "All projects on Behance",
    "allSub": "Every project from my Behance profile, newest first. Tap one to open it.",
    "more": "Show more",
@@ -2381,7 +2429,7 @@
    "view": "شوف الشغل",
    "hire": "اطلبني",
    "work": "أعمال مختارة",
-   "workSub": "١٨ علامة مميزة، كل واحدة بألوانها.",
+   "workSub": "١٩ علامة مميزة، كل واحدة بألوانها.",
    "allWork": "كل مشاريعي على بيهانس",
    "allSub": "كل المشاريع اللي على بروفايلي في بيهانس، من الأحدث. اضغط على أي مشروع لفتحه.",
    "more": "اعرض أكتر",
@@ -2420,7 +2468,7 @@
    "view": "Ver el trabajo",
    "hire": "Contrátame",
    "work": "Trabajos seleccionados",
-   "workSub": "Dieciocho marcas, cada una con sus colores.",
+   "workSub": "Diecinueve marcas, cada una con sus colores.",
    "allWork": "Todos los proyectos en Behance",
    "allSub": "Todos los proyectos de mi perfil de Behance, los más nuevos primero.",
    "more": "Ver más",
