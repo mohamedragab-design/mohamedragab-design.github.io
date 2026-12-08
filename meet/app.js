@@ -14,7 +14,7 @@ var COUNTRIES={
 var RNAME={arab:'مصر والعالم العربي',europe:'أوروبا',world:'باقي العالم'};
 var REGIONS=['arab','europe','world'];
 
-var S={tab:'browse',region:'arab',q:'',data:{},loading:false,pass:'',asub:'requests',reqs:[],profs:[],invs:[],
+var S={tab:'browse',region:'arab',q:'',data:{},loading:false,pass:'',asub:'requests',reqs:[],profs:[],invs:[],feed:[],fsec:'all',frk:'all',fq:'',fseek:false,
   invite:null,photo:null,done:null,busy:false,sheet:null};
 
 function $(id){return document.getElementById(id);}
@@ -116,10 +116,10 @@ function viewAdmin(){
   if(!S.pass){
     return '<div class="card"><div class="h2">الإدارة</div><p class="p">الدخول بلينك الإدارة الخاص بمحمد بس. افتح اللينك من الرسالة اللي اتبعتتلك.</p></div>';
   }
-  var tabs=[['requests','طلبات التواصل ('+S.reqs.filter(function(r){return r.status==='pending';}).length+')'],['profiles','البروفايلات ('+S.profs.length+')'],['invites','الدعوات'],['settings','الإعدادات']];
+  var tabs=[['requests','طلبات التواصل ('+S.reqs.filter(function(r){return r.status==='pending';}).length+')'],['profiles','البروفايلات ('+S.profs.length+')'],['feed','الفيد ('+S.feed.length+')'],['invites','الدعوات'],['settings','الإعدادات']];
   var bar='<div class="abar">'+tabs.map(function(t){return '<button data-act="asub" data-id="'+t[0]+'" class="'+(S.asub===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('')
     +'<button data-act="arefresh">تحديث</button><button data-act="alogout">خروج</button></div>';
-  return bar+(S.asub==='requests'?adminReqs():S.asub==='profiles'?adminProfs():S.asub==='invites'?adminInv():adminSet());
+  return bar+(S.asub==='requests'?adminReqs():S.asub==='profiles'?adminProfs():S.asub==='feed'?adminFeed():S.asub==='invites'?adminInv():adminSet());
 }
 function stLabel(s){return({pending:'قيد المراجعة',approved:'موافَق عليه',rejected:'مرفوض',active:'منشور',hidden:'مخفي'})[s]||s;}
 function adminReqs(){
@@ -143,6 +143,27 @@ function adminProfs(){
      +(p.bio?'<div class="ds">'+esc(p.bio)+'</div>':'')+rs
      +'<div class="btns"><button data-act="ps" data-id="'+p.id+'" data-v="active">نشر</button><button data-act="ps" data-id="'+p.id+'" data-v="hidden">إخفاء</button><button class="wa" data-act="wap" data-id="'+p.id+'">واتساب</button><button class="del" data-act="pdel" data-id="'+p.id+'">حذف</button></div></div>';
   }).join('');
+}
+var SECS=[['all','الكل'],['dance','رقص'],['live','لايف'],['jobs','شغل'],['marriage','جواز'],['other','مجالات تانية']];
+function feedList(){
+  var q=S.fq.trim().toLowerCase();
+  return S.feed.filter(function(p){return (S.fsec==='all'||p.section===S.fsec)&&(S.frk==='all'||p.rk===S.frk)&&(!S.fseek||p.seeker)&&(!q||((p.body||'')+' '+(p.source||'')).toLowerCase().indexOf(q)>=0);});
+}
+function feedItems(){
+  var l=feedList();if(!l.length)return '<div class="empty">مفيش بوستات بالفلتر ده.</div>';
+  return l.slice(0,80).map(function(p){
+    return '<div class="row"><div class="top"><span class="nm">'+esc(p.source||'')+'</span><span class="st">'+esc((SECS.filter(function(x){return x[0]===p.section;})[0]||['','مجالات تانية'])[1])+'</span><span class="st">'+esc(RNAME[p.rk]||'')+'</span>'+(p.seeker?'<span class="st active">باحثة عن عمل</span>':'')+'<span class="dt">'+fmt(p.at)+'</span></div>'
+     +'<div class="ds">'+esc((p.body||'').slice(0,320))+((p.body||'').length>320?'...':'')+'</div>'
+     +'<div class="btns"><button class="wa" data-act="fopen" data-id="'+p.id+'">فتح البوست الأصلي</button></div></div>';
+  }).join('');
+}
+function adminFeed(){
+  var segS='<div class="seg" style="flex-wrap:wrap">'+SECS.map(function(x){return '<button data-act="fsec" data-id="'+x[0]+'" class="'+(S.fsec===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>';
+  var segR='<div class="seg">'+[['all','كل المناطق'],['arab','مصر والعرب'],['europe','أوروبا'],['world','العالم']].map(function(x){return '<button data-act="frk" data-id="'+x[0]+'" class="'+(S.frk===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>';
+  return '<div class="fine" style="text-align:right;margin:0 0 6px">بوستات منشورة علنًا في قنوات تيليجرام عامة. كل بوست بلينكه الأصلي، ومفيش أي أرقام بتتجمع لوحدها.</div>'+segS+segR
+   +'<div class="search"><input id="fq" placeholder="ابحث في البوستات..." value="'+esc(S.fq)+'"></div>'
+   +'<div class="abar"><button data-act="fseek" class="'+(S.fseek?'on':'')+'">باحثات عن عمل فقط</button><span class="st">'+feedList().length+' بوست</span></div>'
+   +'<div id="fitems">'+feedItems()+'</div>';
 }
 function adminInv(){
   var sent=S.invs.length,reg=0,opens=0;S.invs.forEach(function(i){reg+=i.registered;opens+=i.opens;});
@@ -203,6 +224,7 @@ function render(){
     var q=$('q');if(q)q.addEventListener('input',function(){S.q=q.value;$('grid').innerHTML=gridHtml();});
     if(S.data[S.region]===undefined)loadRegion(S.region);
   }
+  var fq=$('fq');if(fq)fq.addEventListener('input',function(){S.fq=fq.value;$('fitems').innerHTML=feedItems();});
   if(S.tab==='reg'){var f=$('r-file');if(f)f.addEventListener('change',onFile);}
   }
 function loadRegion(r,force){
@@ -260,6 +282,10 @@ function act(a,el){
   case 'delown':doDelOwn(el);break;
   case 'forgot':openLink(waLink(OWNER_WA,'السلام عليكم، عايزة أحذف بروفايلي من نصيب. الاسم: '));break;
     case 'alogout':confirmBtn(el,function(){setTok('');S.pass='';S.reqs=[];S.profs=[];S.invs=[];S.newLink=null;S.tab='browse';render();toast('اتمسح اللينك من الجهاز');});break;
+  case 'fsec':S.fsec=id;render();break;
+  case 'frk':S.frk=id;render();break;
+  case 'fseek':S.fseek=!S.fseek;render();break;
+  case 'fopen':{var fp=byId(S.feed,id);if(fp&&/^https:\/\/t\.me\//.test(fp.url||''))openLink(fp.url);break;}
   case 'newlink':confirmBtn(el,newLink);break;
   case 'copylink':if(IS_APP&&Android.share)Android.share('لينك الإدارة',S.newLink);else{copyText(S.newLink);toast('اتنسخ');}break;
   case 'arefresh':loadAdmin(true);break;
@@ -338,8 +364,8 @@ function enterAdmin(t){
 }
 window.__setAdmin=function(t){if(t&&/^[A-Za-z0-9]{20,}$/.test(t))enterAdmin(t);};
 function loadAdmin(toastOn,done,fail){
-  Promise.all([rpc('meet_admin_requests',{p_pass:S.pass}),rpc('meet_admin_profiles',{p_pass:S.pass}),rpc('meet_admin_invites',{p_pass:S.pass})])
-   .then(function(r){S.reqs=r[0]||[];S.profs=r[1]||[];S.invs=r[2]||[];render();if(toastOn)toast('اتحدّث');if(done)done();})
+  Promise.all([rpc('meet_admin_requests',{p_pass:S.pass}),rpc('meet_admin_profiles',{p_pass:S.pass}),rpc('meet_admin_invites',{p_pass:S.pass}),rpc('meet_admin_feed',{p_pass:S.pass})])
+   .then(function(r){S.reqs=r[0]||[];S.profs=r[1]||[];S.invs=r[2]||[];S.feed=r[3]||[];render();if(toastOn)toast('اتحدّث');if(done)done();})
    .catch(function(e){if(fail)fail(e);else toast('مش قادر يحدّث');});
 }
 /* ---------- boot ---------- */
@@ -372,7 +398,7 @@ function gate(){
   var hm=/[#&]a=([A-Za-z0-9]{20,})/.exec(location.hash||'');
   if(hm){tok=hm[1];try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
   else{try{tok=localStorage.getItem('adm');}catch(e){}}
-  gate();render();setTok(tok||'');
+  if(!tok)gate();render();setTok(tok||'');
   if(tok)enterAdmin(tok);
 })();
 })();
