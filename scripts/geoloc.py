@@ -104,6 +104,7 @@ COUNTRIES = {
     'RW': ('آسيا وأفريقيا', ['rwanda']),
     'TZ': ('آسيا وأفريقيا', ['tanzania']),
     'ET': ('آسيا وأفريقيا', ['ethiopia']),
+    'NE': ('آسيا وأفريقيا', ['niger']),
     'MA': ('آسيا وأفريقيا', ['morocco']),
     'TN': ('آسيا وأفريقيا', ['tunisia']),
     'DZ': ('آسيا وأفريقيا', ['algeria']),
@@ -388,6 +389,61 @@ def _code_hint(loc):
             if len(t) == 2 and t.isalpha():
                 return t
     return None
+
+# States, provinces and regions that name a country on their own.
+STATES = {
+ 'US': ['alabama','alaska','arizona','arkansas','california','colorado','connecticut','delaware',
+        'florida','hawaii','idaho','illinois','indiana','iowa','kansas','kentucky','louisiana',
+        'maine','maryland','massachusetts','michigan','minnesota','mississippi','missouri','montana',
+        'nebraska','nevada','new hampshire','new jersey','new mexico','north carolina','north dakota',
+        'ohio','oklahoma','oregon','pennsylvania','rhode island','south carolina','south dakota',
+        'tennessee','texas','utah','vermont','virginia','west virginia','wisconsin','wyoming'],
+ 'CA': ['ontario','british columbia','alberta','manitoba','saskatchewan','nova scotia',
+        'new brunswick','newfoundland','prince edward island','yukon','nunavut',
+        'northwest territories'],
+ 'AU': ['new south wales','queensland','south australia','western australia','tasmania','northern territory'],
+ 'IN': ['maharashtra','karnataka','telangana','tamil nadu','uttar pradesh','haryana','gujarat',
+        'west bengal','kerala','rajasthan','madhya pradesh','andhra pradesh','odisha','bihar','assam',
+        'uttarakhand','goa','jharkhand','chhattisgarh','himachal pradesh'],
+ 'DE': ['baden-wurttemberg','bavaria','bayern','brandenburg','hesse','hessen','mecklenburg-vorpommern',
+        'niedersachsen','lower saxony','north rhine-westphalia','nordrhein-westfalen',
+        'rhineland-palatinate','rheinland-pfalz','saarland','saxony','sachsen','saxony-anhalt',
+        'sachsen-anhalt','schleswig-holstein','thuringia','thuringen'],
+ 'NL': ['noord-holland','zuid-holland','noord-brabant','gelderland','limburg','friesland','drenthe',
+        'flevoland','zeeland','overijssel'],
+ 'ES': ['andalucia','cataluna','catalonia','galicia','pais vasco','basque country','aragon',
+        'castilla y leon','castilla-la mancha','extremadura','navarra','asturias','cantabria',
+        'baleares','canarias'],
+ 'GB': ['northern ireland','isle of man','jersey','guernsey'],
+ 'BR': ['minas gerais','bahia','parana','rio grande do sul','pernambuco','ceara'],
+ 'MX': ['jalisco','nuevo leon','cdmx','ciudad de mexico'],
+ 'ZA': ['gauteng','western cape','kwazulu-natal'],
+}
+for _c, _list in STATES.items():
+    for _s in _list:
+        CITIES.setdefault(_s, _c)
+
+MORE_CITIES_2.update({
+ 'albuquerque':'US','milwaukee':'US','tucson':'US','indianapolis':'US','el paso':'US',
+ 'oklahoma city':'US','louisville':'US','jacksonville':'US','fort worth':'US','fresno':'US',
+ 'long beach':'US','corpus christi':'US','culver city':'US','bethesda':'US','irving':'US',
+ 'framingham':'US','manassas':'US','englewood':'US','aurora':'US','dahlgren':'US',
+ 'east rutherford':'US','knoxville':'US','wilkes barre':'US','shaw air force base':'US',
+ 'pinon':'US','milford':'US','lakewood':'US','chelsea':'US','lawrenceville':'US','keystone':'US',
+ 'santa monica':'US','playa vista':'US','burbank':'US','pasadena':'US','glendale':'US',
+ 'scottsdale':'US','tempe':'US','plano':'US','reston':'US','herndon':'US','jersey city':'US',
+ 'hoboken':'US','stamford':'US','providence':'US','new haven':'US','memphis':'US',
+ 'baton rouge':'US','richmond':'US','buffalo':'US','cleveland':'US','cincinnati':'US','omaha':'US',
+ 'ludwigshafen':'DE','halle':'DE','wendelsheim':'DE','furth':'DE','lietzow':'DE','wessling':'DE',
+ 'diemen':'NL','oirschot':'NL','amstelveen':'NL','leiden':'NL',
+ 'chaponost':'FR','massy':'FR','saint-tropez':'FR','capri':'IT',
+ 'st gallen':'CH','rapperswil-jona':'CH','rotkreuz':'CH',
+ 'dokki':'EG','zamalek':'EG','madinah':'SA','madina':'SA','riffa':'BH','lusail':'QA',
+ 'goyang':'KR','hongkong':'HK','hkg':'HK','wan chai':'HK','sheung wan':'HK',
+ 'peterborough':'GB','royal leamington spa':'GB','old street':'GB','aldermanbury square':'GB',
+ 'niger':'NE',
+})
+CITIES.update(MORE_CITIES_2)
 
 COUNTRIES.update(MORE_COUNTRIES)
 CITIES.update(MORE_CITIES)
