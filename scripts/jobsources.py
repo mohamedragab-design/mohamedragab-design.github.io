@@ -28,7 +28,7 @@ COUNTRIES = [
     (r'kuwait|الكويت', 'KW'),
     (r'qatar|doha|قطر', 'QA'),
     (r'bahrain|manama|البحرين', 'BH'),
-    (r'oman|muscat|عمان', 'OM'),
+    (r'\boman\b|muscat|عمان', 'OM'),
     (r'jordan|amman', 'JO'),
     (r'morocco|casablanca|rabat', 'MA'),
     (r'united states|usa|u\.s\.|\bus\b|new york|san francisco|austin|seattle|boston|chicago|los angeles|miami|denver|atlanta', 'US'),

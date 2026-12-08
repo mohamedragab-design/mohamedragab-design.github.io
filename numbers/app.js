@@ -122,7 +122,7 @@ const LIVE_SRC=[
 ];
 const SOCBAD=/social\s+worker|social\s+care|social\s+services|social\s+impact|social\s+sector|social\s+science/i;
 const REGION_RE=[[ 'مصر',/egypt|cairo|alexandria|giza/i],
- ['الخليج',/saudi|riyadh|jeddah|uae|dubai|abu dhabi|qatar|doha|kuwait|bahrain|manama|oman|muscat|jordan|amman/i],
+ ['الخليج',/saudi|riyadh|jeddah|uae|dubai|abu dhabi|qatar|doha|kuwait|bahrain|manama|\boman\b|muscat|jordan|amman/i],
  ['أوروبا',/united kingdom|london|germany|berlin|munich|hamburg|france|paris|netherlands|amsterdam|spain|madrid|barcelona|italy|milan|portugal|lisbon|poland|warsaw|ireland|dublin|sweden|stockholm|switzerland|zurich|austria|vienna|belgium|brussels|denmark|norway|finland|czech|prague|greece|athens|romania|estonia|lithuania|latvia|cyprus|malta|turkey|istanbul|europe|emea/i],
  ['أمريكا',/united states|usa|u\.s\.|canada|toronto|new york|san francisco|austin|seattle|boston|chicago|los angeles|miami|denver|atlanta|brazil|mexico|argentina|colombia|chile|latam|americas/i],
  ['آسيا وأفريقيا',/india|singapore|indonesia|jakarta|philippines|manila|malaysia|vietnam|thailand|bangkok|japan|tokyo|china|hong kong|taiwan|pakistan|bangladesh|sri lanka|australia|sydney|melbourne|new zealand|south africa|nigeria|kenya|nairobi/i]];
