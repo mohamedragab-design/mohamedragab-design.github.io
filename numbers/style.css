@@ -41,20 +41,9 @@ textarea{width:100%;padding:12px;border:1px solid #d5e0ee;border-radius:12px;fon
 .card h3 a{color:#25507a;text-decoration:none}
 .datebadge{font-size:11.5px;color:#7a8aa0}
 
-/* ---- موبايل: كل تاب وكل شيب تحت بعض، من غير تداخل ولا قص ---- */
+/* ---- موبايل: الشيبس التلاتة (جديد / قدّمت عليه / الكل) تحت بعض بس ---- */
+.chips.stack3{flex-wrap:wrap}
 @media (max-width:600px){
- .tabs{position:static;flex-direction:column;gap:8px;padding:8px 12px}
- .tabs button{width:100%;flex:none;padding:10px 8px;font-size:13.5px}
- .filters{flex-direction:column;gap:8px}
- .filters select,.filters input{width:100%;flex:none}
- .chips{flex-direction:column;align-items:stretch;gap:8px}
- .chips .chip,.chips button{width:100%;flex:none;text-align:center;padding:9px 12px;font-size:13px}
- .upd{flex-direction:column;align-items:stretch;gap:8px}
- .upd .rbtn{width:100%}
- header{padding:14px 14px 4px}
- main{padding:0 10px 40px}
- .card{margin:10px 0;padding:12px}
- .meta{gap:6px}
- .tag{max-width:100%;overflow-wrap:anywhere}
- .acts{gap:6px}
+ .chips.stack3{flex-direction:column;align-items:stretch;gap:8px}
+ .chips.stack3 .chip{width:100%;flex:none;text-align:center;padding:9px 12px;font-size:13px}
 }
