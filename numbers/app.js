@@ -1,3 +1,22 @@
+function relDate(s){
+ try{
+  if(!s) return 'التاريخ غير ظاهر';
+  var p=String(s).slice(0,10).split('-');
+  if(p.length<3) return String(s);
+  var d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));
+  if(isNaN(d.getTime())) return String(s);
+  var t=new Date();
+  var u=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()));
+  var n=Math.round((u-d)/86400000);
+  if(n<=0) return 'النهاردة';
+  if(n===1) return 'امبارح';
+  if(n<7) return 'من '+n+' أيام';
+  if(n<14) return 'من أسبوع';
+  if(n<30) return 'من أسبوعين';
+  if(n<60) return 'من شهر';
+  return 'من أكتر من شهر';
+ }catch(e){ return String(s||''); }
+}
 const CN={US:'أمريكا',GB:'بريطانيا',DE:'ألمانيا',FR:'فرنسا',NL:'هولندا',ES:'إسبانيا',IT:'إيطاليا',PT:'البرتغال',PL:'بولندا',IE:'أيرلندا',SE:'السويد',CH:'سويسرا',AT:'النمسا',BE:'بلجيكا',TR:'تركيا',EU:'أوروبا',REMOTE:'عن بعد',OTHER:'دولة أخرى',EG:'مصر',SA:'السعودية',AE:'الإمارات',KW:'الكويت',QA:'قطر',BH:'البحرين',OM:'عمان',JO:'الأردن',MA:'المغرب',IN:'الهند',SG:'سنغافورة',ID:'إندونيسيا',PH:'الفلبين',MY:'ماليزيا',VN:'فيتنام',JP:'اليابان',PK:'باكستان',AU:'أستراليا',CA:'كندا',BR:'البرازيل',MX:'المكسيك',AR:'الأرجنتين',ZA:'جنوب أفريقيا',NG:'نيجيريا',KE:'كينيا'};
 const FEM=/(سارة|ساره|مريم|فاطمة|نور|هدى|منى|دينا|ياسمين|آية|اية|رنا|ريم|لينا|سلمى|هبة|شيماء|نهى|أميرة|اميرة|ندى|sara|mariam|maryam|fatma|nour|huda|mona|dina|yasmin|aya|rana|reem|lina|salma|heba|amira|nada)/i;
 const MAL=/(محمد|أحمد|احمد|محمود|علي|عمر|خالد|يوسف|إبراهيم|ابراهيم|مصطفى|حسن|كريم|طارق|عبدالله|عبد الله|سعد|فهد|mohamed|mohammed|ahmed|ahmad|ali|omar|khaled|youssef|ibrahim|mostafa|hassan|karim|tarek|abdullah|saad|fahad)/i;
@@ -53,7 +72,7 @@ function mailto(r,to){const lg=applyLang(r.country);const s=(lg==='en'?`Applicat
 function isNewJob(r){const t=Date.parse(r.posted||'');return !isNaN(t)&&(Date.now()-t)<86400000}
 const JREGS=['الخليج','مصر','عن بعد','أوروبا','أمريكا','آسيا وأفريقيا','أخرى'];
 function jCard(r){const c=r.c||{};const has=c.wa||c.fb||c.ig||c.tel||c.mail;
- return `<div class="card"><h3>${isNewJob(r)?'<span class="tag" style="background:#0a7d43;color:#fff">جديد</span> ':''}${esc(r.title)}</h3><div class="meta"><b>${esc(r.company||'الشركة غير ظاهرة في الإعلان')}</b></div><div class="meta"><span class="tag">${esc(jReg(r))}</span>${r.city?`<span class="tag">${esc(r.city.slice(0,30))}</span>`:''}<span class="tag">${esc(r.source)}</span> <span class="datebadge">${esc(r.posted||'التاريخ غير ظاهر')}</span></div>
+ return `<div class="card"><h3>${isNewJob(r)?'<span class="tag" style="background:#0a7d43;color:#fff">جديد</span> ':''}${esc(r.title)}</h3><div class="meta"><b>${esc(r.company||'الشركة غير ظاهرة في الإعلان')}</b></div><div class="meta"><span class="tag">${esc(jReg(r))}</span>${r.city?`<span class="tag">${esc(r.city.slice(0,30))}</span>`:''}<span class="tag">${esc(r.source)}</span> <span class="datebadge" title="${esc(r.posted||'')}">${esc(relDate(r.posted))}</span></div>
  ${has?`<div class="meta">تواصل منشور على موقع الشركة نفسه</div>`:``}
  <div class="acts">${c.wa?`<a class="g" href="https://wa.me/${esc(c.wa)}">واتساب</a>`:''}${c.fb?`<a target="_blank" rel="noopener" data-in href="${esc(c.fb)}">فيسبوك</a>`:''}${c.ig?`<a target="_blank" rel="noopener" data-in href="${esc(c.ig)}">انستجرام</a>`:''}${c.tel?`<a href="tel:${esc(c.tel)}">اتصال</a>`:''}${c.mail?`<a href="mailto:${esc(c.mail)}">إيميل</a>`:''}<a class="g" target="_blank" rel="noopener" href="${esc(r.url)}">قدّم على الموقع</a><button data-msg="${r.__i}">رسالة جاهزة</button><button data-app="${r.__i}">${appliedSet().has(r.url)?'✓ قدّمت عليه':'علّم كـ قدّمت'}</button>${c.mail?`<a href="${mailto(r,c.mail)}">إيميل تقديم</a>`:''}${r.company_site?`<a target="_blank" rel="noopener" data-in href="${esc(r.company_site)}">موقع الشركة</a>`:''}</div></div>`}
 function jFilter(){const c=$('#jc').value,q=$('#jq').value.trim().toLowerCase();
