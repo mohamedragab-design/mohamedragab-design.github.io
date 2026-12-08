@@ -78,7 +78,8 @@ function drawJobs(){
 }
 function rJobs(){
  const all=jList();window.__L=all;all.forEach((r,i)=>r.__i=i);
- const by={};all.forEach(r=>by[r.source]=(by[r.source]||0)+1);
+ const ALLOWED=['greenhouse','ashby','smartrecruiters','workable','lever','arbeitnow.com','arbeitnow','weworkremotely.com','himalayas.app','jobicy.com','jobicy','remoteok.com','remotive.com','workingnomads.com'];
+ const by={};all.forEach(r=>{const s=r.source||'';if(ALLOWED.indexOf(s.toLowerCase())>=0)by[s]=(by[s]||0)+1});
  $('#jn').textContent=`${all.length} إعلان وظيفة${onlyApplied?' - اللي علّمته كـ قدّمت بس':''}${devOnly?' - تطبيقات ومواقع بس':''}${newOnly?' - الجديد بس (آخر ٢٤ ساعة)':''}. الأحدث أولاً.`;
  const srcs=Object.entries(by).sort((a,b)=>b[1]-a[1]);
  $('#js').textContent='حسب المصدر: '+(srcs.slice(0,6).map(([k,v])=>k+' '+v).join(' · '))+(srcs.length>6?' · وباقي '+(srcs.length-6)+' مصدر':'' )+'. المصادر: بوابات التوظيف الرسمية للشركات (Ashby, Greenhouse, Lever, SmartRecruiters, Workable) + Jobicy وRemotive وHimalayas وRemoteOK وArbeitnow وWeWorkRemotely. التحديث أوتوماتيك كل ساعة.';
