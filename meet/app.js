@@ -133,7 +133,11 @@ function viewReg(){
 
 function viewAdmin(){
   if(!S.pass){
-    return '<div class="card"><div class="h2">الإدارة</div><p class="p">الدخول بلينك الإدارة الخاص بمحمد بس. افتح اللينك من الرسالة اللي اتبعتتلك.</p></div>';
+    return '<div class="card"><div class="h2">الإدارة</div><p class="p">الصق لينك الإدارة هنا مرة واحدة بس. بعد كده الزرار بيفتح على طول من غير أي حاجة.</p>'
+     +'<input class="f" id="atok" style="direction:ltr" placeholder="https://.../meet/#a=...">'
+     +'<div class="err" id="atok-err"></div>'
+     +'<button class="btn" data-act="atokin">دخول</button>'
+     +'<p class="fine" style="text-align:right">لو مش معاك اللينك، خده من محمد.</p></div>';
   }
   var tabs=[['requests','طلبات التواصل ('+S.reqs.filter(function(r){return r.status==='pending';}).length+')'],['profiles','البروفايلات ('+S.profs.length+')'],['feed','الفيد ('+S.feed.length+')'],['invites','الدعوات'],['settings','الإعدادات']];
   var bar='<div class="abar">'+tabs.map(function(t){return '<button data-act="asub" data-id="'+t[0]+'" class="'+(S.asub===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('')
@@ -302,6 +306,8 @@ function act(a,el){
   case 'delown':doDelOwn(el);break;
   case 'forgot':openLink(waLink(OWNER_WA,'السلام عليكم، عايزة أحذف بروفايلي من نصيب. الاسم: '));break;
     case 'alogout':confirmBtn(el,function(){setTok('');S.pass='';S.reqs=[];S.profs=[];S.invs=[];S.newLink=null;S.tab='browse';render();toast('اتمسح اللينك من الجهاز');});break;
+  case 'atokin':{var el=$('atok'),v=el?el.value:'',mm=/[A-Za-z0-9]{20,}/g,m2=(v.match(mm)||[]).pop()||'';
+    if(!m2){var er=$('atok-err');if(er)er.textContent='اللينك مش مظبوط';break;}enterAdmin(m2);break;}
   case 'psec':S.psec=id;render();break;
   case 'prk':S.prk=id;render();break;
   case 'preload':S.pfLoaded=false;render();break;
@@ -375,7 +381,7 @@ function doReq(id,btn){
   rpc('meet_request',{p_profile:id,p_name:n,p_wa:digits(w).replace(/\s/g,''),p_msg:m}).then(function(){closeSheet();toast('وصل طلبك. الإدارة هتتواصل معاك');})
    .catch(function(e){btn.disabled=false;btn.textContent='ابعت الطلب';var x=errMsg(e);err.textContent=/dup/.test(x)?'بعتّ طلب قبل كده لنفس البروفايل.':/limit/.test(x)?'عندك طلبات كتير مستنية.':'مش قادر يبعت، جرّب تاني.';});
 }
-function setTok(t){try{if(t)localStorage.setItem('adm',t);else localStorage.removeItem('adm');}catch(e){}var b=document.querySelector('.nb[data-t=admin]');if(b)b.style.display=t?'':'none';}
+function setTok(t){try{if(t)localStorage.setItem('adm',t);else localStorage.removeItem('adm');}catch(e){}}
 function genTok(){var a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',o='',r=new Uint8Array(48);(window.crypto||window.msCrypto).getRandomValues(r);for(var i=0;i<48;i++)o+=a.charAt(r[i]%a.length);return o;}
 function newLink(){
   var t=genTok();
@@ -422,7 +428,8 @@ function gate(){
   var tok=null;
   var hm=/[#&]a=([A-Za-z0-9]{20,})/.exec(location.hash||'');
   if(hm){tok=hm[1];try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
-  else{try{tok=localStorage.getItem('adm');}catch(e){}}
+  else{try{tok=localStorage.getItem('adm');}catch(e){}
+    var mt=document.querySelector('meta[name=adm]');if(mt&&/^[A-Za-z0-9]{20,}$/.test(mt.content||''))tok=mt.content;}
   if(!tok)gate();render();setTok(tok||'');
   if(tok)enterAdmin(tok);
 })();
