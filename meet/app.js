@@ -114,9 +114,7 @@ function viewReg(){
 
 function viewAdmin(){
   if(!S.pass){
-    return '<div class="card"><div class="h2">الإدارة</div><p class="p">الجزء ده لمحمد بس. اكتب كلمة السر.</p>'
-     +'<label>كلمة السر</label><input class="f" id="a-pass" type="password" placeholder="••••••••">'
-     +'<div class="err" id="a-err"></div><button class="btn" data-act="login">دخول</button></div>';
+    return '<div class="card"><div class="h2">الإدارة</div><p class="p">الدخول بلينك الإدارة الخاص بمحمد بس. افتح اللينك من الرسالة اللي اتبعتتلك.</p></div>';
   }
   var tabs=[['requests','طلبات التواصل ('+S.reqs.filter(function(r){return r.status==='pending';}).length+')'],['profiles','البروفايلات ('+S.profs.length+')'],['invites','الدعوات'],['settings','الإعدادات']];
   var bar='<div class="abar">'+tabs.map(function(t){return '<button data-act="asub" data-id="'+t[0]+'" class="'+(S.asub===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('')
@@ -162,8 +160,10 @@ function adminInv(){
   }).join('');
 }
 function adminSet(){
-  return '<div class="card"><div class="h2">تغيير كلمة السر</div><label>الحالية</label><input class="f" id="p-old" type="password"><label>الجديدة</label><input class="f" id="p-new" type="password" placeholder="٨ حروف على الأقل">'
-   +'<div class="err" id="p-err"></div><button class="btn ghost" data-act="chpass">حفظ</button></div>';
+  var l=S.newLink?'<div class="code" style="font-size:12px;word-break:break-all;direction:ltr">'+esc(S.newLink)+'</div><button class="btn ghost" data-act="copylink">نسخ / مشاركة اللينك الجديد</button><div class="fine">اللينك القديم اتقفل. احفظ ده في مكان آمن.</div>':'';
+  return '<div class="card"><div class="h2">لينك الإدارة</div><p class="p">لو حسيت إن اللينك اتسرّب، اعمل لينك جديد. القديم بيتقفل فورًا.</p>'+l
+   +'<button class="btn bad" data-act="newlink">إنشاء لينك إدارة جديد</button>'
+   +'<button class="btn ghost" data-act="alogout">خروج ومسح اللينك من الجهاز</button></div>';
 }
 
 /* ---------- sheets ---------- */
@@ -204,8 +204,7 @@ function render(){
     if(S.data[S.region]===undefined)loadRegion(S.region);
   }
   if(S.tab==='reg'){var f=$('r-file');if(f)f.addEventListener('change',onFile);}
-  var pa=$('a-pass');if(pa)pa.addEventListener('keydown',function(e){if(e.key==='Enter')act('login');});
-}
+  }
 function loadRegion(r,force){
   if(force)delete S.data[r];
   rpc('meet_list',{p_region:r}).then(function(rows){S.data[r]=rows||[];if(S.tab==='browse'&&S.region===r)$('grid')&&($('grid').innerHTML=gridHtml());})
@@ -260,8 +259,9 @@ function act(a,el){
   case 'regagain':S.done=null;S.photo=null;FORM={};if(S.invite&&!IS_APP){S.tab='reg';}render();break;
   case 'delown':doDelOwn(el);break;
   case 'forgot':openLink(waLink(OWNER_WA,'السلام عليكم، عايزة أحذف بروفايلي من نصيب. الاسم: '));break;
-  case 'login':doLogin(el);break;
-  case 'alogout':S.pass='';S.reqs=[];S.profs=[];S.invs=[];render();break;
+    case 'alogout':confirmBtn(el,function(){setTok('');S.pass='';S.reqs=[];S.profs=[];S.invs=[];S.newLink=null;S.tab='browse';render();toast('اتمسح اللينك من الجهاز');});break;
+  case 'newlink':confirmBtn(el,newLink);break;
+  case 'copylink':if(IS_APP&&Android.share)Android.share('لينك الإدارة',S.newLink);else{copyText(S.newLink);toast('اتنسخ');}break;
   case 'arefresh':loadAdmin(true);break;
   case 'asub':S.asub=id;render();break;
   case 'rq':adm('meet_admin_decide',{p_id:id,p_status:v},function(){S.reqs.forEach(function(r){if(r.id===id)r.status=v;});render();toast('تم');});break;
@@ -276,8 +276,7 @@ function act(a,el){
   case 'icopy':var i1=byId(S.invs,id);if(i1){var u=INVITE_BASE+i1.code;if(IS_APP&&Android.share)Android.share('دعوة نصيب',inviteText(u));else{copyText(u);toast('اتنسخ');}}break;
   case 'iwa':var i2=byId(S.invs,id);if(i2){var n=(String(i2.label).match(/[0-9\u0660-\u0669+][0-9\u0660-\u0669 \-+]{7,}/)||[''])[0];openLink(waLink(n,inviteText(INVITE_BASE+i2.code)));}break;
   case 'idel':confirmBtn(el,function(){adm('meet_admin_delete_invite',{p_id:id},function(){S.invs=S.invs.filter(function(r){return r.id!==id;});render();});});break;
-  case 'chpass':doChPass();break;
-  }
+    }
 }
 function inviteText(u){return 'أهلاً، أنا محمد. ده لينك تسجيل سريع في تطبيق نصيب للتعارف الجدّي. التسجيل بإرادتك ومن غير ما أي رقم يظهر لحد: '+u;}
 function byId(l,id){for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return null;}
@@ -326,24 +325,23 @@ function doReq(id,btn){
   rpc('meet_request',{p_profile:id,p_name:n,p_wa:digits(w).replace(/\s/g,''),p_msg:m}).then(function(){closeSheet();toast('وصل طلبك. الإدارة هتتواصل معاك');})
    .catch(function(e){btn.disabled=false;btn.textContent='ابعت الطلب';var x=errMsg(e);err.textContent=/dup/.test(x)?'بعتّ طلب قبل كده لنفس البروفايل.':/limit/.test(x)?'عندك طلبات كتير مستنية.':'مش قادر يبعت، جرّب تاني.';});
 }
-function doLogin(btn){
-  var pass=$('a-pass').value,err=$('a-err');if(!pass){err.textContent='اكتب كلمة السر';return;}
-  btn.disabled=true;btn.textContent='بيدخل...';
-  S.pass=pass;
-  loadAdmin(false,null,function(e){S.pass='';btn.disabled=false;btn.textContent='دخول';err.textContent=(e&&e.status===400)?'كلمة السر غلط':'مش قادر يوصل للسيرفر.';});
+function setTok(t){try{if(t)localStorage.setItem('adm',t);else localStorage.removeItem('adm');}catch(e){}var b=document.querySelector('.nb[data-t=admin]');if(b)b.style.display=t?'':'none';}
+function genTok(){var a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',o='',r=new Uint8Array(48);(window.crypto||window.msCrypto).getRandomValues(r);for(var i=0;i<48;i++)o+=a.charAt(r[i]%a.length);return o;}
+function newLink(){
+  var t=genTok();
+  rpc('host_admin_set_pass',{p_old:S.pass,p_new:t}).then(function(){S.pass=t;setTok(t);S.newLink=location.origin+location.pathname+'#a='+t;render();toast('اتعمل لينك جديد');})
+   .catch(function(){toast('مش قادر، جرّب تاني');});
 }
+function enterAdmin(t){
+  S.pass=t;
+  loadAdmin(false,function(){setTok(t);S.tab='admin';render();},function(e){if(e&&e.status===400){setTok('');S.pass='';toast('لينك الإدارة مش شغال');}else{S.pass=t;toast('مش قادر يوصل للسيرفر');}render();});
+}
+window.__setAdmin=function(t){if(t&&/^[A-Za-z0-9]{20,}$/.test(t))enterAdmin(t);};
 function loadAdmin(toastOn,done,fail){
   Promise.all([rpc('meet_admin_requests',{p_pass:S.pass}),rpc('meet_admin_profiles',{p_pass:S.pass}),rpc('meet_admin_invites',{p_pass:S.pass})])
    .then(function(r){S.reqs=r[0]||[];S.profs=r[1]||[];S.invs=r[2]||[];render();if(toastOn)toast('اتحدّث');if(done)done();})
    .catch(function(e){if(fail)fail(e);else toast('مش قادر يحدّث');});
 }
-function doChPass(){
-  var o=$('p-old').value,n=$('p-new').value,err=$('p-err');
-  if(!o||n.length<8){err.textContent='الجديدة ٨ حروف على الأقل';return;}
-  rpc('host_admin_set_pass',{p_old:o,p_new:n}).then(function(){S.pass=n;$('p-old').value='';$('p-new').value='';err.textContent='';toast('اتغيّرت ✓');})
-   .catch(function(e){err.textContent=(e&&e.status===400)?'الحالية غلط':'مش قادر يحفظ';});
-}
-
 /* ---------- boot ---------- */
 document.addEventListener('click',function(e){
   var t=e.target;while(t&&t!==document&&!(t.getAttribute&&t.getAttribute('data-act')))t=t.parentNode;
@@ -370,6 +368,11 @@ function gate(){
     var k='inv_'+S.invite;var seen=false;try{seen=sessionStorage.getItem(k)==='1';sessionStorage.setItem(k,'1');}catch(e){}
     if(!seen)rpc('meet_invite_open',{p_code:S.invite}).catch(function(){});
   }
-  gate();render();
+  var tok=null;
+  var hm=/[#&]a=([A-Za-z0-9]{20,})/.exec(location.hash||'');
+  if(hm){tok=hm[1];try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+  else{try{tok=localStorage.getItem('adm');}catch(e){}}
+  gate();render();setTok(tok||'');
+  if(tok)enterAdmin(tok);
 })();
 })();
