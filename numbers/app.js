@@ -71,8 +71,9 @@ function mailto(r,to){const lg=applyLang(r.country);const s=(lg==='en'?`Applicat
  return `mailto:${to}?subject=${encodeURIComponent(s)}&body=${encodeURIComponent(msgText(r.company,r.title,lg))}`}
 function isNewJob(r){const t=Date.parse(r.posted||'');return !isNaN(t)&&(Date.now()-t)<86400000}
 const JREGS=['الخليج','مصر','عن بعد','أوروبا','أمريكا','آسيا وأفريقيا','أخرى'];
+function cleanName(v){let x=String(v==null?'':v);try{if(/%[0-9A-Fa-f]{2}/.test(x))x=decodeURIComponent(x)}catch(e){}return x.replace(/_/g,' ').replace(/\s+/g,' ').trim()}
 function jCard(r){const c=r.c||{};const has=c.wa||c.fb||c.ig||c.tel||c.mail;
- return `<div class="card"><h3>${isNewJob(r)?'<span class="tag" style="background:#0a7d43;color:#fff">جديد</span> ':''}${esc(r.title)}</h3><div class="meta"><b>${esc(r.company||'الشركة غير ظاهرة في الإعلان')}</b></div><div class="meta"><span class="tag">${esc(jReg(r))}</span>${r.city?`<span class="tag">${esc(r.city.slice(0,30))}</span>`:''}<span class="tag">${esc(r.source)}</span> <span class="datebadge" title="${esc(r.posted||'')}">${esc(relDate(r.posted))}</span></div>
+ return `<div class="card"><h3>${isNewJob(r)?'<span class="tag" style="background:#0a7d43;color:#fff">جديد</span> ':''}${esc(r.title)}</h3><div class="meta"><b>${esc(cleanName(r.company)||'الشركة غير ظاهرة في الإعلان')}</b></div><div class="meta"><span class="tag">${esc(jReg(r))}</span>${r.city?`<span class="tag">${esc(r.city.slice(0,30))}</span>`:''}${r.__n>1?`<span class="tag" style="background:#1e3a8a;color:#fff">متاح في ${r.__n} مدينة</span>`:''}<span class="tag">${esc(r.source)}</span> <span class="datebadge" title="${esc(r.posted||'')}">${esc(relDate(r.posted))}</span></div>
  ${has?`<div class="meta">تواصل منشور على موقع الشركة نفسه</div>`:``}
  <div class="acts">${c.wa?`<a class="g" href="https://wa.me/${esc(c.wa)}">واتساب</a>`:''}${c.fb?`<a target="_blank" rel="noopener" data-in href="${esc(c.fb)}">فيسبوك</a>`:''}${c.ig?`<a target="_blank" rel="noopener" data-in href="${esc(c.ig)}">انستجرام</a>`:''}${c.tel?`<a href="tel:${esc(c.tel)}">اتصال</a>`:''}${c.mail?`<a href="mailto:${esc(c.mail)}">إيميل</a>`:''}<a class="g" target="_blank" rel="noopener" href="${esc(r.url)}">قدّم على الموقع</a><button data-msg="${r.__i}">رسالة جاهزة</button><button data-app="${r.__i}">${appliedSet().has(r.url)?'✓ قدّمت عليه':'علّم كـ قدّمت'}</button>${c.mail?`<a href="${mailto(r,c.mail)}">إيميل تقديم</a>`:''}${r.company_site?`<a target="_blank" rel="noopener" data-in href="${esc(r.company_site)}">موقع الشركة</a>`:''}</div></div>`}
 function jFilter(){const c=$('#jc').value,q=$('#jq').value.trim().toLowerCase();
@@ -90,22 +91,38 @@ let shown=120,onlyApplied=false,devOnly=false,newOnly=false;
 function jList(){const l=jFilter().filter(r=>(!onlyApplied||appliedSet().has(r.url))&&(!devOnly||isDev(r.title))&&(!newOnly||isNewJob(r)));
  const ts=r=>{const t=Date.parse(r.posted||'');return isNaN(t)?0:t};
  return [...l].sort((a,b)=>ts(b)-ts(a));}
+let dedupe=false;
+function collapseDup(list){
+ const by=new Map();
+ list.forEach(r=>{
+  const k=(String(r.company||'').trim().toLowerCase())+'|'+(String(r.title||'').trim().toLowerCase());
+  const g=by.get(k);
+  if(!g){ r.__n=1; r.__cities=r.city?[r.city]:[]; by.set(k,r); }
+  else { g.__n++; if(r.city&&g.__cities.indexOf(r.city)<0&&g.__cities.length<4) g.__cities.push(r.city); }
+ });
+ return [...by.values()];
+}
 function drawJobs(){
  const l=window.__L||[],part=l.slice(0,shown);
  $('#jl').innerHTML=part.map(jCard).join('')||'<p class="note">مفيش نتائج.</p>';
  const m=$('#jmore');if(m){m.hidden=shown>=l.length;m.textContent='عرض المزيد ('+(l.length-shown)+' فاضل)'}
 }
 function rJobs(){
- const all=jList();window.__L=all;all.forEach((r,i)=>r.__i=i);
+ let all=jList();
+ let dnote='';
+ if(dedupe){const before=all.length;all=collapseDup(all);dnote=' - من غير المتكرر (اتشال '+(before-all.length)+' إعلان)';}
+ else{all.forEach(r=>{r.__n=0})}
+ window.__L=all;all.forEach((r,i)=>r.__i=i);
  const ALLOWED=['greenhouse','ashby','smartrecruiters','workable','lever','arbeitnow.com','arbeitnow','weworkremotely.com','himalayas.app','jobicy.com','jobicy','remoteok.com','remotive.com','workingnomads.com'];
  const by={};all.forEach(r=>{const s=r.source||'';if(ALLOWED.indexOf(s.toLowerCase())>=0)by[s]=(by[s]||0)+1});
- $('#jn').textContent=`${all.length} إعلان وظيفة${onlyApplied?' - اللي علّمته كـ قدّمت بس':''}${devOnly?' - تطبيقات ومواقع بس':''}${newOnly?' - الجديد بس (آخر ٢٤ ساعة)':''}. الأحدث أولاً.`;
+ $('#jn').textContent=`${all.length} إعلان وظيفة${onlyApplied?' - اللي علّمته كـ قدّمت بس':''}${devOnly?' - تطبيقات ومواقع بس':''}${newOnly?' - الجديد بس (آخر ٢٤ ساعة)':''}${dnote}. الأحدث أولاً.`;
  const srcs=Object.entries(by).sort((a,b)=>b[1]-a[1]);
  $('#js').textContent='حسب المصدر: '+(srcs.slice(0,6).map(([k,v])=>k+' '+v).join(' · '))+(srcs.length>6?' · وباقي '+(srcs.length-6)+' مصدر':'' )+'. المصادر: بوابات التوظيف الرسمية للشركات (Ashby, Greenhouse, Lever, SmartRecruiters, Workable) + Jobicy وRemotive وHimalayas وRemoteOK وArbeitnow وWeWorkRemotely. التحديث أوتوماتيك كل ساعة.';
  $('#jg2').textContent=fmtStamp(JG);
  shown=120;drawJobs();
 }
-document.querySelectorAll('#jobs .chips .chip').forEach(b=>b.onclick=()=>{const q=b.dataset.q||'';if(q.charAt(0)==='@'){if(q==='@applied'){onlyApplied=!onlyApplied;b.classList.toggle('on',onlyApplied)}else if(q==='@dev'){devOnly=!devOnly;b.classList.toggle('on',devOnly)}else if(q==='@new'){newOnly=!newOnly;b.classList.toggle('on',newOnly)}else if(q==='@social'){$('#jq').value='@social';}rJobs();return}$('#jq').value=q;rJobs()});
+(function(){const box=document.querySelector('#jobs .chips');if(box&&!box.querySelector('[data-q="@dedupe"]')){const b=document.createElement('button');b.className='chip';b.dataset.q='@dedupe';b.textContent='دمج المتكرر';box.appendChild(b);}})();
+document.querySelectorAll('#jobs .chips .chip').forEach(b=>b.onclick=()=>{const q=b.dataset.q||'';if(q.charAt(0)==='@'){if(q==='@applied'){onlyApplied=!onlyApplied;b.classList.toggle('on',onlyApplied)}else if(q==='@dev'){devOnly=!devOnly;b.classList.toggle('on',devOnly)}else if(q==='@new'){newOnly=!newOnly;b.classList.toggle('on',newOnly)}else if(q==='@dedupe'){dedupe=!dedupe;b.classList.toggle('on',dedupe)}else if(q==='@social'){$('#jq').value='@social';}rJobs();return}$('#jq').value=q;rJobs()});
 document.addEventListener('click',e=>{const m=e.target.closest('#jmore');if(m){shown+=120;drawJobs();return}
  const ap=e.target.closest('[data-app]');if(ap){const r=window.__L[+ap.dataset.app];if(r){toggleApplied(r.url);drawJobs()}return}
  const cp=e.target.closest('[data-copy]');if(cp){const v=cp.dataset.copy;if(navigator.clipboard)navigator.clipboard.writeText(v);toast('اتنسخ: '+v)}});
