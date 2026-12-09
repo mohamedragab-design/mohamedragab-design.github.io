@@ -1,58 +1,37 @@
-import csv, io, json, sys
-from collections import defaultdict
-from common import get, med, write
+import csv, io
+from common import get, write
 
-BASE = 'https://prod.publicdata.landregistry.gov.uk.s3.amazonaws.com/pp-%s.csv'
-YEARS = ['2024', '2025']
-PT = {'D': 'detached', 'S': 'semi', 'T': 'terraced', 'F': 'flat', 'O': 'other'}
+BASE = 'https://publicdata.landregistry.gov.uk/market-trend-data/house-price-index-data/'
+MONTH = '2025-09'
+PT = {'Detached': 'house', 'Semi_Detached': 'house2', 'Terraced': 'terraced', 'Flat': 'flat'}
+rows = []
 rows_total = 0
-groups = defaultdict(lambda: {'p': [], 'n': 0})
-districts = defaultdict(lambda: {'p': [], 'n': 0})
 status = 'ok'; err = None
-for y in YEARS:
-    try:
-        raw = get(BASE % y, timeout=600)
-        txt = io.StringIO(raw.decode('utf-8', 'replace'))
-        for row in csv.reader(txt):
-            if len(row) < 16 or row[1] in ('', 'Price'):
-                continue
-            try: price = int(float(row[1]))
-            except Exception: continue
-            if price <= 0: continue
-            pc = (row[3] or '').strip().upper()
-            outward = pc.split(' ')[0] if pc else ''
-            pt = PT.get(row[4], 'other')
-            town = (row[12] or row[11] or '').strip()
-            if outward and len(outward) <= 5:
-                g = groups[(outward, pt)]
-                if len(g['p']) < 4000: g['p'].append(price)
-                g['n'] += 1
-                g['town'] = town
-            if town:
-                d = districts[(town, pt)]
-                if len(d['p']) < 8000: d['p'].append(price)
-                d['n'] += 1
+try:
+    raw = get(BASE + 'Average-prices-%s.csv' % MONTH, timeout=180)
+    rd = list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig', 'replace'))))
+    latest = max(r['Date'] for r in rd)
+    for r in rd:
+        if r['Date'] != latest or not r['Average_Price']: continue
+        rows.append({'c': 'GB', 'area': r['Region_Name'], 'pt': 'all', 'n': None,
+                     'med': int(float(r['Average_Price'])), 'cur': 'GBP', 'last': latest,
+                     'chg': float(r['Annual_Change']) if r['Annual_Change'] else None})
+        rows_total += 1
+    raw2 = get(BASE + 'Average-prices-Property-Type-%s.csv' % MONTH, timeout=180)
+    for r in csv.DictReader(io.StringIO(raw2.decode('utf-8-sig', 'replace'))):
+        if r['Date'] != latest: continue
+        for k, v in PT.items():
+            p = r.get(k + '_Average_Price')
+            if not p: continue
+            ch = r.get(k + '_Annual_Change')
+            rows.append({'c': 'GB', 'area': r['Region_Name'], 'pt': v, 'n': None,
+                         'med': int(float(p)), 'cur': 'GBP', 'last': latest,
+                         'chg': float(ch) if ch else None})
             rows_total += 1
-        print(y, 'rows so far', rows_total)
-    except Exception as e:
-        status = 'partial' if rows_total else 'failed'
-        err = str(e)[:200]
-        print('ERR', y, e)
+except Exception as e:
+    status = 'failed'; err = str(e)[:200]
 
-areas = []
-for (outward, pt), g in groups.items():
-    if g['n'] < 5: continue
-    areas.append({'c': 'GB', 'area': outward, 'town': g.get('town', ''), 'pt': pt,
-                  'n': g['n'], 'med': med(g['p']), 'cur': 'GBP'})
-areas.sort(key=lambda x: -x['n'])
-areas = areas[:1200]
-
-cities = []
-for (town, pt), d in districts.items():
-    if d['n'] < 20: continue
-    cities.append({'c': 'GB', 'area': town, 'pt': pt, 'n': d['n'], 'med': med(d['p']), 'cur': 'GBP'})
-cities.sort(key=lambda x: -x['n'])
-
-write('uk.json', {'source': 'HM Land Registry - Price Paid Data', 'url': 'https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads',
-                  'licence': 'Open Government Licence v3', 'years': YEARS, 'rows': rows_total, 'status': status,
-                  'error': err, 'areas': areas, 'cities': cities[:400]})
+write('uk.json', {'source': 'HM Land Registry — UK House Price Index', 'url': 'https://www.gov.uk/government/statistical-data-sets/uk-house-price-index-data-downloads',
+                  'licence': 'Open Government Licence v3', 'month': MONTH, 'rows': rows_total, 'status': status,
+                  'error': err, 'areas': rows})
+print('uk rows', rows_total, status, err)
