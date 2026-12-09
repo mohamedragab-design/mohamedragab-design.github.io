@@ -75,7 +75,7 @@ async function detail(id){$('#app').innerHTML=header(1)+`<main><div class="empty
  $('#app').innerHTML=header(1)+`<main><div class="gal">${imgs.map(u=>ph({ptype:l.ptype,images:u?[u]:[]})+'</div>').join('')}</div>
  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><span class="st" style="background:var(--gold);color:#15112E">${lab(PURP,l.purpose)}</span><span class="st" style="background:#E8EEF0;color:var(--pri)">${lab(TYPES,l.ptype)}</span>${l.is_demo?`<span class="st demo">${t('demo')}</span>`:''}</div>
  <h2 class="t" style="margin-top:8px">${esc(l.title)}</h2><div class="loc">${sz('pin',14)} ${esc(loc)}${l.area?' · '+esc(l.area):''}</div>
- <div class="price" style="font-size:32px;margin-top:6px;font-family:Corm,Cairo,serif">${fmt(l.price,l.currency)}${l.purpose==='rent'?` <small>${t('month')}</small>`:''}</div>
+ <div class="price dp">${fmt(l.price,l.currency)}${l.purpose==='rent'?` <small>${t('month')}</small>`:''}</div>
  <div class="specs">${l.area_m2?`<div><b>${l.area_m2}</b><span>${t('m2')}</span></div>`:''}${l.beds?`<div><b>${l.beds}</b><span>${t('beds')}</span></div>`:''}${l.baths?`<div><b>${l.baths}</b><span>${t('baths')}</span></div>`:''}</div>
  ${l.description?`<div class="panel"><b>${t('desc')}</b><p style="white-space:pre-wrap;margin:6px 0 0">${esc(l.description)}</p></div>`:''}
  <div class="panel" style="display:flex;justify-content:space-between;align-items:center"><span>${t('by')}</span><b>${esc(l.owner_name||'Aqary World')}</b></div>
