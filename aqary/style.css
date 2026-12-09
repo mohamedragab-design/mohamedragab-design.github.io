@@ -135,3 +135,4 @@ h2.t{margin:14px 0 2px;font-size:21px}
 .brand .mk{width:36px;height:36px;border-radius:10px;flex:none}
 .authbox .lg{width:64px;height:64px;border-radius:16px}
 #splash img{width:112px;height:112px;border-radius:28px;box-shadow:0 14px 40px rgba(0,0,0,.3);animation:pop .9s ease both}
+.dp{font-size:30px;margin-top:6px;font-family:Corm,Cairo,serif}[dir=rtl] .dp{font-family:Cairo;font-size:26px}
