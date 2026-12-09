@@ -183,18 +183,20 @@ function togFav(id,redraw){const a=FAV();const i=a.indexOf(id);if(i<0)a.push(id)
  if(redraw)detail(id);else{const e=window.event;if(e&&e.target)e.target.textContent=isFav(id)?'♥':'♡';toast(isFav(id)?t('fav_add')+' ✓':t('fav_del'))}}
 const SRCN={uk:'HM Land Registry',dubai:'Dubai Land Department',sa:'Saudi Open Data'};
 const SRCW={uk:'GB',dubai:'AE',sa:'SA'};
-let MKC='';
+let MKC='',MKP='all';
 async function marketPage(){
  $('#app').innerHTML=header(1)+`<main><h2 class="t">${t('sec_market')}</h2><p class="sub">${t('sec_market_p')}</p><div id="mk"><div class="empty">${t('loading')}</div></div></main>`;
  let srcs=[];try{srcs=await rest('/rest/v1/aq_sources?select=*')}catch(e){}
  const live=srcs.filter(x=>Number(x.rows)>0);
  if(!MKC&&live.length)MKC=live[0].key;
- let rows=[];try{rows=await rest('/rest/v1/aq_market?select=*&order=samples.desc&limit=80'+(MKC?'&source=eq.'+MKC:''))}catch(e){}
+ let rows=[];try{rows=await rest('/rest/v1/aq_market?select=*&order=area.asc&limit=120&ptype=eq.'+MKP+(MKC?'&source=eq.'+MKC:''))}catch(e){}
  const cur=live.find(x=>x.key===MKC)||{};
  const chips=live.map(x=>`<button class="chip ${MKC===x.key?'on':''}" onclick="MKC='${x.key}';marketPage()">${SRCN[x.key]||x.key}</button>`).join('');
- const body=rows.length?rows.map(r=>`<div class="mrow"><div class="mra"><b>${esc(r.area)}</b><span>${esc(r.city||'')}${r.ptype&&r.ptype!=='other'?' · '+esc(r.ptype):''}</span></div><div class="mrb"><b>${fmt(r.med_price,r.currency)}</b><span>${r.samples} ${t('samples')}${r.med_m2?' · '+fmt(r.med_m2,r.currency)+'/'+t('m2'):''}</span></div></div>`).join(''):`<div class="empty">${t('nomore')}</div>`;
+ const PCH=[['all',L==='ar'?'كل الأنواع':'All types'],['flat',L==='ar'?'شقق':'Flats'],['terraced',L==='ar'?'بيوت متلاصقة':'Terraced'],['house',L==='ar'?'فيلات مستقلة':'Detached']];
+ const pchips=MKC==='uk'?`<div class="chips">${PCH.map(x=>`<button class="chip ${MKP===x[0]?'on':''}" onclick="MKP='${x[0]}';marketPage()">${x[1]}</button>`).join('')}</div>`:'';
+ const body=rows.length?rows.map(r=>{const sub=r.samples?`${r.samples} ${t('samples')}`:(r.last_txn?String(r.last_txn).slice(0,7):'');const ch=r.chg_pct!=null?` · ${Number(r.chg_pct)>0?'▲':'▼'} ${Math.abs(Number(r.chg_pct))}%`:'';return `<div class="mrow"><div class="mra"><b>${esc(r.area)}</b><span>${esc(r.city||'')}${sub?' · '+sub:''}${ch}</span></div><div class="mrb"><b>${fmt(r.med_price,r.currency)}</b><span>${r.med_m2?fmt(r.med_m2,r.currency)+'/'+t('m2'):''}</span></div></div>`}).join(''):`<div class="empty">${t('nomore')}</div>`;
  const foot=cur.name?`<div class="srcbox"><b>${t('src')}:</b> <a href="${cur.url}" target="_blank" rel="noopener">${esc(cur.name)}</a><br><span>${esc(cur.licence||'')} · ${Number(cur.rows).toLocaleString('en-US')} · ${t('lastup')}: ${esc((cur.last_run||'').slice(0,10))}</span><div class="extnote">${t('ext')}</div></div>`:'';
- if(rows.length){$('#mk').innerHTML=`<div class="chips">${chips}</div>${body}${foot}`;return}
+ if(rows.length){$('#mk').innerHTML=`<div class="chips">${chips}</div>${pchips}${body}${foot}`;return}
  // fallback: averages from our own listings
  let ls=[];try{ls=await rest('/rest/v1/aq_listings?select=governorate,country,ptype,price,currency,purpose&status=eq.active&purpose=eq.sale&limit=500')}catch(e){}
  const g={};ls.forEach(l=>{const k=(l.governorate||l.country||'')+'|'+(l.ptype||'other');if(!g[k])g[k]={n:0,sum:0,cur:l.currency};g[k].n++;g[k].sum+=Number(l.price||0)});
