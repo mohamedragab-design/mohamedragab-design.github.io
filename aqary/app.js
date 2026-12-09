@@ -198,8 +198,8 @@ async function marketPage(){
  // fallback: averages from our own listings
  let ls=[];try{ls=await rest('/rest/v1/aq_listings?select=governorate,country,ptype,price,currency,purpose&status=eq.active&purpose=eq.sale&limit=500')}catch(e){}
  const g={};ls.forEach(l=>{const k=(l.governorate||l.country||'')+'|'+(l.ptype||'other');if(!g[k])g[k]={n:0,sum:0,cur:l.currency};g[k].n++;g[k].sum+=Number(l.price||0)});
- const own=Object.entries(g).map(([k,v])=>({k,area:k.split('|')[0],pt:k.split('|')[1],n:v.n,avg:Math.round(v.sum/v.n),cur:v.cur})).sort((a,b)=>b.n-a.n);
- $('#mk').innerHTML=`<div class="empty" style="padding:18px 0 8px"><b>${t('nomore')}</b><br>${L==='ar'?'بيانات الأسعار الرسمية بتتحدّث تلقائيًا. لحد ما تنزل، دي متوسطات إعلانات التطبيق نفسه.':'Official price data updates automatically. Until it lands, here are averages from our own listings.'}</div>`+
+ const own=Object.entries(g).map(([k,v])=>({k,area:k.split('|')[0],pt:k.split('|')[1],n:v.n,avg:Math.round(v.sum/v.n),cur:v.cur})).filter(o=>o.n>=3).sort((a,b)=>b.n-a.n);
+ $('#mk').innerHTML=`<div class="empty" style="padding:18px 0 8px"><b>${L==='ar'?'الأسعار الرسمية بتحمّل':'Official prices are loading'}</b><br>${L==='ar'?'بنقرأ سجلات البيع الرسمية دلوقتي. أول ما تنزل هتلاقي متوسط سعر المتر لكل منطقة هنا.':'We are reading the official sales records now. Area averages appear here as soon as they land.'}</div>`+
   (own.length?own.map(o=>`<div class="mrow"><div class="mra"><b>${esc(lab(GOV,o.area)||o.area||'—')}</b><span>${esc(o.pt)}</span></div><div class="mrb"><b>${fmt(o.avg,o.cur)}</b><span>${o.n} ${t('samples')}</span></div></div>`).join(''):`<div class="empty">${t('nomore')}</div>`)+
   (srcs.length?`<div class="srcbox">${srcs.map(x=>`<div><b>${esc(x.name)}</b> — ${esc(x.status)}${x.note?' · '+esc(String(x.note).slice(0,80)):''}</div>`).join('')}<div class="extnote">${t('ext')}</div></div>`:'');
 }
