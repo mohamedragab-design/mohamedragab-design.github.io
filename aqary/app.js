@@ -170,7 +170,7 @@ function portalLinks(o){
  const term=encodeURIComponent(portalTerm(o));
  if(!list.length){const q=encodeURIComponent((portalTerm(o))+' '+(L==='ar'?'عقارات':'real estate'));
    return [{n:'Google',u:'https://www.google.com/search?q='+q}];}
- return list.map(x=>({n:x[0],u:x[1]+(x[1].endsWith('=')?term:'')}));
+ return list.map(x=>({n:x[0],u:x[1]+(x[1].endsWith('/')?'':term)}));
 }
 function portalsSheet(o){o=o||{};const scope=o.country?'world':S.scope;
  const opt={gov:o.gov||(S.scope==='eg'?S.f.gov:null),country:o.country||(S.scope==='world'?S.f.country:null),ptype:o.ptype||S.f.ptype,purpose:o.purpose||S.f.purpose};
