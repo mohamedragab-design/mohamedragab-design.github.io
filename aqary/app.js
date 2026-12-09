@@ -131,7 +131,7 @@ Object.assign(TX.en,{sec_market:'Market prices',sec_market_p:'Real average sale 
 const QNAV=[['#/market','◧','أسعار السوق','Market'],['#/agencies','◉','مكاتب وشركات','Agencies'],['#/projects','◈','مشاريع جديدة','Projects'],['#/calc','∑','حاسبة التقسيم','Calculator'],['#/fav','♥','المفضلة','Saved']];
 
 const PORTS={
- eg:[['OLX','https://www.olx.com.eg/en/items/q-'],['Dubizzle','https://www.dubizzle.com.eg/en/search/?q='],['Aqarmap','https://aqarmap.com.eg/en/search?q='],['Property Finder','https://www.propertyfinder.eg/en/search?q='],['Bayut','https://www.bayut.eg/en/search/?q='],['Nawy','https://www.nawy.com/search?q=']],
+ eg:[['OLX','https://www.olx.com.eg/en/items/q-'],['Dubizzle','https://www.dubizzle.com.eg/en/search/?q='],['Facebook Marketplace','https://www.facebook.com/marketplace/search/?query='],['Facebook groups & posts','https://www.facebook.com/search/groups/?q='],['Aqarmap','https://aqarmap.com.eg/en/search?q='],['Property Finder','https://www.propertyfinder.eg/en/search?q='],['Bayut','https://www.bayut.eg/en/search/?q='],['Nawy','https://www.nawy.com/search?q=']],
  ae:[['Dubizzle','https://www.dubizzle.com/en/search/?q='],['Property Finder','https://www.propertyfinder.ae/en/search?q='],['Bayut','https://www.bayut.com/search/?q=']],
  sa:[['Haraj','https://haraj.com.sa/search?q='],['Aqar','https://www.aqar.fm/'],['Property Finder','https://www.propertyfinder.sa/en/search?q=']],
  kw:[['OpenSooq','https://www.opensooq.com/en/kw/real-estate'],['Bayut','https://www.bayut.com/']],
