@@ -164,13 +164,18 @@ function portalTerm(o){const pt=TYPES.find(x=>x[0]===o.ptype);const pu=PURP.find
  if(o.gov){const g=GOV.find(x=>x[0]===o.gov);if(g)parts.push(g[2]);}
  else if(o.country&&o.country!=='EG'){parts.push(ctryName(o.country));}
  return parts.join(' ')}
+function portalTermAr(o){const pt=TYPES.find(x=>x[0]===o.ptype);const pu=PURP.find(x=>x[0]===(o.purpose||'sale'));
+ const parts=[pt?pt[1]:'عقار',pu?pu[1]:'بيع'];
+ if(o.gov){const g=GOV.find(x=>x[0]===o.gov);if(g)parts.push(g[1]);}
+ return parts.join(' ')}
 function portalLinks(o){
  const cc=o.country&&o.country!=='EG'?o.country:'eg';
  const list=PORTS[cc]||[];
  const term=encodeURIComponent(portalTerm(o));
  if(!list.length){const q=encodeURIComponent((portalTerm(o))+' '+(L==='ar'?'عقارات':'real estate'));
    return [{n:'Google',u:'https://www.google.com/search?q='+q}];}
- return list.map(x=>({n:x[0],u:x[1]+(x[1].endsWith('/')?'':term)}));
+ const termAr=encodeURIComponent(portalTermAr(o));
+ return list.map(x=>({n:x[0],u:x[1]+(x[1].endsWith('/')?'':(/^Facebook/.test(x[0])&&L==='ar'?termAr:term))}));
 }
 function portalsSheet(o){o=o||{};const scope=o.country?'world':S.scope;
  const opt={gov:o.gov||(S.scope==='eg'?S.f.gov:null),country:o.country||(S.scope==='world'?S.f.country:null),ptype:o.ptype||S.f.ptype,purpose:o.purpose||S.f.purpose};
