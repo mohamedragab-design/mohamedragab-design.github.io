@@ -187,7 +187,7 @@ let MKC='',MKP='all';
 async function marketPage(){
  $('#app').innerHTML=header(1)+`<main><h2 class="t">${t('sec_market')}</h2><p class="sub">${t('sec_market_p')}</p><div id="mk"><div class="empty">${t('loading')}</div></div></main>`;
  let srcs=[];try{srcs=await rest('/rest/v1/aq_sources?select=*')}catch(e){}
- const live=srcs.filter(x=>Number(x.rows)>0);
+ const live=srcs.filter(x=>Number(x.rows)>0&&['uk','dubai','sa','abudhabi'].indexOf(x.key)>=0).sort((a,b)=>Number(b.rows)-Number(a.rows));
  if(!MKC&&live.length)MKC=live[0].key;
  let rows=[];try{rows=await rest('/rest/v1/aq_market?select=*&order=area.asc&limit=120&ptype=eq.'+MKP+(MKC?'&source=eq.'+MKC:''))}catch(e){}
  const cur=live.find(x=>x.key===MKC)||{};
