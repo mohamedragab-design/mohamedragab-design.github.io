@@ -209,7 +209,7 @@ const AGG=[['cairo','القاهرة','Cairo'],['giza','الجيزة','Giza'],['a
 let AGC='',AGQ='';
 async function agencyPage(){
  $('#app').innerHTML=header(1)+`<main><h2 class="t">${t('sec_ag')}</h2><p class="sub">${t('sec_ag_p')}</p><input id="agq" placeholder="${L==='ar'?'دوّر باسم المكتب':'Search by name'}" value="${esc(AGQ)}" oninput="AGQ=this.value;agList()"><div class="chips" id="agc"></div><div id="agl"><div class="empty">${t('loading')}</div></div></main>`;
- $('#agc').innerHTML=`<button class="chip ${!AGC?'on':''}" onclick="AGC='';agencyPage()">${t('allgov')}</button>`+AGG.slice(0,10).map(g=>`<button class="chip ${AGC===g[0]?'on':''}" onclick="AGC='${g[0]}';agencyPage()">${L==='ar'?g[1]:g[2]}</button>`).join('');
+ $('#agc').innerHTML=`<button class="chip ${!AGC?'on':''}" onclick="AGC='';agencyPage()">${t('allgov')}</button>`+GOV.map(g=>`<button class="chip ${AGC===g[0]?'on':''}" onclick="AGC='${g[0]}';agencyPage()">${L==='ar'?g[1]:g[2]}</button>`).join('');
  agList();
 }
 async function agList(){
