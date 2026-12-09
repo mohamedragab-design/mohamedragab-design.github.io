@@ -40,6 +40,7 @@ p{font-size:17px;opacity:.93}
 .film video{width:100%;border-radius:14px;border:1px solid var(--line);background:#000;display:block}
 .film figcaption{font-size:14px;opacity:.7;margin-top:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:18px 0 0;align-items:start}
+.grid.wide{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .grid button{display:block;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--navy2);cursor:zoom-in;line-height:0}
 .grid img{width:100%;height:auto;display:block;transition:transform .35s}
 .grid button:hover img{transform:scale(1.03)}
@@ -82,9 +83,11 @@ footer{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-si
 <h2><small>البوسترات</small>8 تصميمات بتعرض المنتج مش بتتكلم عنه</h2>
 <p>المجموعة مبنية على فكرة واحدة: المنتج في نص الصورة وباقي التصميم بيخدمه. بول زجاجي مضلّع، تشكيلة برطمانات بأحجام وألوان مختلفة، أطقم فخار على طاولة مع ورد طبيعي، وكراتين جاهزة للشحن. وكل بوستر فيه نفس الشريط تحت: الشعار ورقم <span dir="ltr">01000988971</span> — فالصفحة كلها بتبان علامة واحدة.</p>
 <p>والرسائل مكتوبة بلغة تصدير مش لغة إعلان: «نجهز منتجاتنا لتصل إلى أسواق العالم»، «تنوع في المنتجات.. وهويتك في الجودة»، «منتجاتنا تستحق أن تصل إلى أسواق جديدة»، و«من مصر إلى الأسواق العالمية». ده اللي بيتكلم مع مستورد أو محل جملة بيدور على تشكيلة واحدة تسدّ احتياجه.</p>
-<div class="grid" id="g">
+<div class="grid wide" data-g>
 <button type="button" data-src="assets/images/alsary-01.jpg"><img src="assets/images/alsary-01.jpg" alt="شعار AL SARY GLOBAL الذهبي على خلفية كحلية غامقة" loading="lazy" width="1080" height="1350"></button>
 <button type="button" data-src="assets/images/alsary-02.jpg"><img src="assets/images/alsary-02.jpg" alt="بوستر تعريفي بخدمة تصدير الزجاج والسيراميك مع بيانات التواصل" loading="lazy" width="1080" height="1350"></button>
+</div>
+<div class="grid" id="g" data-g>
 <button type="button" data-src="assets/images/alsary-03.jpg"><img src="assets/images/alsary-03.jpg" alt="بوستر بول زجاجي مضلّع برسالة «كل قطعة لها حكاية من الإبداع»" loading="lazy" width="1080" height="1350"></button>
 <button type="button" data-src="assets/images/alsary-04.jpg"><img src="assets/images/alsary-04.jpg" alt="بوستر كراتين AL SARY GLOBAL مع منتجات جاهزة للتصدير" loading="lazy" width="1080" height="1350"></button>
 <button type="button" data-src="assets/images/alsary-05.jpg"><img src="assets/images/alsary-05.jpg" alt="بوستر طقم فخار مع بوكيه ورد برسالة «اختيارات متنوعة»" loading="lazy" width="1080" height="1350"></button>
@@ -102,8 +105,10 @@ footer{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);font-si
 <div id="lb" role="dialog" aria-label="عرض الصورة"><img alt=""></div>
 <script>
 (function(){
-  var g=document.getElementById('g'),lb=document.getElementById('lb'),img=lb.querySelector('img');
-  g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;img.src=b.dataset.src;lb.classList.add('on');});
+  var lb=document.getElementById('lb'),img=lb.querySelector('img');
+  document.querySelectorAll('[data-g]').forEach(function(g){
+    g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;img.src=b.dataset.src;lb.classList.add('on');});
+  });
   lb.addEventListener('click',function(){lb.classList.remove('on');img.src='';});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){lb.classList.remove('on');img.src='';}});
 })();
