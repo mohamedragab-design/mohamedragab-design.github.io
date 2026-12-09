@@ -1,0 +1,38 @@
+name: Aqary World data
+on:
+  push:
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/aqary-data.yml'
+  schedule:
+    - cron: '15 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch sources
+        working-directory: .
+        run: |
+          set -x
+          python scripts/fetch_uk.py || echo "UK FAILED"
+          python scripts/fetch_osm.py || echo "OSM FAILED"
+          python scripts/fetch_dubai.py || echo "DUBAI FAILED"
+          python scripts/fetch_sa.py || echo "SA FAILED"
+          python scripts/merge.py || echo "MERGE FAILED"
+        continue-on-error: true
+      - name: Commit data
+        run: |
+          git config user.name "aqary-data-bot"
+          git config user.email "actions@users.noreply.github.com"
+          ls -la data || true
+          git add data
+          git commit -m "data: refresh market data [skip ci]" || echo "no changes"
+          git push || echo "push failed"
