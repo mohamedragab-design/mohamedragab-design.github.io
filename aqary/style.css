@@ -140,3 +140,30 @@ h2.t{margin:14px 0 2px;font-size:21px}
 .sheet>div{max-height:88vh;max-height:88dvh;padding-top:26px}
 .sheet h3{margin:0 0 6px;font-size:20px;line-height:1.5;padding-top:2px}
 .note{background:#F3EFFF;border-color:#DDD3FB}
+/* v1.2 sections */
+.qnav{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 4px;margin:0 -2px}
+.qnav a{flex:0 0 auto;min-width:86px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border-radius:16px;background:#fff;border:1px solid var(--line,#ECE9F5);text-decoration:none;color:var(--pri);font-size:12px;box-shadow:0 2px 10px rgba(31,17,72,.04)}
+.qnav a b{font-size:17px;line-height:1;color:#6D28D9}
+.qnav a span{font-weight:600;white-space:nowrap}
+.btn.allsites{margin-top:12px;background:linear-gradient(135deg,#4F46E5,#7C3AED);color:#fff}
+.sub{color:var(--mut);font-size:13px;line-height:1.7;margin:0 0 14px}
+.plist{display:grid;gap:8px;margin-top:10px}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:13px 14px;border-radius:14px;background:#F7F5FF;border:1px solid #E7E1FB;text-decoration:none;color:var(--ink,#15112E)}
+.prow b{font-size:15px}.prow span{font-size:12px;color:#6D28D9;font-weight:700}
+.extnote{margin-top:10px;font-size:11px;color:#8B84A6;text-align:center}
+.favb{position:absolute;top:8px;inset-inline-start:8px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:15px;color:#7C3AED;z-index:3}
+.card{position:relative}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;background:#fff;border:1px solid #EFECF8;margin-bottom:8px}
+.mra{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mra b{font-size:15px}.mra span{font-size:12px;color:var(--mut)}
+.mrb{text-align:end;display:flex;flex-direction:column;gap:2px;flex:0 0 auto}
+.mrb b{font-size:15px;color:#4F46E5}.mrb span{font-size:11px;color:var(--mut)}
+.srcbox{margin-top:14px;padding:12px 14px;border-radius:14px;background:#F7F5FF;border:1px solid #E7E1FB;font-size:12px;color:#4A4460;line-height:1.7}
+.srcbox a{color:#5B21B6;font-weight:700}
+.agrow{padding:13px 14px;border-radius:14px;background:#fff;border:1px solid #EFECF8;margin-bottom:8px}
+.agrow b{font-size:15px}
+.agacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.agacts .btn{text-decoration:none}
+.calcbox{margin-top:16px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#F3EFFF,#EDE7FF);display:grid;gap:10px}
+.calcbox div{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.calcbox b{font-size:17px;color:#4F46E5}

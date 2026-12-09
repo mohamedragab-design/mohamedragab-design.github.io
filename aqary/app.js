@@ -47,7 +47,7 @@ function setLang(l){L=l;localStorage.aqL=l;document.documentElement.lang=l;docum
 function header(back){return `<div class="top">${back?`<button class="back" onclick="history.back()">${IC.back}</button>`:''}<div class="brand" id="brand"><img src="logo.png" class="mk" alt=""><div><b>Aqary World</b><small>${L==='ar'?'عقاري وورلد':t('tag')}</small></div></div>${U?`<button class="pill" onclick="location.hash='#/me'">${sz('user',16)}</button>`:''}<button class="pill" onclick="setLang('${L==='ar'?'en':'ar'}')">${t('lang')}</button></div>`}
 let taps=0,tt;document.addEventListener('click',e=>{if(e.target.closest('#brand')){taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1600);if(taps>=5){taps=0;adminEntry()}}});
 function ph(l){const c={apartment:'#2c7a8a,#7C3AED',villa:'#8B5CF6,#3B1B7A',land:'#5B8E7D,#1F4A3E',shop:'#C26BA8,#4A2150',office:'#4A7BD0,#1B2A6A',chalet:'#E09A6A,#7A3A5A',other:'#777,#333'}[l.ptype]||'#2c7a8a,#7C3AED';const [a,b]=c.split(',');const im=(l.images||[])[0];return `<div class="ph" style="background:linear-gradient(135deg,${a},${b})">${im?`<img loading="lazy" src="${esc(im)}" alt="">`:`<span style="color:#fff;opacity:.5">${sz(l.ptype,72)}</span>`}`}
-function cardHTML(l){const loc=l.scope==='eg'?lab(GOV,l.governorate):lab(CTRY,l.country);return `<button class="card" onclick="location.hash='#/l/${l.id}'">${ph(l)}<span class="tag ${l.purpose}">${lab(PURP,l.purpose)}</span>${l.is_demo?`<span class="demo">${t('demo')}</span>`:''}<span class="tag2">${lab(TYPES,l.ptype)}</span><div class="ov"><div class="price">${fmt(l.price,l.currency)}${l.purpose==='rent'?` <small>${t('month')}</small>`:''}</div></div></div><div class="cb"><div class="ct">${esc(l.title)}</div><div class="loc">${sz('pin',14)} ${esc(loc)}${l.area?' · '+esc(l.area):''}</div><div class="meta">${l.area_m2?`<span>${IC.area}${l.area_m2} ${t('m2')}</span>`:''}${l.beds?`<span>${IC.bed}${l.beds}</span>`:''}${l.baths?`<span>${IC.bath}${l.baths}</span>`:''}</div></div></button>`}
+function cardHTML(l){const loc=l.scope==='eg'?lab(GOV,l.governorate):lab(CTRY,l.country);return `<button class="card" onclick="location.hash='#/l/${l.id}'">${ph(l)}<span class="tag ${l.purpose}">${lab(PURP,l.purpose)}</span>${l.is_demo?`<span class="demo">${t('demo')}</span>`:''}<span class="tag2">${lab(TYPES,l.ptype)}</span><span class="favb" onclick="event.stopPropagation();togFav('${l.id}')">${isFav(l.id)?'♥':'♡'}</span><div class="ov"><div class="price">${fmt(l.price,l.currency)}${l.purpose==='rent'?` <small>${t('month')}</small>`:''}</div></div></div><div class="cb"><div class="ct">${esc(l.title)}</div><div class="loc">${sz('pin',14)} ${esc(loc)}${l.area?' · '+esc(l.area):''}</div><div class="meta">${l.area_m2?`<span>${IC.area}${l.area_m2} ${t('m2')}</span>`:''}${l.beds?`<span>${IC.bed}${l.beds}</span>`:''}${l.baths?`<span>${IC.bath}${l.baths}</span>`:''}</div></div></button>`}
 async function loadCfg(){try{const r=await rest('/rest/v1/aq_settings?select=*');r.forEach(x=>S.cfg[x.key]=x.value)}catch(e){}}
 async function fetchList(reset){if(S.busy)return;S.busy=true;if(reset){S.page=0;S.items=[];S.end=false}
  const f=S.f,P=['select=*','status=eq.active','scope=eq.'+S.scope,'purpose=eq.'+f.purpose];
@@ -66,8 +66,8 @@ function home(){const eg=S.scope==='eg';$('#app').innerHTML=header()+`<main><div
 <div class="glass"><div class="dest"><button class="eg ${eg?'on':''}" onclick="setScope('eg')">${t('eg')}<small>${t('egs')}</small>${IC.land}</button><button class="wd ${!eg?'on':''}" onclick="setScope('world')">${t('wd')}<small>${t('wds')}</small>${IC.globe}</button></div>
 <label>${eg?t('gov'):t('country')}</label><select onchange="setF('${eg?'gov':'country'}',this.value)">${eg?opts(GOV,S.f.gov,1):opts(CTRY,S.f.country,1)}</select>
 <label>${t('type')}</label><div id="chips">${chips()}</div>
-<div class="seg" id="purp" style="margin-top:12px">${purpHTML()}</div></div>
-<div class="bar"><h3 class="stitle">${t('results')}</h3><select onchange="setF('sort',this.value)"><option value="new" ${S.f.sort==='new'?'selected':''}>${t('new')}</option><option value="lo" ${S.f.sort==='lo'?'selected':''}>${t('lo')}</option><option value="hi" ${S.f.sort==='hi'?'selected':''}>${t('hi')}</option></select></div>
+<div class="seg" id="purp" style="margin-top:12px">${purpHTML()}</div><button class="btn allsites" onclick="portalsSheet()">${t('allsites')}</button></div>
+<div class="qnav">${QNAV.map(x=>`<a href="${x[0]}"><b>${x[1]}</b><span>${L==='ar'?x[2]:x[3]}</span></a>`).join('')}</div><div class="bar"><h3 class="stitle">${t('results')}</h3><select onchange="setF('sort',this.value)"><option value="new" ${S.f.sort==='new'?'selected':''}>${t('new')}</option><option value="lo" ${S.f.sort==='lo'?'selected':''}>${t('lo')}</option><option value="hi" ${S.f.sort==='hi'?'selected':''}>${t('hi')}</option></select></div>
 <div id="list"><div class="empty">${t('loading')}</div></div><div class="foot">${t('foot')}</div></main><button class="fab" onclick="location.hash='#/post'">${IC.plus}${t('post')}</button>`;fetchList(true)}
 async function detail(id){$('#app').innerHTML=header(1)+`<main><div class="empty">${t('loading')}</div></main>`;let l;try{const r=await rest('/rest/v1/aq_listings?select=*&id=eq.'+id);l=r[0]}catch(e){}
  if(!l){$('#app').innerHTML=header(1)+`<main><div class="empty">${t('none')}</div></main>`;return}
@@ -80,7 +80,7 @@ async function detail(id){$('#app').innerHTML=header(1)+`<main><div class="empty
  <div class="specs">${l.area_m2?`<div><b>${l.area_m2}</b><span>${t('m2')}</span></div>`:''}${l.beds?`<div><b>${l.beds}</b><span>${t('beds')}</span></div>`:''}${l.baths?`<div><b>${l.baths}</b><span>${t('baths')}</span></div>`:''}</div>
  ${l.description?`<div class="panel"><b>${t('desc')}</b><p style="white-space:pre-wrap;margin:6px 0 0">${esc(l.description)}</p></div>`:''}
  <div class="panel" style="display:flex;justify-content:space-between;align-items:center"><span>${t('by')}</span><b>${esc(l.owner_name||'Aqary World')}</b></div>
- <div style="display:grid;gap:10px;margin-top:14px"><a class="btn wa" href="${waLink(l.whatsapp,(L==='ar'?'مهتم بالإعلان: ':'Interested in: ')+l.title+' (Aqary World)')}" target="_blank">${sz('wa',22)}${t('wa')}</a><button class="btn gold" onclick="dealSheet(_dl)">${sz('handshake',22)}${t('deal')}</button></div></main>`}
+ <div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" style="flex:1" onclick="togFav('${l.id}',1)">${isFav(l.id)?'♥ '+t('fav_del'):'♡ '+t('fav_add')}</button><button class="btn ghost" style="flex:1" onclick="portalsSheet({gov:l.governorate,country:l.country,ptype:l.ptype,purpose:l.purpose})">${t('allsites')}</button></div><div style="display:grid;gap:10px;margin-top:14px"><a class="btn wa" href="${waLink(l.whatsapp,(L==='ar'?'مهتم بالإعلان: ':'Interested in: ')+l.title+' (Aqary World)')}" target="_blank">${sz('wa',22)}${t('wa')}</a><button class="btn gold" onclick="dealSheet(_dl)">${sz('handshake',22)}${t('deal')}</button></div></main>`}
 function sheet(h){closeSheet();const d=document.createElement('div');d.className='sheet';d.id='sheet';d.onclick=e=>{if(e.target===d)closeSheet()};d.innerHTML=`<div>${h}</div>`;document.body.appendChild(d)}
 function closeSheet(){const s=$('#sheet');if(s)s.remove()}
 function authSheet(cb){window._cb=cb;_mode='login';sheet(`<div class="authbox"><img src="logo.png" class="lg" alt=""><h3>Aqary World</h3><p style="color:var(--mut);margin:4px 0 8px">${t('authp')}</p></div><div class="seg"><button id="tl" class="on" onclick="authMode('login')">${t('login')}</button><button id="ts" onclick="authMode('signup')">${t('signup')}</button></div><div id="nmw" style="display:none"><label>${t('yname')}</label><input id="an" autocomplete="name"></div><label>${t('phone')}</label><input id="ap" type="tel" inputmode="tel" dir="ltr" placeholder="01XXXXXXXXX" autocomplete="tel"><label>${t('pw')}</label><input id="aw" type="password" autocomplete="current-password"><div style="margin-top:16px"><button class="btn" id="ab" onclick="doAuth()">${t('login')}</button></div>`)}
@@ -120,6 +120,115 @@ async function saveSet(){try{for(const [k,i] of [['commission_seller_pct','c1'],
 async function chPw(){const n=$('#np').value;if(n.length<6)return toast(t('shortpw'));try{await rpc('aq_admin_change_pw',{p:ADM,n});ADM=n;sessionStorage.aqA=n;toast(t('save')+' ✓')}catch(e){toast(t('err'))}}
 function adminEdit(id){const l=id?(window._al||[]).find(x=>x.id===id):null;window._eg=l?l.governorate:'';window._wc=l?l.country:'';sheet(`<h3>${l?t('edit'):t('post')}</h3>${formHTML(l)}<div style="margin-top:14px"><button class="btn gold" onclick="adminSave('${id||''}')">${t('save')}</button></div>`);fScope();photosUI()}
 async function adminSave(id){const d=readForm();if(!d)return toast(t('need'));if(!d.whatsapp)d.whatsapp=S.cfg.whatsapp_support||'0';if(!id){d.owner_name='Aqary World';d.status='active'}try{await rpc('aq_admin_save',{p:ADM,i:id||null,d});closeSheet();adminPage()}catch(e){toast(t('err'))}}
-function route(){closeSheet();const h=location.hash.slice(1)||'/';window.scrollTo(0,0);if(h.startsWith('/l/'))detail(h.slice(3));else if(h==='/post')postPage();else if(h==='/me')mePage();else if(h==='/admin')adminPage();else home()}
+function route(){closeSheet();const h=location.hash.slice(1)||'/';window.scrollTo(0,0);if(h.startsWith('/l/'))detail(h.slice(3));else if(h==='/post')postPage();else if(h==='/me')mePage();else if(h==='/admin')adminPage();else if(h==='/market')marketPage();else if(h==='/agencies')agencyPage();else if(h==='/calc')calcPage();else if(h==='/fav')favPage();else if(h==='/projects')projPage();else home()}
 window.addEventListener('hashchange',route);
 loadCfg().then(()=>{route();setTimeout(()=>$('#splash').classList.add('off'),1300)});
+
+/* ================= Aqary World v1.2 — sections, market data, portals ================= */
+Object.assign(T.ar,{sec_market:'أسعار السوق',sec_market_p:'متوسط أسعار البيع الفعلية من سجلات رسمية. البيانات من مصدر خارجي ومش إعلانات عندنا.',sec_ag:'مكاتب وشركات العقارات',sec_ag_p:'دليل مكاتب حقيقي من خرائط OpenStreetMap. من مصدر خارجي.',sec_pr:'مشاريع جديدة',sec_calc:'حاسبة التقسيم',sec_fav:'المفضلة',allsites:'دوّر في كل المواقع',allsites_p:'اختار موقع والبحث يفتح جاهز — النتائج بتظهر على الموقع نفسه.',ext:'من مصدر خارجي',samples:'صفقة',perm2:'سعر المتر',lastup:'آخر تحديث',src:'المصدر',call:'اتصال',site:'الموقع',map:'الخريطة',nomore:'مفيش بيانات',down:'المقدم %',years:'عدد السنين',rate:'الفايدة السنوية %',monthly:'القسط الشهري',total:'إجمالي المدفوع',ints:'إجمالي الفايدة',fav_add:'حفظ',fav_del:'محفوظ',fav_empty:'مفيش حاجات محفوظة',fav_hint:'اضغط القلب على أي إعلان تحبه',proj_empty:'مفيش مشاريع مضافة',proj_hint:'المشاريع الجديدة بتتضاف من لوحة الإدارة',price_from:'يبدأ من',handover:'التسليم',developer:'المطوّر',allgov:'كل المحافظات',opensite:'افتح البحث',ref:'رقم مرجعي'});
+Object.assign(T.en,{sec_market:'Market prices',sec_market_p:'Real average sale prices from official records. External data, not our listings.',sec_ag:'Agencies & offices',sec_ag_p:'Real office directory from OpenStreetMap. External data.',sec_pr:'New projects',sec_calc:'Payment calculator',sec_fav:'Saved',allsites:'Search every site',allsites_p:'Pick a site and the search opens ready. Results show on that site.',ext:'external source',samples:'sales',perm2:'price/m²',lastup:'Last update',src:'Source',call:'Call',site:'Website',map:'Map',nomore:'No data yet',down:'Down payment %',years:'Years',rate:'Annual rate %',monthly:'Monthly payment',total:'Total paid',ints:'Total interest',fav_add:'Save',fav_del:'Saved',fav_empty:'Nothing saved yet',fav_hint:'Tap the heart on any listing',proj_empty:'No projects added yet',proj_hint:'Projects are added from the admin dashboard',price_from:'From',handover:'Handover',developer:'Developer',allgov:'All governorates',opensite:'Open search',ref:'Ref'});
+
+const QNAV=[['#/market','◧','أسعار السوق','Market'],['#/agencies','◉','مكاتب وشركات','Agencies'],['#/projects','◈','مشاريع جديدة','Projects'],['#/calc','∑','حاسبة التقسيم','Calculator'],['#/fav','♥','المفضلة','Saved']];
+
+const PORTS={
+ eg:[['OLX','https://www.olx.com.eg/en/items/q-'],['Dubizzle','https://www.dubizzle.com.eg/en/search/?q='],['Aqarmap','https://aqarmap.com.eg/en/search?q='],['Property Finder','https://www.propertyfinder.eg/en/search?q='],['Bayut','https://www.bayut.eg/en/search/?q='],['Nawy','https://www.nawy.com/search?q=']],
+ ae:[['Dubizzle','https://www.dubizzle.com/en/search/?q='],['Property Finder','https://www.propertyfinder.ae/en/search?q='],['Bayut','https://www.bayut.com/search/?q=']],
+ sa:[['Haraj','https://haraj.com.sa/search?q='],['Aqar','https://www.aqar.fm/'],['Property Finder','https://www.propertyfinder.sa/en/search?q=']],
+ kw:[['OpenSooq','https://www.opensooq.com/en/kw/real-estate'],['Bayut','https://www.bayut.com/']],
+ qa:[['Property Finder','https://www.propertyfinder.qa/en/search?q='],['Mzad Qatar','https://mzadqatar.com/']],
+ bh:[['Property Finder','https://www.propertyfinder.bh/en/search?q='],['OpenSooq','https://www.opensooq.com/en/bh/real-estate']],
+ om:[['OpenSooq','https://www.opensooq.com/en/om/real-estate'],['OLX Oman','https://www.olx.com.om/']],
+ jo:[['OpenSooq','https://www.opensooq.com/en/jo/real-estate'],['Bayut','https://www.bayut.com/']],
+ lb:[['OLX Lebanon','https://www.olx.com.lb/'],['Property Finder','https://www.propertyfinder.com.lb/']],
+ ma:[['Mubawab','https://www.mubawab.ma/en/'],['Avito','https://www.avito.ma/fr/maroc/immobilier']],
+ tn:[['Mubawab','https://www.mubawab.tn/en/'],['Tayara','https://www.tayara.tn/ads/c/Immobilier']],
+ dz:[['Mubawab','https://www.mubawab.dz/en/'],['Ouedkniss','https://www.ouedkniss.com/immobilier']],
+ tr:[['Sahibinden','https://www.sahibinden.com/satilik'],['Hepsiemlak','https://www.hepsiemlak.com/satilik']],
+ gb:[['Rightmove','https://www.rightmove.co.uk/property-for-sale/search.html?searchLocation='],['Zoopla','https://www.zoopla.co.uk/for-sale/'],['OnTheMarket','https://www.onthemarket.com/for-sale/']],
+ de:[['ImmoScout24','https://www.immobilienscout24.de/Suche/de/wohnung-kaufen'],['Immowelt','https://www.immowelt.de/suche/kaufen']],
+ fr:[['SeLoger','https://www.seloger.com/annonces/achat/'],['Bien ici','https://www.bienici.com/recherche/achat/france']],
+ es:[['Idealista','https://www.idealista.com/venta-viviendas/'],['Fotocasa','https://www.fotocasa.es/es/comprar/viviendas/todas-las-zonas/l']],
+ it:[['Immobiliare.it','https://www.immobiliare.it/vendita-case/'],['Idealista','https://www.idealista.it/vendita-case/']],
+ pt:[['Idealista','https://www.idealista.pt/comprar-casas/'],['Imovirtual','https://www.imovirtual.com/pt/resultados/comprar']],
+ nl:[['Funda','https://www.funda.nl/koop/'],['Pararius','https://www.pararius.com/apartments/netherlands']],
+ us:[['Zillow','https://www.zillow.com/homes/for_sale/'],['Realtor.com','https://www.realtor.com/realestateforsale'],['Redfin','https://www.redfin.com/']],
+ ca:[['Realtor.ca','https://www.realtor.ca/map'],['Zillow','https://www.zillow.com/homes/for_sale/']],
+ au:[['realestate.com.au','https://www.realestate.com.au/buy/'],['Domain','https://www.domain.com.au/sale/']],
+ in:[['99acres','https://www.99acres.com/property-in-india-ffid'],['MagicBricks','https://www.magicbricks.com/property-for-sale/residential-real-estate']],
+ gr:[['Spitogatos','https://www.spitogatos.gr/en/'],['XE','https://www.xe.gr/en/']],
+ cy:[['Bazaraki','https://www.bazaraki.com/real-estate/'],['Spitogatos','https://www.spitogatos.gr/en/']]
+};
+const ctryName=cc=>{const c=CTRY.find(x=>x[0]===cc);return c?(L==='ar'?c[1]:c[2]):''};
+function portalTerm(o){const pt=TYPES.find(x=>x[0]===o.ptype);const pu=PURP.find(x=>x[0]===(o.purpose||'sale'));
+ const parts=[pt?pt[2]:(L==='ar'?'عقار':'property'),pu?(pu[0]==='rent'?'for rent':pu[0]==='wanted'?'wanted':'for sale'):'for sale'];
+ if(o.gov){const g=GOV.find(x=>x[0]===o.gov);if(g)parts.push(g[2]);}
+ else if(o.country&&o.country!=='EG'){parts.push(ctryName(o.country));}
+ return parts.join(' ')}
+function portalLinks(o){
+ const cc=o.country&&o.country!=='EG'?o.country:'eg';
+ const list=PORTS[cc]||[];
+ const term=encodeURIComponent(portalTerm(o));
+ if(!list.length){const q=encodeURIComponent((portalTerm(o))+' '+(L==='ar'?'عقارات':'real estate'));
+   return [{n:'Google',u:'https://www.google.com/search?q='+q}];}
+ return list.map(x=>({n:x[0],u:x[1]+(x[1].endsWith('=')?term:'')}));
+}
+function portalsSheet(o){o=o||{};const scope=o.country?'world':S.scope;
+ const opt={gov:o.gov||(S.scope==='eg'?S.f.gov:null),country:o.country||(S.scope==='world'?S.f.country:null),ptype:o.ptype||S.f.ptype,purpose:o.purpose||S.f.purpose};
+ const links=portalLinks(opt);
+ sheet(`<h3>${t('allsites')}</h3><p class="sub">${t('allsites_p')}</p><div class="plist">${links.map(x=>`<a class="prow" href="${x.u}" target="_blank" rel="noopener"><b>${esc(x.n)}</b><span>${t('opensite')} ›</span></a>`).join('')}</div><div class="extnote">${t('ext')}</div>`);
+}
+const FAV=()=>{try{return JSON.parse(localStorage.aqF||'[]')}catch(e){return []}};
+const isFav=id=>FAV().indexOf(id)>=0;
+function togFav(id,redraw){const a=FAV();const i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);localStorage.aqF=JSON.stringify(a);
+ if(redraw)detail(id);else{const e=window.event;if(e&&e.target)e.target.textContent=isFav(id)?'♥':'♡';toast(isFav(id)?t('fav_add')+' ✓':t('fav_del'))}}
+const SRCN={uk:'HM Land Registry',dubai:'Dubai Land Department',sa:'Saudi Open Data'};
+const SRCW={uk:'GB',dubai:'AE',sa:'SA'};
+let MKC='';
+async function marketPage(){
+ $('#app').innerHTML=header(1)+`<main><h2 class="t">${t('sec_market')}</h2><p class="sub">${t('sec_market_p')}</p><div id="mk"><div class="empty">${t('loading')}</div></div></main>`;
+ let srcs=[];try{srcs=await rest('/rest/v1/aq_sources?select=*')}catch(e){}
+ const live=srcs.filter(x=>Number(x.rows)>0);
+ if(!MKC&&live.length)MKC=live[0].key;
+ let rows=[];try{rows=await rest('/rest/v1/aq_market?select=*&order=samples.desc&limit=80'+(MKC?'&source=eq.'+MKC:''))}catch(e){}
+ const cur=live.find(x=>x.key===MKC)||{};
+ const chips=live.map(x=>`<button class="chip ${MKC===x.key?'on':''}" onclick="MKC='${x.key}';marketPage()">${SRCN[x.key]||x.key}</button>`).join('');
+ const body=rows.length?rows.map(r=>`<div class="mrow"><div class="mra"><b>${esc(r.area)}</b><span>${esc(r.city||'')}${r.ptype&&r.ptype!=='other'?' · '+esc(r.ptype):''}</span></div><div class="mrb"><b>${fmt(r.med_price,r.currency)}</b><span>${r.samples} ${t('samples')}${r.med_m2?' · '+fmt(r.med_m2,r.currency)+'/'+t('m2'):''}</span></div></div>`).join(''):`<div class="empty">${t('nomore')}</div>`;
+ const foot=cur.name?`<div class="srcbox"><b>${t('src')}:</b> <a href="${cur.url}" target="_blank" rel="noopener">${esc(cur.name)}</a><br><span>${esc(cur.licence||'')} · ${Number(cur.rows).toLocaleString('en-US')} ${t('rows')||''} · ${t('lastup')}: ${esc((cur.last_run||'').slice(0,10))}</span><div class="extnote">${t('ext')}</div></div>`:'';
+ $('#mk').innerHTML=`<div class="chips">${chips}</div>${body}${foot}`;
+}
+const AGG=[['cairo','القاهرة','Cairo'],['giza','الجيزة','Giza'],['alexandria','الإسكندرية','Alexandria'],['qalyubia','القليوبية','Qalyubia'],['sharqia','الشرقية','Sharqia'],['dakahlia','الدقهلية','Dakahlia'],['gharbia','الغربية','Gharbia'],['monufia','المنوفية','Monufia'],['beheira','البحيرة','Beheira'],['kafrelsheikh','كفر الشيخ','Kafr El Sheikh'],['damietta','دمياط','Damietta'],['portsaid','بورسعيد','Port Said'],['suez','السويس','Suez'],['ismailia','الإسماعيلية','Ismailia'],['faiyum','الفيوم','Fayoum'],['benisuef','بني سويف','Beni Suef'],['minya','المنيا','Minya'],['asyut','أسيوط','Asyut'],['sohag','سوهاج','Sohag'],['qena','قنا','Qena'],['luxor','الأقصر','Luxor'],['aswan','أسوان','Aswan'],['redsea','البحر الأحمر','Red Sea'],['matrouh','مطروح','Matrouh'],['newvalley','الوادي الجديد','New Valley'],['northsinai','شمال سيناء','North Sinai'],['southsinai','جنوب سيناء','South Sinai']];
+let AGC='',AGQ='';
+async function agencyPage(){
+ $('#app').innerHTML=header(1)+`<main><h2 class="t">${t('sec_ag')}</h2><p class="sub">${t('sec_ag_p')}</p><input id="agq" placeholder="${L==='ar'?'دوّر باسم المكتب':'Search by name'}" value="${esc(AGQ)}" oninput="AGQ=this.value;agList()"><div class="chips" id="agc"></div><div id="agl"><div class="empty">${t('loading')}</div></div></main>`;
+ $('#agc').innerHTML=`<button class="chip ${!AGC?'on':''}" onclick="AGC='';agencyPage()">${t('allgov')}</button>`+AGG.slice(0,10).map(g=>`<button class="chip ${AGC===g[0]?'on':''}" onclick="AGC='${g[0]}';agencyPage()">${L==='ar'?g[1]:g[2]}</button>`).join('');
+ agList();
+}
+async function agList(){
+ let rows=[];const q=''+(AGC?'&gov=eq.'+AGC:'')+(AGQ?'&name=ilike.*'+encodeURIComponent(AGQ)+'*':'');
+ try{rows=await rest('/rest/v1/aq_agencies?select=*&order=name&limit=60'+q)}catch(e){}
+ const el=$('#agl');if(!el)return;
+ el.innerHTML=rows.length?rows.map(a=>`<div class="agrow"><b>${esc(a.name)}</b>${a.address?`<span class="loc">${esc(a.address)}</span>`:''}<div class="agacts">${a.phone?`<a class="btn sm ghost" href="tel:${esc(a.phone)}">${t('call')} ${esc(a.phone)}</a>`:''}${a.website?`<a class="btn sm ghost" href="${esc(a.website)}" target="_blank" rel="noopener">${t('site')}</a>`:''}${a.osm?`<a class="btn sm ghost" href="https://www.openstreetmap.org/${esc(a.osm)}" target="_blank" rel="noopener">${t('map')}</a>`:''}</div></div>`).join(''):`<div class="empty">${t('nomore')}</div>`;
+}
+async function projPage(){
+ $('#app').innerHTML=header(1)+`<main><h2 class="t">${t('sec_pr')}</h2><div id="pj"><div class="empty">${t('loading')}</div></div></main>`;
+ let rows=[];try{rows=await rest('/rest/v1/aq_projects?select=*&order=created_at.desc&limit=40')}catch(e){}
+ $('#pj').innerHTML=rows.length?rows.map(p=>`<div class="arow"><b>${esc(p.name)}</b>${p.developer?` <span class="st demo">${esc(p.developer)}</span>`:''}<div class="loc">${esc(p.city||'')}${p.area?' · '+esc(p.area):''}${p.handover?' · '+t('handover')+' '+esc(p.handover):''}</div>${p.price_from?`<div>${t('price_from')} <b>${fmt(p.price_from,p.currency)}</b></div>`:''}${p.url?`<a class="btn sm ghost" style="margin-top:8px" href="${esc(p.url)}" target="_blank" rel="noopener">${t('site')}</a>`:''}</div>`).join(''):`<div class="empty"><b>${t('proj_empty')}</b><br>${t('proj_hint')}</div>`;
+}
+function calcPage(){
+ const price=S.cfg.commission_seller_pct?2650000:2650000;
+ $('#app').innerHTML=header(1)+`<main><h2 class="t">${t('sec_calc')}</h2><div class="panel"><label>${t('agp')}</label><input id="cp" type="number" value="2650000" oninput="doCalc()"><div class="row"><div><label>${t('down')}</label><input id="cd" type="number" value="20" oninput="doCalc()"></div><div><label>${t('years')}</label><input id="cy" type="number" value="7" oninput="doCalc()"></div></div><label>${t('rate')}</label><input id="cr" type="number" value="0" step="0.5" oninput="doCalc()"><div class="calcbox" id="co"></div></div></main>`;
+ doCalc();
+}
+function doCalc(){
+ const p=Number($('#cp').value||0),d=Number($('#cd').value||0),y=Number($('#cy').value||0),r=Number($('#cr').value||0);
+ const loan=Math.max(0,p*(1-d/100));const n=Math.max(1,Math.round(y*12));const m=r/100/12;
+ const pay=m>0?loan*m/(1-Math.pow(1+m,-n)):loan/n;
+ const total=pay*n,ints=total-loan;
+ $('#co').innerHTML=`<div><span>${t('monthly')}</span><b>${fmt(Math.round(pay),'EGP')}</b></div><div><span>${t('total')}</span><b>${fmt(Math.round(total+ p*d/100),'EGP')}</b></div><div><span>${t('ints')}</span><b>${fmt(Math.round(ints),'EGP')}</b></div>`;
+}
+async function favPage(){
+ $('#app').innerHTML=header(1)+`<main><h2 class="t">${t('sec_fav')}</h2><div id="fv"><div class="empty">${t('loading')}</div></div></main>`;
+ const ids=FAV();if(!ids.length){$('#fv').innerHTML=`<div class="empty"><b>${t('fav_empty')}</b><br>${t('fav_hint')}</div>`;return}
+ let rows=[];try{rows=await rest('/rest/v1/aq_listings?select=*&id=in.('+ids.join(',')+')')}catch(e){}
+ $('#fv').innerHTML=rows.length?`<div class="cards">${rows.map(cardHTML).join('')}</div>`:`<div class="empty">${t('fav_empty')}</div>`;
+}
