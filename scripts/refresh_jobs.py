@@ -46,12 +46,59 @@ SEED = {
 }
 
 
+CITY_CC_RE = re.compile(r'\s*,\s*([a-z]{2})$')
+
+# 2-letter lowercase code -> country, only for codes the sources actually emit.
+_CC = {'us': 'US', 'gb': 'GB', 'ca': 'CA', 'au': 'AU', 'de': 'DE', 'fr': 'FR', 'nl': 'NL',
+       'es': 'ES', 'it': 'IT', 'pt': 'PT', 'ie': 'IE', 'be': 'BE', 'at': 'AT', 'ch': 'CH',
+       'se': 'SE', 'no': 'NO', 'dk': 'DK', 'fi': 'FI', 'pl': 'PL', 'cz': 'CZ', 'ro': 'RO',
+       'gr': 'GR', 'tr': 'TR', 'ua': 'UA', 'in': 'IN', 'pk': 'PK', 'bd': 'BD', 'lk': 'LK',
+       'cn': 'CN', 'hk': 'HK', 'tw': 'TW', 'jp': 'JP', 'kr': 'KR', 'sg': 'SG', 'my': 'MY',
+       'id': 'ID', 'th': 'TH', 'vn': 'VN', 'ph': 'PH', 'ae': 'AE', 'sa': 'SA', 'qa': 'QA',
+       'kw': 'KW', 'bh': 'BH', 'om': 'OM', 'jo': 'JO', 'eg': 'EG', 'ma': 'MA', 'tn': 'TN',
+       'dz': 'DZ', 'ly': 'LY', 'sd': 'SD', 'iq': 'IQ', 'lb': 'LB', 'sy': 'SY', 'ye': 'YE',
+       'ir': 'IR', 'il': 'IL', 'za': 'ZA', 'ng': 'NG', 'ke': 'KE', 'gh': 'GH', 'br': 'BR',
+       'mx': 'MX', 'ar': 'AR', 'cl': 'CL', 'co': 'CO', 'pe': 'PE', 'nz': 'NZ', 'ru': 'RU',
+       'kz': 'KZ', 'ge': 'GE', 'am': 'AM', 'az': 'AZ', 'cy': 'CY', 'mt': 'MT', 'lu': 'LU'}
+
+
+def clean_city(city, country=None):
+    """Fix the location strings some sources hand over.
+
+    'Shenzhen, cn' becomes 'Shenzhen' (the country already shows as its own tag),
+    and when the trailing code contradicts the row's country ('South Jordan, us'
+    filed under Jordan because the city name contains "Jordan") the code wins,
+    because it is the only part of the string the source actually stated.
+    Uppercase suffixes are US/CA state codes and are left alone.
+    """
+    c = (city or '').strip()
+    m = CITY_CC_RE.search(c)
+    if not m:
+        return city
+    code = _CC.get(m.group(1))
+    if not code:
+        return city
+    return c[:m.start()].strip() or city
+
+
+def fix_country(city, country):
+    m = CITY_CC_RE.search((city or '').strip())
+    if not m:
+        return country
+    return _CC.get(m.group(1)) or country
+
+
 def key(url):
     return (url or '').split('?')[0].rstrip('/')
 
 
 def compact(r):
     out = {k: r[k] for k in ('company', 'title', 'country', 'city', 'url', 'posted', 'source') if r.get(k)}
+    if out.get('city'):
+        cc = fix_country(out['city'], out.get('country'))
+        if cc:
+            out['country'] = cc
+        out['city'] = clean_city(out['city'], cc)
     for k in ('c', 'company_site', 'contact'):
         if r.get(k):
             out[k] = r[k]
