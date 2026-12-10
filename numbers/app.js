@@ -131,8 +131,10 @@ function loadJobs(force){
  if(J.length&&!force){if(SOC.length)socRender();return Promise.resolve()}
  if(jobsPromise&&!force)return jobsPromise;
  $('#jn').textContent='بيحمّل إعلانات الوظائف...';
- const u='data/jobs.json'+(force?('?t='+Date.now()):'');
- jobsPromise=fetch(u,{cache:force?'reload':'default'}).then(r=>r.json()).then(jb=>{
+ const FEED='https://nf-feed-api.zs4dg2.workers.dev/';
+ const u=FEED+(force?('?t='+Date.now()):'');
+ const fallback=()=>fetch('data/jobs.json'+(force?('?t='+Date.now()):''),{cache:force?'reload':'default'}).then(r=>r.json());
+ jobsPromise=fetch(u,{cache:force?'reload':'default'}).then(r=>{if(!r.ok)throw new Error('feed '+r.status);return r.json()}).catch(fallback).then(jb=>{
   window.__cos=[...new Set(jb.rows.map(r=>r.company).filter(Boolean))].slice(0,3000);
   $('#mcl').innerHTML=window.__cos.map(c=>`<option value="${esc(c)}">`).join('');
   J=jb.rows;JG=jb.generated;
