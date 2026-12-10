@@ -255,7 +255,7 @@ async function agList(){
 }
 async function projPage(){
  $('#app').innerHTML=header(1)+`<main><h2 class="t">${t('sec_pr')}</h2><div id="pj"><div class="empty">${t('loading')}</div></div></main>`;
- let rows=[];try{rows=await rest('/rest/v1/aq_projects?select=*&order=created_at.desc&limit=40')}catch(e){}
+ let rows=[];try{rows=await rest('/rest/v1/aq_projects?select=*/rest/v1/aq_projects?select=*&order=created_at.desc&limit=40order=created_at.desc/rest/v1/aq_projects?select=*&order=created_at.desc&limit=40limit=200')}catch(e){}
  $('#pj').innerHTML=rows.length?`<div class="plathead"><b>${L==='ar'?'مشاريع معروضة':'Listed projects'}</b><span>${L==='ar'?'حسب المصدر: فيستورا':'Source: Vistora'} — ${rows.length}</span></div>`+rows.map(p=>`<div class="arow"><b>${esc(p.name)}</b>${p.developer?` <span class="st demo">${esc(p.developer)}</span>`:''}<div class="loc">${esc(p.city||'')}${p.area?' · '+esc(p.area):''}${p.handover?' · '+t('handover')+' '+esc(p.handover):''}</div>${p.price_from?`<div class="rprice">${t('price_from')} ${fmt(p.price_from,p.currency)}</div>`:''}${p.url?`<button class="btn sm ghost" style="margin-top:8px" onclick="openExt('${esc(p.url)}','Vistora')">${L==='ar'?'افتح المشروع':'Open project'}</button>`:''}<div class="csrc">${sz('globe',13)} <b>${esc(p.source||'Vistora')}</b> · ${t('ext')}</div></div>`).join(''):`<div class="empty"><b>${t('proj_empty')}</b><br>${t('proj_hint')}</div>`;
 }
 function calcPage(){
