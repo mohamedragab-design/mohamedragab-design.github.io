@@ -180,3 +180,6 @@ h2.t{margin:14px 0 2px;font-size:21px}
 .pcard{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);text-decoration:none}
 .pcard b{font-size:13px;color:var(--ink);font-weight:700}
 .pcard span{font-size:11px;color:var(--pri)}
+#real .card .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.realrow{display:flex;gap:8px;margin-top:10px}
+.realrow .btn{flex:1;font-size:13px;padding:10px}
