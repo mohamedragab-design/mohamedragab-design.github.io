@@ -57,12 +57,16 @@ async function fetchList(reset){if(S.busy)return;S.busy=true;if(reset){S.page=0;
  S.busy=false;const el=$('#list');if(el)el.innerHTML=listHTML()}
 let REAL=null,REALN=12;
 async function loadReal(reload){const box=$('#real');if(!box)return;
- if(!REAL||reload){try{box.innerHTML='<div class="empty">'+t('loading')+'</div>';const r=await fetch('data/units.json'+(reload?'?v='+Date.now():''),{cache:reload?'reload':'default'});REAL=await r.json();}catch(e){REAL={units:[]}}}
+ if(!REAL||reload){box.innerHTML='<div class="empty">'+t('loading')+'</div>';
+  try{const rows=await rest('/rest/v1/aq_units?select=id,title,type,area,gov,city,price,currency,period,space,rooms,baths,image,url,updated_at&order=updated_at.desc&limit=1000');
+   REAL={units:rows.map(u=>({id:u.id,t:u.title,ty:u.type,ar:u.area,gv:u.gov,ct:u.city,p:u.price,cu:u.currency,pp:u.period,sp:u.space,rm:u.rooms,ba:u.baths,im:u.image,u:u.url,up:u.updated_at})),count:rows.length}}
+  catch(e){try{const r=await fetch('data/units.json'+(reload?'?v='+Date.now():''),{cache:reload?'reload':'default'});REAL=await r.json();}catch(e2){REAL={units:[]}}}}
  renderReal()}
-function realFiltered(){const g=S.scope==='eg'?((GOV.find(x=>x[0]===S.f.gov)||[])[1]||null):null;const ty=(TYPES.find(x=>x[0]===S.f.ptype)||[])[1];
+const normAr=x=>String(x||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+function realFiltered(){const g=S.scope==='eg'?normAr((GOV.find(x=>x[0]===S.f.gov)||[])[1]):'';const ty=(TYPES.find(x=>x[0]===S.f.ptype)||[])[1];
  let a=(REAL&&REAL.units)||[];
- if(g)a=a.filter(u=>u.gv===g||u.ct===g||u.ar===g);
- if(ty)a=a.filter(u=>u.ty&&u.ty.indexOf(ty)>=0);
+ if(g)a=a.filter(u=>normAr(u.gv)===g||normAr(u.ct)===g||normAr(u.ar)===g);
+ if(ty)a=a.filter(u=>normAr(u.ty).indexOf(normAr(ty))>=0);
  return a}
 function realCard(u){const tag=u.pp==='monthly'?t('month'):'';return `<button class="card" onclick="openExt('${u.u}','أجّر')"><div class="ph"><img src="${u.im||''}" alt="" loading="lazy" onerror="this.style.display='none'"></div><span class="tag rent">${L==='ar'?'إيجار':'rent'}</span><div class="cb"><div class="rprice">${fmt(u.p,u.cu)}${tag?' <small>'+tag+'</small>':''}</div><div class="ct">${esc(u.t)}</div><div class="loc">${sz('pin',14)} ${esc(u.ar||'')}${u.sp?' · '+u.sp+' '+t('m2'):''}${u.rm?' · '+u.rm+' '+t('beds'):''}</div><div class="csrc">${sz('globe',13)} <b>أجّر</b> · ${t('ext')}</div></div></button>`}
 function renderReal(){const box=$('#real');if(!box)return;const all=realFiltered();
