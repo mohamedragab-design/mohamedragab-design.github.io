@@ -64,7 +64,7 @@ function realFiltered(){const g=S.scope==='eg'?((GOV.find(x=>x[0]===S.f.gov)||[]
  if(g)a=a.filter(u=>u.gv===g||u.ct===g||u.ar===g);
  if(ty)a=a.filter(u=>u.ty&&u.ty.indexOf(ty)>=0);
  return a}
-function realCard(u){const tag=u.pp==='monthly'?t('month'):'';return `<button class="card" onclick="openExt('${u.u}','أجّر')"><div class="ph"><img src="${u.im||''}" alt="" loading="lazy"></div><span class="tag rent">${L==='ar'?'إيجار':'rent'}</span><div class="ov"><div class="price">${fmt(u.p,u.cu)}${tag?' <small>'+tag+'</small>':''}</div></div><div class="cb"><div class="ct">${esc(u.t)}</div><div class="loc">${sz('pin',14)} ${esc(u.ar||'')}${u.sp?' · '+u.sp+' '+t('m2'):''}${u.rm?' · '+u.rm+' '+t('beds'):''}</div><div class="csrc">${sz('globe',13)} <b>أجّر</b> · ${t('ext')}</div></div></button>`}
+function realCard(u){const tag=u.pp==='monthly'?t('month'):'';return `<button class="card" onclick="openExt('${u.u}','أجّر')"><div class="ph"><img src="${u.im||''}" alt="" loading="lazy" onerror="this.style.display='none'"></div><span class="tag rent">${L==='ar'?'إيجار':'rent'}</span><div class="cb"><div class="rprice">${fmt(u.p,u.cu)}${tag?' <small>'+tag+'</small>':''}</div><div class="ct">${esc(u.t)}</div><div class="loc">${sz('pin',14)} ${esc(u.ar||'')}${u.sp?' · '+u.sp+' '+t('m2'):''}${u.rm?' · '+u.rm+' '+t('beds'):''}</div><div class="csrc">${sz('globe',13)} <b>أجّر</b> · ${t('ext')}</div></div></button>`}
 function renderReal(){const box=$('#real');if(!box)return;const all=realFiltered();
  if(!all.length){box.innerHTML='';return}
  const shown=all.slice(0,REALN);
