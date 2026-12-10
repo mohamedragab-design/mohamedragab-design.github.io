@@ -47,7 +47,7 @@ function setLang(l){L=l;localStorage.aqL=l;document.documentElement.lang=l;docum
 function header(back){return `<div class="top">${back?`<button class="back" onclick="history.back()">${IC.back}</button>`:''}<div class="brand" id="brand"><img src="logo.png" class="mk" alt=""><div><b>Aqary World</b><small>${L==='ar'?'عقاري وورلد':t('tag')}</small></div></div>${U?`<button class="pill" onclick="location.hash='#/me'">${sz('user',16)}</button>`:''}<button class="pill" onclick="setLang('${L==='ar'?'en':'ar'}')">${t('lang')}</button></div>`}
 let taps=0,tt;document.addEventListener('click',e=>{if(e.target.closest('#brand')){taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1600);if(taps>=5){taps=0;adminEntry()}}});
 function ph(l){const c={apartment:'#2c7a8a,#7C3AED',villa:'#8B5CF6,#3B1B7A',land:'#5B8E7D,#1F4A3E',shop:'#C26BA8,#4A2150',office:'#4A7BD0,#1B2A6A',chalet:'#E09A6A,#7A3A5A',other:'#777,#333'}[l.ptype]||'#2c7a8a,#7C3AED';const [a,b]=c.split(',');const im=(l.images||[])[0];return `<div class="ph" style="background:linear-gradient(135deg,${a},${b})">${im?`<img loading="lazy" src="${esc(im)}" alt="">`:`<span style="color:#fff;opacity:.5">${sz(l.ptype,72)}</span>`}`}
-function cardHTML(l){const loc=l.scope==='eg'?lab(GOV,l.governorate):lab(CTRY,l.country);const act=l.src_url?`window.open('${l.src_url}','_blank')`:`location.hash='#/l/${l.id}'`;return `<button class="card" onclick="${act}">${ph(l)}<span class="tag ${l.purpose}">${lab(PURP,l.purpose)}</span>${l.is_demo?`<span class="demo">${t('demo')}</span>`:''}<span class="tag2">${lab(TYPES,l.ptype)}</span><span class="favb" onclick="event.stopPropagation();togFav('${l.id}')">${isFav(l.id)?'♥':'♡'}</span><div class="ov"><div class="price">${fmt(l.price,l.currency)}${l.purpose==='rent'?` <small>${t('month')}</small>`:''}</div></div></div><div class="cb"><div class="ct">${esc(l.title)}</div><div class="loc">${sz('pin',14)} ${esc(loc)}${l.area?' · '+esc(l.area):''}</div><div class="csrc">${l.src_url?`${sz('globe',13)} <b>${esc(l.src_name||'')}</b> · ${t('ext')}`:`<b>Aqary World</b>`}</div><div class="meta">${l.area_m2?`<span>${IC.area}${l.area_m2} ${t('m2')}</span>`:''}${l.beds?`<span>${IC.bed}${l.beds}</span>`:''}${l.baths?`<span>${IC.bath}${l.baths}</span>`:''}</div></div></button>`}
+function cardHTML(l){const loc=l.scope==='eg'?lab(GOV,l.governorate):lab(CTRY,l.country);const act=l.src_url?`openExt('${l.src_url}','${esc(l.src_name||'')}')`:`location.hash='#/l/${l.id}'`;return `<button class="card" onclick="${act}">${ph(l)}<span class="tag ${l.purpose}">${lab(PURP,l.purpose)}</span>${l.is_demo?`<span class="demo">${t('demo')}</span>`:''}<span class="tag2">${lab(TYPES,l.ptype)}</span><span class="favb" onclick="event.stopPropagation();togFav('${l.id}')">${isFav(l.id)?'♥':'♡'}</span><div class="ov"><div class="price">${fmt(l.price,l.currency)}${l.purpose==='rent'?` <small>${t('month')}</small>`:''}</div></div></div><div class="cb"><div class="ct">${esc(l.title)}</div><div class="loc">${sz('pin',14)} ${esc(loc)}${l.area?' · '+esc(l.area):''}</div><div class="csrc">${l.src_url?`${sz('globe',13)} <b>${esc(l.src_name||'')}</b> · ${t('ext')}`:`<b>Aqary World</b>`}</div><div class="meta">${l.area_m2?`<span>${IC.area}${l.area_m2} ${t('m2')}</span>`:''}${l.beds?`<span>${IC.bed}${l.beds}</span>`:''}${l.baths?`<span>${IC.bath}${l.baths}</span>`:''}</div></div></button>`}
 async function loadCfg(){try{const r=await rest('/rest/v1/aq_settings?select=*');r.forEach(x=>S.cfg[x.key]=x.value)}catch(e){}}
 async function fetchList(reset){if(S.busy)return;S.busy=true;if(reset){S.page=0;S.items=[];S.end=false}
  const f=S.f,P=['select=*','status=eq.active','scope=eq.'+S.scope,'purpose=eq.'+f.purpose];
@@ -57,7 +57,7 @@ async function fetchList(reset){if(S.busy)return;S.busy=true;if(reset){S.page=0;
  S.busy=false;const el=$('#list');if(el)el.innerHTML=listHTML()}
 function platHTML(){const cc=S.scope==='eg'?'eg':(S.f.country||'eg');const list=PORTS[cc]||[];if(!list.length)return '';
  const links=portalLinks({country:S.scope==='eg'?'EG':cc,gov:S.scope==='eg'?S.f.gov:null,ptype:S.f.ptype,purpose:S.f.purpose});
- return `<div class="platwrap"><div class="plathead"><b>${L==='ar'?'من المنصات':'From the platforms'}</b><span>${L==='ar'?'المعروض عندهم — دوس تفتح المنصة':'Listed on them — tap to open'}</span></div><div class="plats">${links.map(x=>`<a class="pcard" href="${x.u}" target="_blank" rel="noopener"><b>${esc(x.n)}</b><span>${L==='ar'?'افتح المعروض':'Open listings'}</span></a>`).join('')}</div></div>`}
+ return `<div class="platwrap"><div class="plathead"><b>${L==='ar'?'من المنصات':'From the platforms'}</b><span>${L==='ar'?'المعروض عندهم — دوس تفتح المنصة':'Listed on them — tap to open'}</span></div><div class="plats">${links.map(x=>`<button class="pcard" onclick="openExt('${x.u}','${esc(x.n)}')"><b>${esc(x.n)}</b><span>${L==='ar'?'افتح المعروض':'Open listings'}</span></button>`).join('')}</div></div>`}
 function listHTML(){if(!S.items.length)return `<div class="empty">${sz('land',56)}<p><b>${t('none')}</b><br>${t('none2')}</p></div>`;return `<div class="cards">${S.items.map(cardHTML).join('')}</div>${S.end?'':`<div style="margin-top:16px"><button class="btn ghost" onclick="fetchList()">${t('more')}</button></div>`}`}
 function opts(arr,sel,all){return (all?`<option value="">${t('all')}</option>`:'')+arr.map(x=>`<option value="${x[0]}" ${x[0]===sel?'selected':''}>${L==='ar'?x[1]:x[2]}</option>`).join('')}
 function chips(){return `<div class="chips"><button class="chip ${!S.f.ptype?'on':''}" onclick="setF('ptype','')">${t('all')}</button>${TYPES.map(x=>`<button class="chip ${S.f.ptype===x[0]?'on':''}" onclick="setF('ptype','${x[0]}')">${IC[x[0]]}${L==='ar'?x[1]:x[2]}</button>`).join('')}</div>`}
@@ -171,6 +171,10 @@ function portalTermAr(o){const pt=TYPES.find(x=>x[0]===o.ptype);const pu=PURP.fi
  const parts=[pt?pt[1]:'عقار',pu?pu[1]:'بيع'];
  if(o.gov){const g=GOV.find(x=>x[0]===o.gov);if(g)parts.push(g[1]);}
  return parts.join(' ')}
+function openExt(u,n){try{if(window.AQ&&window.AQ.openSite){window.AQ.openSite(u,n||'');return;}}catch(e){}window.open(u,'_blank')}
+function aqarPath(o){const pt=TYPES.find(x=>x[0]===o.ptype);const t=pt?pt[0]:'apartment';const pu=(o.purpose||'sale')==='rent'?'for-rent':'for-sale';
+ let g='cairo';if(o.gov){const x=GOV.find(y=>y[0]===o.gov);if(x)g=x[2].toLowerCase().replace(/[^a-z]/g,'')}
+ return 'https://aqarmap.com.eg/en/'+pu+'/'+t+'/'+g+'/'}
 function portalLinks(o){
  const cc=o.country&&o.country!=='EG'?o.country:'eg';
  const list=PORTS[cc]||[];
@@ -178,7 +182,7 @@ function portalLinks(o){
  if(!list.length){const q=encodeURIComponent((portalTerm(o))+' '+(L==='ar'?'عقارات':'real estate'));
    return [{n:'Google',u:'https://www.google.com/search?q='+q}];}
  const termAr=encodeURIComponent(portalTermAr(o));
- return list.map(x=>({n:x[0],u:x[1]+(x[1].endsWith('/')?'':(/^Facebook/.test(x[0])&&L==='ar'?termAr:term))}));
+ return list.map(x=>{if(x[0]==='Aqarmap'&&cc==='eg')return {n:x[0],u:aqarPath(o)};return {n:x[0],u:x[1]+(x[1].endsWith('/')?'':(/^Facebook/.test(x[0])&&L==='ar'?termAr:term))}});
 }
 function portalsSheet(o){o=o||{};const scope=o.country?'world':S.scope;
  const opt={gov:o.gov||(S.scope==='eg'?S.f.gov:null),country:o.country||(S.scope==='world'?S.f.country:null),ptype:o.ptype||S.f.ptype,purpose:o.purpose||S.f.purpose};
