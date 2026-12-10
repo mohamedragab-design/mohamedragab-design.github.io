@@ -192,4 +192,6 @@ h2.t{margin:14px 0 2px;font-size:21px}
 .prow .prtxt span{display:block;font-size:12px;color:var(--mut);margin-top:3px}
 .prow .pimg{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none}
 .prow .prbtn{flex:none;padding:5px 10px;font-size:12px;min-height:0;height:auto;line-height:1.2;border-radius:10px}
-.prow .csrc{flex-basis:100%;margin-top:0}
+.prow .csrc{margin-top:2px;font-weight:600}
+
+.prow .prtxt .csrc{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--mut)}
