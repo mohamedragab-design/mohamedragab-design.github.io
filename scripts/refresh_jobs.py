@@ -53,19 +53,7 @@ SEED = {
 
 
 CITY_CC_RE = re.compile(r'\s*,\s*([a-z]{2})$')
-
-# 2-letter lowercase code -> country, only for codes the sources actually emit.
-_CC = {'us': 'US', 'gb': 'GB', 'ca': 'CA', 'au': 'AU', 'de': 'DE', 'fr': 'FR', 'nl': 'NL',
-       'es': 'ES', 'it': 'IT', 'pt': 'PT', 'ie': 'IE', 'be': 'BE', 'at': 'AT', 'ch': 'CH',
-       'se': 'SE', 'no': 'NO', 'dk': 'DK', 'fi': 'FI', 'pl': 'PL', 'cz': 'CZ', 'ro': 'RO',
-       'gr': 'GR', 'tr': 'TR', 'ua': 'UA', 'in': 'IN', 'pk': 'PK', 'bd': 'BD', 'lk': 'LK',
-       'cn': 'CN', 'hk': 'HK', 'tw': 'TW', 'jp': 'JP', 'kr': 'KR', 'sg': 'SG', 'my': 'MY',
-       'id': 'ID', 'th': 'TH', 'vn': 'VN', 'ph': 'PH', 'ae': 'AE', 'sa': 'SA', 'qa': 'QA',
-       'kw': 'KW', 'bh': 'BH', 'om': 'OM', 'jo': 'JO', 'eg': 'EG', 'ma': 'MA', 'tn': 'TN',
-       'dz': 'DZ', 'ly': 'LY', 'sd': 'SD', 'iq': 'IQ', 'lb': 'LB', 'sy': 'SY', 'ye': 'YE',
-       'ir': 'IR', 'il': 'IL', 'za': 'ZA', 'ng': 'NG', 'ke': 'KE', 'gh': 'GH', 'br': 'BR',
-       'mx': 'MX', 'ar': 'AR', 'cl': 'CL', 'co': 'CO', 'pe': 'PE', 'nz': 'NZ', 'ru': 'RU',
-       'kz': 'KZ', 'ge': 'GE', 'am': 'AM', 'az': 'AZ', 'cy': 'CY', 'mt': 'MT', 'lu': 'LU'}
+CITY_CC_SET = set('ad ae af ag al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bv bw by bz ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg eh er es et fi fj fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im in io iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sj sk sl sm sn so sr ss st sv sx sy sz tc td tf tg th tj tk tl tm tn to tr tt tv tw tz ua ug um us uy uz va vc ve vg vi vn vu wf ws ye yt za zm zw'.split())
 
 
 def clean_city(city, country=None):
@@ -81,8 +69,8 @@ def clean_city(city, country=None):
     m = CITY_CC_RE.search(c)
     if not m:
         return city
-    code = _CC.get(m.group(1))
-    if not code:
+    code = m.group(1)
+    if code not in CITY_CC_SET:
         return city
     return c[:m.start()].strip() or city
 
@@ -91,7 +79,8 @@ def fix_country(city, country):
     m = CITY_CC_RE.search((city or '').strip())
     if not m:
         return country
-    return _CC.get(m.group(1)) or country
+    code = m.group(1)
+    return code.upper() if code in CITY_CC_SET else country
 
 
 def key(url):
