@@ -127,6 +127,28 @@ document.addEventListener('click',e=>{const m=e.target.closest('#jmore');if(m){s
  const ap=e.target.closest('[data-app]');if(ap){const r=window.__L[+ap.dataset.app];if(r){toggleApplied(r.url);drawJobs()}return}
  const cp=e.target.closest('[data-copy]');if(cp){const v=cp.dataset.copy;if(navigator.clipboard)navigator.clipboard.writeText(v);toast('اتنسخ: '+v)}});
 let jobsPromise=null;
+/* كاش محلي: البيانات تتخزن في المتصفح، فالفتحة الجاية تفتح فوراً من غير ما تستنى التحميل */
+const IDB_DB='nfdb',IDB_ST='feed';
+function idbGet(){return new Promise(r=>{try{const q=indexedDB.open(IDB_DB,1);
+ q.onupgradeneeded=()=>{const db=q.result;if(!db.objectStoreNames.contains(IDB_ST))db.createObjectStore(IDB_ST)};
+ q.onsuccess=()=>{try{const t=q.result.transaction(IDB_ST,'readonly').objectStore(IDB_ST).get('feed');t.onsuccess=()=>r(t.result||null);t.onerror=()=>r(null)}catch(e){r(null)}};
+ q.onerror=()=>r(null)}catch(e){r(null)}})}
+function idbPut(v){return new Promise(r=>{try{const q=indexedDB.open(IDB_DB,1);
+ q.onupgradeneeded=()=>{const db=q.result;if(!db.objectStoreNames.contains(IDB_ST))db.createObjectStore(IDB_ST)};
+ q.onsuccess=()=>{try{const t=q.result.transaction(IDB_ST,'readwrite').objectStore(IDB_ST).put(v,'feed');t.onsuccess=()=>r(1);t.onerror=()=>r(0)}catch(e){r(0)}};
+ q.onerror=()=>r(0)}catch(e){r(0)}})}
+function applyFeed(jb){
+ window.__cos=[...new Set(jb.rows.map(r=>r.company).filter(Boolean))].slice(0,3000);
+ $('#mcl').innerHTML=window.__cos.map(c=>`<option value="${esc(c)}">`).join('');
+ J=jb.rows;JG=jb.generated;
+ const soc=(jb.social||{});
+ SOC=(soc.jobs||[]).map(x=>({t:x.t,c:x.c,l:x.l,d:x.d,u:x.u,src:x.src,
+   cat:x.cat==='social'?'سوشيال':'تسويق وعلاقات',
+   reg:socRegion(x.l),rem:REMW.test(x.l||''),lvl:socLevel(x.t)}));
+ SOCG=soc.generated||JG;SOCSRC=soc.sources||[];
+ $('#jn').textContent='';
+ rJobs();if(!$('#social').hidden)socRender();
+}
 function loadJobs(force){
  if(J.length&&!force){if(SOC.length)socRender();return Promise.resolve()}
  if(jobsPromise&&!force)return jobsPromise;
@@ -134,20 +156,17 @@ function loadJobs(force){
  const FEED='https://nf-feed-api.zs4dg2.workers.dev/';
  const u=FEED+(force?('?t='+Date.now()):'');
  const fallback=()=>fetch('data/jobs.json'+(force?('?t='+Date.now()):''),{cache:force?'reload':'default'}).then(r=>r.json());
+ if(!force)idbGet().then(c=>{if(c&&c.rows&&c.rows.length&&!J.length)applyFeed(c)});
  jobsPromise=fetch(u,{cache:force?'reload':'default'}).then(r=>{if(!r.ok)throw new Error('feed '+r.status);return r.json()}).catch(fallback).then(jb=>{
-  window.__cos=[...new Set(jb.rows.map(r=>r.company).filter(Boolean))].slice(0,3000);
-  $('#mcl').innerHTML=window.__cos.map(c=>`<option value="${esc(c)}">`).join('');
-  J=jb.rows;JG=jb.generated;
-  const soc=(jb.social||{});
-  SOC=(soc.jobs||[]).map(x=>({t:x.t,c:x.c,l:x.l,d:x.d,u:x.u,src:x.src,
-    cat:x.cat==='social'?'سوشيال':'تسويق وعلاقات',
-    reg:socRegion(x.l),rem:REMW.test(x.l||''),lvl:socLevel(x.t)}));
-  SOCG=soc.generated||JG;SOCSRC=soc.sources||[];
-  rJobs();if(!$('#social').hidden)socRender();
+  applyFeed(jb);
+  idbPut({generated:jb.generated,rows:jb.rows,social:jb.social});
   return J;
- }).catch(()=>{$('#jn').textContent='ملف الوظائف مش متاح دلوقتي.';jobsPromise=null});
+ }).catch(()=>{if(!J.length)$('#jn').textContent='ملف الوظائف مش متاح دلوقتي.';jobsPromise=null});
  return jobsPromise;
 }
+
+
+
 
 /* ================= سوشيال ميديا ================= */
 let SOC=[],SOCG='',SOCSRC=[],socShown=80,socReg='',socLvl='',socCat='',socFresh=false;

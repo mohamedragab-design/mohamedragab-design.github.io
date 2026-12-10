@@ -36,7 +36,7 @@ export default {
       }));
     }
     const res = new Response(up.body, {
-      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=900' }
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=600, stale-while-revalidate=86400' }
     });
     ctx.waitUntil(cache.put(cacheKey, res.clone()));
     return withCors(res);
