@@ -186,3 +186,10 @@ h2.t{margin:14px 0 2px;font-size:21px}
 #real .card .cb{padding-top:10px}
 .rprice{font-size:17px;font-weight:800;color:var(--pri);margin-bottom:4px}
 .rprice small{font-size:12px;font-weight:600;color:var(--mut)}
+.prow{display:flex;align-items:center;flex-wrap:wrap;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin-bottom:9px}
+.prow .prtxt{flex:1;min-width:0}
+.prow .prtxt b{display:block;font-size:14.5px;color:var(--ink);font-weight:700;line-height:1.35}
+.prow .prtxt span{display:block;font-size:12px;color:var(--mut);margin-top:3px}
+.prow .pimg{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none}
+.prow .prbtn{flex:none;padding:7px 12px;font-size:12.5px}
+.prow .csrc{flex-basis:100%;margin-top:2px}
