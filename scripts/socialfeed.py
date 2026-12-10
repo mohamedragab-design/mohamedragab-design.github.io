@@ -59,4 +59,6 @@ def build(old_social, fresh_rows, jobs_rows):
         added += 1
     out.sort(key=lambda j: j.get('d') or '', reverse=True)
     srcs = sorted({j['src'].split(' · ')[0] for j in out if j.get('src')})
-    return {'count': len(out), 'sources': srcs, 'jobs': out[:MAX_ROWS]}, added
+    if len(out) > MAX_ROWS:
+        print('  social: %d rows, past the %d soft cap (nothing dropped)' % (len(out), MAX_ROWS))
+    return {'count': len(out), 'sources': srcs, 'jobs': out}, added

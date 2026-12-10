@@ -32,6 +32,12 @@ FIELD_RE = re.compile(
     r'art director|community|wordpress|shopify', re.I)
 GULF = {'EG', 'SA', 'AE', 'KW', 'QA', 'BH', 'OM', 'JO'}
 
+# Sources that still update. Anything else in the file is kept and flagged old,
+# never deleted: Mohamed's rule is that nothing is removed from the list.
+LIVE_SOURCES = {'greenhouse', 'ashby', 'lever', 'smartrecruiters', 'workable', 'arbeitnow.com',
+                'weworkremotely.com', 'himalayas.app', 'jobicy.com', 'remoteok.com',
+                'remotive.com', 'workingnomads.com'}
+
 # Seed boards: keep working even when the stored file has been pruned.
 SEED = {
     'ashby': ['ramp', 'notion', 'linear', 'supabase', 'openai', 'posthog', 'vanta', 'cohere',
@@ -99,7 +105,7 @@ def compact(r):
         if cc:
             out['country'] = cc
         out['city'] = clean_city(out['city'], cc)
-    for k in ('c', 'company_site', 'contact'):
+    for k in ('c', 'company_site', 'contact', 'old'):
         if r.get(k):
             out[k] = r[k]
     return out
@@ -137,10 +143,19 @@ def main():
         rows.append(compact(r))
         added += 1
 
+    # Nothing is ever dropped. Rows past MAX_AGE_DAYS and rows from sources that
+    # stopped updating are only flagged (old=1) so the app can filter them.
     cutoff = (datetime.now(timezone.utc) - timedelta(days=MAX_AGE_DAYS)).strftime('%Y-%m-%d')
-    rows = [r for r in rows if not (r.get('posted') and r['posted'] < cutoff)]
+    flagged = 0
+    for r in rows:
+        p = r.get('posted') or ''
+        if (p and p < cutoff) or (r.get('source') or '').lower() not in LIVE_SOURCES:
+            if not r.get('old'):
+                flagged += 1
+            r['old'] = 1
     rows.sort(key=lambda r: (r.get('posted') or ''), reverse=True)
-    rows = rows[:MAX_ROWS]
+    if len(rows) > MAX_ROWS:
+        print('warning: %d rows, past the %d soft cap (nothing dropped)' % (len(rows), MAX_ROWS))
 
     db['rows'] = [compact(r) for r in rows]
     db['generated'] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -156,7 +171,7 @@ def main():
     by = {}
     for r in db['rows']:
         by[r['source']] = by.get(r['source'], 0) + 1
-    print('new rows %d, total %d, sources %d' % (added, len(db['rows']), len(by)))
+    print('new rows %d, total %d, flagged old %d, sources %d' % (added, len(db['rows']), flagged, len(by)))
     print('top sources: %s' % ', '.join('%s %d' % kv for kv in sorted(by.items(), key=lambda x: -x[1])[:8]))
 
 
