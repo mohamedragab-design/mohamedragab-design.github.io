@@ -278,9 +278,12 @@ async function socLive(silent){
  if(!silent){toast(add?('اتضاف '+add+' وظيفة جديدة من المصادر الحية'):'مفيش جديد في المصادر الحية دلوقتي');}
  return add;
 }
+let socDupN=0;
+function socKey(r){return (String(r.t||'')+'|'+String(r.c||'')).toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g,' ').trim()}
+function socDedupe(list){const seen=new Set(),out=[];list.forEach(r=>{const k=socKey(r);if(seen.has(k))return;seen.add(k);out.push(r)});socDupN=list.length-out.length;return out}
 function socFiltered(){
  const q=($('#socq').value||'').trim().toLowerCase();
- return SOC.filter(r=>{
+ const base=SOC.filter(r=>{
   if(socReg==='عن بعد'){if(!r.rem)return false}else if(socReg&&r.reg!==socReg)return false;
   if(socLvl&&r.lvl!==socLvl)return false;
   if(socCat&&r.cat!==socCat)return false;
@@ -288,6 +291,7 @@ function socFiltered(){
   if(!q)return true;
   return (r.t+' '+r.c+' '+r.l+' '+r.src).toLowerCase().includes(q);
  });
+ return socDedupe(base);
 }
 function socCard(r){
  const isNew=(()=>{const t=Date.parse(r.d||'');return !isNaN(t)&&Date.now()-t<86400000})();
@@ -326,7 +330,7 @@ function socRender(){
  window.__S=socFiltered();socShown=80;
  socChips();socDraw();
  const n=window.__S.length;
- $('#socn').textContent=`${n} وظيفة${socReg?' · '+socReg:''}${socLvl?' · '+socLvl:''}${socCat?' · '+socCat:''}${socFresh?' · آخر ٢٤ ساعة':''} — الأحدث أولاً.`;
+ $('#socn').textContent=`${n} وظيفة${socReg?' · '+socReg:''}${socLvl?' · '+socLvl:''}${socCat?' · '+socCat:''}${socFresh?' · آخر ٢٤ ساعة':''}${socDupN?' · اتشال '+socDupN+' إعلان مكرر':''} — الأحدث أولاً.`;
  const LS=liveSrc(SOCSRC);
  $('#socs').textContent=`${SOC.length} وظيفة في القسم · ${LS.length?LS.slice(0,6).join(' · ')+(LS.length>6?' · و'+(LS.length-6)+' مصدر تاني':''):''}`;
 }

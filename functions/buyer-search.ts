@@ -240,6 +240,7 @@ function extract(html: string, host: string) {
   const pushWa = (raw: string) => {
     const d = String(raw || "").replace(/[^\d]/g, "").replace(/^00/, "");
     if (junkPhone(d)) return;
+    if (!bizMobile(d)) return;
     if (wa.indexOf(d) < 0 && wa.length < 3) wa.push(d);
   };
   // أي شكل من أشكال لينكات واتساب المنشورة
@@ -350,8 +351,47 @@ async function siteChannels(url: string, host: string, deadline: number) {
   return out;
 }
 
+// أرقام مجانية/سنترالات/قصيرة: مش رقم بزنس على واتساب
+function bizMobile(raw: string) {
+  let d = String(raw || "").replace(/[^\d]/g, "");
+  if (!d) return false;
+  if (d.indexOf("00") === 0) d = d.slice(2);
+  if (d.length < 9 || d.length > 15) return false;
+  if (/^0/.test(d)) return false;
+  // 800/180/920/9000 وأرقام مجانية أمريكية
+  const nat = d.replace(/^(20|966|971|974|965|973|968|962|961|964|967|963|970|249|218|216|213|212|254|233|251|27|255|256|90|91|92|880|62|60|65|63|66|84|86|81|82|94|44|49|33|34|39|31|32|46|47|45|48|351|353|41|43|30|7|380|1|52|55|54|57|56|51|61|64)/, "");
+  if (/^(800|180|920|9000|8000|800|8\d{7})/.test(nat)) return false;
+  if (/^(800|180|920)\d{4,}$/.test(nat)) return false;
+  return true;
+}
+
+// جهات مش مشترين محتملين: حكومة/بنوك/طيران/اتصالات/جامعات/مستشفيات
+const ENTITY_BAD = /\b(government|gov|ministry|authority|municipality|police|armed forces|army|navy|embassy|consulate|bank|banking|airline|airways|airport|telecom|telecommunication|telecommunications|university|college|institute|school|academy|hospital|clinic|chamber of commerce|stock exchange|central bank|electricity|water company|post office)\b|هيئة|وزارة|بنك|مصرف|طيران|مطار|اتصالات|جامعة|كلية|مستشفى|شرطة|بلدية|مجلس|كهرباء|مياه|بريد/i;
+
+function isBuyerEntity(name: string, host: string) {
+  const t = String(name || "") + " " + String(host || "");
+  return !ENTITY_BAD.test(t);
+}
+
+// فك ترميز HTML entities في الأسماء
+function decodeEnt(x: string) {
+  return String(x || "")
+    .replace(/&#(\d+);/g, (_m, d) => String.fromCharCode(+d))
+    .replace(/&#x([0-9a-f]+);/gi, (_m, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&[a-z]+;/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 // اسم شركة حقيقي: عنوان الموقع، وإلا اسم Clearbit لو مش كلمة عامة، وإلا الدومين
 function realName(title: string, cbName: string, host: string) {
+  title = decodeEnt(title); cbName = decodeEnt(cbName);
   const clean = (x: string) => String(x || "").replace(/\s+/g, " ").trim();
   const strip = (x: string) =>
     clean(x)
@@ -544,9 +584,10 @@ Deno.serve(async (req) => {
       checked++;
       const ch = await siteChannels(c.url, c.host, fetchDeadline);
       const total = ch.emails.length + ch.tel.length + ch.wa.length + ch.waGuess.length + Object.keys(ch.social).length;
-      if (total > 0) {
+      const nm = realName(ch.title, (c as any).name, c.host);
+      if (total > 0 && isBuyerEntity(nm, c.host)) {
         buyers.push({
-          name: realName(ch.title, (c as any).name, c.host),
+          name: nm,
           host: c.host,
           url: c.url,
           emails: ch.emails,
