@@ -47,3 +47,12 @@ textarea{width:100%;padding:12px;border:1px solid #d5e0ee;border-radius:12px;fon
  .chips.stack3{flex-direction:column;align-items:stretch;gap:8px}
  .chips.stack3 .chip{width:100%;flex:none;text-align:center;padding:9px 12px;font-size:13px}
 }
+
+/* ---- متتبع التقديمات ---- */
+.trk{background:#fff;border-radius:14px;padding:12px 14px;margin:10px 0;box-shadow:0 1px 3px rgba(40,70,110,.08)}
+.trk-h{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;justify-content:space-between}
+.trk-h b{font-size:15px;color:#25507a}
+.trkrow{border-top:1px solid #eef3fa;padding:10px 0}
+.trkrow:first-child{border-top:0}
+.trk-t{font-size:13.5px;line-height:1.6}
+.trknote{width:100%;margin-top:6px;padding:8px 10px;border:1px solid #d5e0ee;border-radius:10px;font-size:13px;font-family:inherit;color:#1e2a3a;background:#fbfdff}

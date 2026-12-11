@@ -35,7 +35,8 @@ function fmtStamp(v){if(!v)return '…';let d;
  try{return new Intl.DateTimeFormat('ar-EG',o).format(d);}catch(e){return d.toLocaleString();}
 }
 function appliedSet(){try{return new Set(JSON.parse(localStorage.getItem('applied')||'[]'))}catch(e){return new Set()}}
-function toggleApplied(u){const s=appliedSet();if(s.has(u))s.delete(u);else s.add(u);localStorage.setItem('applied',JSON.stringify([...s]));toast(s.has(u)?'اتعلم: قدّمت عليه':'اتشال من قائمة التقديم')}
+function toggleApplied(u){const s=appliedSet();if(s.has(u)){s.delete(u);localStorage.setItem('applied',JSON.stringify([...s]));const l=appsLog();const i=findApp(l,String(u).toLowerCase());if(i>=0&&l[i].status==='sent'){l.splice(i,1);saveApps(l)}drawApps();toast('اتشال من قائمة التقديم');return}
+ s.add(u);localStorage.setItem('applied',JSON.stringify([...s]));const r=(window.__L||[]).find(x=>x.url===u)||{};upsertApp({url:u,company:cleanName(r.company)||'',title:r.title||'',to:(r.c&&r.c.mail)||''});toast('اتعلم: قدّمت عليه')}
 function showTab(name){const b=document.querySelector('.tabs button[data-t="'+name+'"]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['jobs','social','wanted','biz','search','msg'].forEach(t=>{const el=$('#'+t);if(el)el.hidden=t!==name});try{localStorage.setItem('tab',name)}catch(e){}if(name==='jobs')loadJobs();if(name==='social')loadSocial()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 function gender(n){if(FEM.test(n))return'f';if(MAL.test(n))return'm';return''}
@@ -46,9 +47,50 @@ function rWanted(){const c=$('#wc').value,q=$('#wq').value.trim();const l=W.filt
 function rBiz(){const l=bFilter($('#bf').value,$('#bc').value,0,$('#bg').value,$('#bs').value);$('#bn').textContent=`${l.length} نتيجة. كل رقم اتقرأ من صفحة حقيقية، ورابط الواتساب معناه الصفحة نفسها حاطاه.`;$('#bl').innerHTML=l.slice(0,200).map(bCard).join('')||'<p class="note">مفيش نتائج.</p>'}
 let ALL=false;function rSearch(){const q=$('#sq').value.trim();if(!q&&!ALL){$('#sl').innerHTML='';return}const l=bFilter(q,$('#sc').value,0,'','');$('#sl').innerHTML=(l.length?l:[]).slice(0,100).map(bCard).join('')||'<p class="note">مفيش نتيجة جوه البيانات المجمعة.</p>'}
 let WG='',JG='';
-function appsLog(){try{return JSON.parse(localStorage.getItem('apps')||'[]')}catch(e){return[]}}
-function drawApps(){const l=appsLog().slice(0,12);$('#mal').innerHTML=l.length?l.map(x=>`<div class="row"><b>${esc(x.company||'—')}</b> · ${esc(x.title||'')} <span class="meta">${new Date(x.t).toLocaleDateString('ar-EG')} · ${x.to?esc(x.to):'من غير إيميل'}</span></div>`).join(''):'<p class="note">لسه مفيش تقديمات مسجلة.</p>'}
-function recordApp(o){const l=appsLog();l.unshift(o);localStorage.setItem('apps',JSON.stringify(l.slice(0,200)));drawApps()}
+/* ===== متتبع التقديمات (حالة + ملاحظة + تصدير) ===== */
+const STAGES=[['sent','قدّمت'],['replied','ردوا'],['interview','مقابلة'],['offer','عرض'],['rejected','مرفوض']];
+const STG={};STAGES.forEach(p=>{STG[p[0]]=p[1]});
+function appsLog(){try{return JSON.parse(localStorage.getItem('apps')||'[]').map(x=>Object.assign({status:'sent',note:''},x))}catch(e){return[]}}
+function saveApps(l){try{localStorage.setItem('apps',JSON.stringify(l.slice(0,300)))}catch(e){}}
+function appKey(x){return String((x&&x.url)||(((x&&x.company)||'')+'|'+((x&&x.title)||''))).toLowerCase()}
+function findApp(l,k){for(let i=0;i<l.length;i++){if(appKey(l[i])===k)return i}return -1}
+function upsertApp(o){const l=appsLog();const k=appKey(o);const i=findApp(l,k);if(i<0){l.unshift(Object.assign({t:Date.now(),status:'sent',note:''},o))}else{l[i]=Object.assign({},l[i],o)}saveApps(l);drawApps()}
+function dlFile(name,type,text){try{const u=URL.createObjectURL(new Blob([text],{type:type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},800);toast('بيتنزل: '+name)}catch(e){toast('التنزيل مش متاح هنا')}}
+let trFilter='';
+function drawApps(){
+ const l=appsLog();
+ const counts={};STAGES.forEach(p=>{counts[p[0]]=0});l.forEach(x=>{counts[x.status]=(counts[x.status]||0)+1});
+ const sum=$('#trsum');
+ if(sum)sum.textContent=l.length?(l.length+' تقديم · '+STAGES.filter(p=>counts[p[0]]).map(p=>p[1]+' '+counts[p[0]]).join(' · ')):'لسه مفيش تقديمات مسجلة';
+ const tf=$('#trf');
+ if(tf){
+  tf.innerHTML=STAGES.map(p=>'<button class="chip'+(trFilter===p[0]?' on':'')+'" data-tr="'+p[0]+'">'+p[1]+' '+(counts[p[0]]||0)+'</button>').join('')+'<button class="chip'+(trFilter===''?' on':'')+'" data-tr="">الكل</button>';
+  tf.querySelectorAll('[data-tr]').forEach(b=>{b.onclick=()=>{trFilter=b.dataset.tr;drawApps()}});
+ }
+ const rows=l.map((x,i)=>({x:x,i:i})).filter(o=>!trFilter||o.x.status===trFilter);
+ const box=$('#mal');
+ if(!box)return;
+ box.innerHTML=rows.length?rows.map(o=>{const x=o.x;
+  return '<div class="trkrow"><div class="trk-t"><b>'+esc(x.company||'—')+'</b>'+(x.title?' · '+esc(x.title):'')+'</div>'
+  +'<div class="meta">'+new Date(x.t).toLocaleDateString('ar-EG')+(x.to?' · '+esc(x.to):'')+'</div>'
+  +'<div class="chips wrap" style="margin-top:6px">'+STAGES.map(p=>'<button class="chip'+(x.status===p[0]?' on':'')+'" data-stg="'+o.i+'|'+p[0]+'">'+p[1]+'</button>').join('')+'</div>'
+  +'<input class="trknote" data-note="'+o.i+'" placeholder="ملاحظة: مين رد، معاد المقابلة..." value="'+esc(x.note||'')+'">'
+  +'<div class="acts"><button data-delapp="'+o.i+'">حذف</button>'+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">افتح الإعلان</a>':'')+'</div></div>';
+ }).join(''):'<p class="note">مفيش تقديمات في الحالة دي.</p>';
+ box.querySelectorAll('[data-stg]').forEach(b=>{b.onclick=()=>{const v=b.dataset.stg.split('|');const l2=appsLog();if(l2[+v[0]]){l2[+v[0]].status=v[1];saveApps(l2);drawApps()}}});
+ box.querySelectorAll('[data-note]').forEach(inp=>{inp.onchange=()=>{const l2=appsLog();if(l2[+inp.dataset.note]){l2[+inp.dataset.note].note=inp.value;saveApps(l2);toast('اتحفظت الملاحظة')}}});
+ box.querySelectorAll('[data-delapp]').forEach(b=>{b.onclick=()=>{const l2=appsLog();l2.splice(+b.dataset.delapp,1);saveApps(l2);drawApps()}});
+}
+function exportApps(){
+ const l=appsLog();if(!l.length){toast('لسه مفيش تقديمات');return}
+ const q=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const head=['التاريخ','الشركة','الوظيفة','الحالة','الإيميل','ملاحظة','الرابط'];
+ const body=l.map(x=>[new Date(x.t).toISOString().slice(0,10),x.company,x.title,STG[x.status]||x.status,x.to,x.note,x.url].map(q).join(','));
+ dlFile('applications-'+new Date().toISOString().slice(0,10)+'.csv','text/csv;charset=utf-8','\ufeff'+[head.map(q).join(',')].concat(body).join('\r\n'));
+}
+function stageOf(u){const l=appsLog();const i=findApp(l,String(u).toLowerCase());return i>=0?(STG[l[i].status]||'قدّمت'):''}
+function recordApp(o){upsertApp(o)}
+
 let cvName='';
 function sendApp(){
  const cur=window.__cur||{};const to=(cur.c&&cur.c.mail)||'';const body=$('#mtx').value;
@@ -75,7 +117,7 @@ function cleanName(v){let x=String(v==null?'':v);try{if(/%[0-9A-Fa-f]{2}/.test(x
 function jCard(r){const c=r.c||{};const has=c.wa||c.fb||c.ig||c.tel||c.mail;
  return `<div class="card"><h3>${isNewJob(r)?'<span class="tag" style="background:#0a7d43;color:#fff">جديد</span> ':''}${esc(r.title)}</h3><div class="meta"><b>${esc(cleanName(r.company)||'الشركة غير ظاهرة في الإعلان')}</b></div><div class="meta"><span class="tag">${esc(jReg(r))}</span>${r.city?`<span class="tag">${esc(r.city.slice(0,30))}</span>`:''}${r.__n>1?`<span class="tag" style="background:#1e3a8a;color:#fff">متاح في ${r.__n} مدينة</span>`:''}<span class="tag">${esc(r.source)}</span> <span class="datebadge" title="${esc(r.posted||'')}">${esc(relDate(r.posted))}</span></div>
  ${has?`<div class="meta">تواصل منشور على موقع الشركة نفسه</div>`:``}
- <div class="acts">${c.wa?`<a class="g" href="https://wa.me/${esc(c.wa)}">واتساب</a>`:''}${c.fb?`<a target="_blank" rel="noopener" data-in href="${esc(c.fb)}">فيسبوك</a>`:''}${c.ig?`<a target="_blank" rel="noopener" data-in href="${esc(c.ig)}">انستجرام</a>`:''}${c.tel?`<a href="tel:${esc(c.tel)}">اتصال</a>`:''}${c.mail?`<a href="mailto:${esc(c.mail)}">إيميل</a>`:''}<a class="g" target="_blank" rel="noopener" href="${esc(r.url)}">قدّم على الموقع</a><button data-msg="${r.__i}">رسالة جاهزة</button><button data-app="${r.__i}">${appliedSet().has(r.url)?'✓ قدّمت عليه':'علّم كـ قدّمت'}</button>${c.mail?`<a href="${mailto(r,c.mail)}">إيميل تقديم</a>`:''}${r.company_site?`<a target="_blank" rel="noopener" data-in href="${esc(r.company_site)}">موقع الشركة</a>`:''}</div></div>`}
+ <div class="acts">${c.wa?`<a class="g" href="https://wa.me/${esc(c.wa)}">واتساب</a>`:''}${c.fb?`<a target="_blank" rel="noopener" data-in href="${esc(c.fb)}">فيسبوك</a>`:''}${c.ig?`<a target="_blank" rel="noopener" data-in href="${esc(c.ig)}">انستجرام</a>`:''}${c.tel?`<a href="tel:${esc(c.tel)}">اتصال</a>`:''}${c.mail?`<a href="mailto:${esc(c.mail)}">إيميل</a>`:''}<a class="g" target="_blank" rel="noopener" href="${esc(r.url)}">قدّم على الموقع</a><button data-msg="${r.__i}">رسالة جاهزة</button><button data-app="${r.__i}">${appliedSet().has(r.url)?('✓ '+(stageOf(r.url)||'قدّمت')):'علّم كـ قدّمت'}</button>${c.mail?`<a href="${mailto(r,c.mail)}">إيميل تقديم</a>`:''}${r.company_site?`<a target="_blank" rel="noopener" data-in href="${esc(r.company_site)}">موقع الشركة</a>`:''}</div></div>`}
 function jFilter(){const c=$('#jc').value,q=$('#jq').value.trim().toLowerCase();
  return J.filter(r=>{
    let okC=true;
@@ -120,8 +162,10 @@ function rJobs(){
  $('#js').textContent='حسب المصدر: '+(srcs.slice(0,6).map(([k,v])=>k+' '+v).join(' · '))+(srcs.length>6?' · وباقي '+(srcs.length-6)+' مصدر':'' )+'. المصادر: بوابات التوظيف الرسمية للشركات (Ashby, Greenhouse, Lever, SmartRecruiters, Workable) + Jobicy وRemotive وHimalayas وRemoteOK وArbeitnow وWeWorkRemotely. التحديث أوتوماتيك كل ساعة.';
  $('#jg2').textContent=fmtStamp(JG);
  shown=120;drawJobs();
+ try{localStorage.setItem('jf',JSON.stringify({c:$('#jc').value,q:$('#jq').value,a:onlyApplied,d:devOnly,n:newOnly,dd:dedupe}))}catch(e){}
 }
 (function(){const box=document.querySelector('#jobs .chips');if(box&&!box.querySelector('[data-q="@dedupe"]')){const b=document.createElement('button');b.className='chip';b.dataset.q='@dedupe';b.textContent='دمج المتكرر';box.appendChild(b);}})();
+(function(){try{const f=JSON.parse(localStorage.getItem('jf')||'{}');const c=$('#jc'),q=$('#jq');if(f.c!=null)c.value=f.c;if(f.q!=null)q.value=f.q;onlyApplied=!!f.a;devOnly=!!f.d;newOnly=!!f.n;dedupe=!!f.dd;const mark=(k,on)=>{const b=document.querySelector('#jobs .chips .chip[data-q="'+k+'"]');if(b)b.classList.toggle('on',on)};mark('@applied',onlyApplied);mark('@dev',devOnly);mark('@new',newOnly);mark('@dedupe',dedupe);}catch(e){}})();
 document.querySelectorAll('#jobs .chips .chip').forEach(b=>b.onclick=()=>{const q=b.dataset.q||'';if(q.charAt(0)==='@'){if(q==='@applied'){onlyApplied=!onlyApplied;b.classList.toggle('on',onlyApplied)}else if(q==='@dev'){devOnly=!devOnly;b.classList.toggle('on',devOnly)}else if(q==='@new'){newOnly=!newOnly;b.classList.toggle('on',newOnly)}else if(q==='@dedupe'){dedupe=!dedupe;b.classList.toggle('on',dedupe)}else if(q==='@social'){$('#jq').value='@social';}rJobs();return}$('#jq').value=q;rJobs()});
 document.addEventListener('click',e=>{const m=e.target.closest('#jmore');if(m){shown+=120;drawJobs();return}
  const ap=e.target.closest('[data-app]');if(ap){const r=window.__L[+ap.dataset.app];if(r){toggleApplied(r.url);drawJobs()}return}
@@ -332,6 +376,10 @@ function rMsg(force){if(edited&&!force)return;$('#mtx').value=msgText($('#mco').
 function updSend(){const n=($('#mwa').value||'').replace(/\D/g,'');const t=encodeURIComponent($('#mtx').value);$('#msd').href=(n?`https://wa.me/${n}`:'https://wa.me/')+`?text=${t}`;$('#mnt').textContent=n?'هيفتح واتساب على رقم الشركة والرسالة جاهزة.':'من غير رقم، واتساب هيفتح ويخليك تختار الشخص. الرسالة جاهزة. الرسالة قابلة للتعديل قبل الإرسال.'}
 ['mco','mro','mlg'].forEach(i=>$('#'+i).oninput=()=>rMsg(true));$('#mwa').oninput=updSend;$('#mtx').oninput=()=>{edited=true;updSend()};
 $('#msend').onclick=sendApp;
+$('#trcsv').onclick=exportApps;
+$('#trbak').onclick=()=>{const l=appsLog();dlFile('applications-backup-'+new Date().toISOString().slice(0,10)+'.json','application/json',JSON.stringify({apps:l,applied:[...appliedSet()]},null,1))};
+$('#trrst').onclick=()=>$('#trfile').click();
+$('#trfile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);const cur=appsLog();(d.apps||[]).forEach(x=>{const i=findApp(cur,appKey(x));if(i<0)cur.push(x);else cur[i]=Object.assign(cur[i],x)});saveApps(cur);if(d.applied){const st=appliedSet();d.applied.forEach(u=>st.add(u));localStorage.setItem('applied',JSON.stringify([...st]))}drawApps();toast('اترجعت النسخة')}catch(err){toast('الملف مش مفهوم')}};rd.readAsText(f);e.target.value=''};
 $('#mcvf').onchange=e=>{const f=e.target.files&&e.target.files[0];cvName=f?f.name:'';$('#mst').textContent=f?('الملف المختار: '+f.name+' - بيتضاف من جهازك وقت الإرسال، ومش مرفوع على أي سيرفر.'):'مفيش ملف مختار.'};
 $('#mcp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('#mtx').value);$('#mcp').textContent='اتنسخت'; setTimeout(()=>$('#mcp').textContent='نسخ الرسالة',1500)};
 function openMsg(co,role,wa,row){window.__cur=row||null;document.querySelector('.tabs button[data-t=msg]').click();$('#mco').value=co||'';$('#mro').value=role||'';$('#mwa').value=wa||'';rMsg(true);scrollTo(0,0)}
@@ -349,3 +397,6 @@ $('#slive').onclick=async()=>{const q=$('#sq').value.trim();if(!q){$('#sqt').tex
   if(r.remaining!=null)$('#sqt').textContent=`البحث الحي: متبقي ${r.remaining} بحث مجاني.`}catch(e){$('#slr').innerHTML='<p class="note">البحث الحي مش متاح دلوقتي.</p>'}};
 quota();
 (()=>{const m=decodeURIComponent(location.hash).match(/^#live=(.+)\|(\w*)$/);if(m){document.querySelector('.tabs button[data-t=search]').click();$('#sq').value=m[1];$('#sc').value=m[2];setTimeout(()=>{$('#slive').click()},800)}})();
+
+/* PWA: يشتغل أوفلاين ويتثبّت على الشاشة */
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{})})}

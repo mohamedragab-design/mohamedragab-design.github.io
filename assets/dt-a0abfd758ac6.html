@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>تسويق الدومينات</title>
+<title>Back pain — منصة الدومينات العالمية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0d1422;--bg2:#121b2e;--card:#16203a;--line:#243252;--gold:#d6b25e;--txt:#e8edf7;--mut:#8fa0bd;--ok:#3fbf8f;--warn:#e8a33d;--bad:#e2586b}
@@ -339,7 +339,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div style="height:60px"></div>
   <div style="text-align:center">
     <div class="wm" style="margin:0 auto 10px;justify-content:center"><span class="wm-m" style="width:38px;height:38px;border-radius:12px;font-size:21px">ت</span></div>
-    <h1 style="font-size:19px">تسويق الدومينات</h1>
+    <h1 style="font-size:19px">Back pain</h1>
+      <div class="mut" style="margin-top:4px">منصة الدومينات العالمية</div>
     <div class="sub" style="margin-top:6px">تحليل الدومين + جلب عملاء + رسالة بيع</div>
   </div>
   <div class="card" style="margin-top:22px">
@@ -794,7 +795,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='3.6';
+  var PAGE_VER='3.7';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
@@ -1165,43 +1166,95 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     return srv().catch(local);
   }
   function buyerCard(c,i){
-    var ch=c.ch,s=ch.social||{};
+    var ch=c.ch||{},s=ch.social||{};
     var h='<div class="lead">';
-    h+='<div class="lhd"><div class="t">'+esc(c.name||c.host)+'</div><span class="sc hi">'+ch.total+'</span></div>';
+    h+='<div class="lhd"><div class="t">'+esc(c.name||c.host)+'</div><span class="sc hi">'+(ch.total||0)+'</span></div>';
     h+='<div class="u">'+esc(c.url)+'</div>';
-    var chips=[];
-    chips.push('<a class="tag" target="_blank" rel="noopener" href="'+esc(c.url)+'">الموقع</a>');
-    (ch.emails||[]).forEach(function(e){chips.push('<span class="tag ok">'+esc(e)+'</span>')});
-    (ch.tel||[]).forEach(function(t){chips.push('<span class="tag ok">'+esc(t)+'</span>')});
-    (ch.wa||[]).forEach(function(x){chips.push('<span class="tag ok">واتساب '+esc(x)+'</span>')});
-    Object.keys(s).forEach(function(k){chips.push('<a class="tag" target="_blank" rel="noopener" href="'+esc(s[k])+'">'+esc(k)+'</a>')});
-    h+='<div style="margin-top:6px">'+chips.join(' ')+'</div>';
-    h+='<div class="mut" style="font-size:11px;margin-top:4px">المصدر: '+esc(c.src==='wikidata'?'Wikidata':(c.src==='clearbit'?'Clearbit':'بحث'))+' • قنوات متحققة: '+ch.total+'</div>';
-    h+='<div class="row" style="margin-top:8px"><button class="copy" data-msg="'+i+'">رسالة</button></div>';
+    var bar='';
+    (ch.wa||[]).forEach(function(x){var n=String(x).replace(/[^\d]/g,'');if(n)bar+=ib('https://wa.me/'+n,'💬','واتساب','#1f9d55')});
+    (ch.tel||[]).forEach(function(t){var n=String(t).replace(/[^\d+]/g,'');if(n)bar+=ib('tel:'+n,'☎','اتصال','#2a6f97')});
+    (ch.emails||[]).forEach(function(e){bar+=ib('mailto:'+e,'✉','إيميل','#8a6d1d')});
+    if(s.linkedin)bar+=ib(s.linkedin,'in','لينكدإن','#0a66c2');
+    if(s.facebook)bar+=ib(s.facebook,'f','فيسبوك','#1877f2');
+    if(s.instagram)bar+=ib(s.instagram,'📷','انستجرام','#c13584');
+    if(s.x||s.twitter)bar+=ib(s.x||s.twitter,'𝕏','X','#222');
+    if(s.youtube)bar+=ib(s.youtube,'▶','يوتيوب','#c4302b');
+    if(s.tiktok)bar+=ib(s.tiktok,'♪','تيك توك','#111');
+    if(s.telegram)bar+=ib(s.telegram,'✈','تيليجرام','#229ed9');
+    if(c.url)bar+=ib(c.url,'🌐','الموقع','#3b4a6b');
+    h+=bar?('<div class="ibar">'+bar+'</div>'):'<div class="mut" style="margin-top:6px">مفيش قنوات ظاهرة</div>';
+    h+='<div class="mut" style="font-size:11px;margin-top:6px">المصدر: '+esc(c.src==='wikidata'?'Wikidata':(c.src==='clearbit'?'Clearbit':'بحث'))+' • قنوات متحققة: '+(ch.total||0)+'</div>';
+    h+='<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="copy" data-msg="'+i+'">رسالة</button><button class="copy" data-copyc="'+i+'">نسخ كل القنوات</button></div>';
     h+='</div>';
     return h;
   }
-  function renderBuyers(res){
-    var g=res.good||[],n=g.length,target=20;
-    var h='<div class="card"><h3>النتيجة: '+n+' مشتري محتمل'+(n<target?' من هدف '+target:'')+'</h3>';
-    h+='<div class="mut">الكلمة: '+esc(res.kw)+' • السوق: '+esc(res.where||'كل العالم')+' • اتفحص '+res.tried+' شركة من '+res.cands+' • '+(res.srvms?('الوقت '+Math.round(res.srvms/1000)+' ث • '):'')+'المصادر اللي ردت: '+esc((res.srcs||[]).map(function(k){return k==='clearbit'?'Clearbit':(k==='wikidata'?'Wikidata':k)}).join(' + ')||'—')+' • كل شركة تحت ليها قناة تواصل حقيقية واحدة على الأقل من موقعها.</div>';
-    if(n<target)h+='<div class="mut" style="margin-top:6px;color:#f0b556">وصلت لـ '+n+' من '+target+'. '+(res.tried-n)+' شركة من اللي اتفحصت مفيش عندها أي إيميل أو تليفون أو لينكدإن منشور، و'+(res.cands-res.tried)+' لسه ما اتفحصتش عشان الوقت.</div>';
-    h+='</div>';
-    if(!n)h+='<div class="card"><div class="mut">مفيش شركة عندها قناة تواصل منشورة في النتايج. جرّب كلمة أوسع أو اسم المجال لوحده.</div></div>';
-    g.forEach(function(c,i){h+=buyerCard(c,i)});
-    $('#lOut').innerHTML=h;
-    LEADS=g.map(function(c){
-      return {title:c.name||'',host:c.host,url:c.url,email:(c.ch.emails||[])[0]||'',tel:(c.ch.tel||[])[0]||'',wa:(c.ch.wa||[])[0]||'',linkedin:c.ch.social.linkedin||'',facebook:c.ch.social.facebook||'',instagram:c.ch.social.instagram||'',x:c.ch.social.x||'',_c:c.ch};
+  var BQ={res:null,flt:'',sort:'ch'};
+  function buyerPick(){
+    var g=(BQ.res&&BQ.res.good)||[];
+    var f=BQ.flt;
+    var list=g.filter(function(c){
+      var ch=c.ch||{};
+      if(f==='wa')return (ch.wa||[]).length>0;
+      if(f==='mail')return (ch.emails||[]).length>0;
+      if(f==='tel')return (ch.tel||[]).length>0;
+      return true;
     });
-    $$('#lOut [data-msg]').forEach(function(btn){
-      btn.onclick=function(){
-        var l=LEADS[+btn.dataset.msg];
-        $('#dom3').value=res.dom;
-        $$('nav button')[4].click();
-        genMsg(l);
-      };
+    var srt=BQ.sort;
+    return list.slice().sort(function(a,b){
+      var A=a.ch||{},B=b.ch||{};
+      if(srt==='wa'){var d=((B.wa||[]).length)-((A.wa||[]).length);if(d)return d}
+      if(srt==='name')return String(a.name||a.host||'').localeCompare(String(b.name||b.host||''));
+      return (B.total||0)-(A.total||0);
     });
   }
+  function buyerCsv(list){
+    var rows=[['الشركة','الموقع','واتساب','تليفون','إيميل','لينكدإن','فيسبوك','انستجرام','X','عدد القنوات']];
+    list.forEach(function(c){var ch=c.ch||{},s=ch.social||{};
+      rows.push([c.name||c.host||'',c.url||'',(ch.wa||[]).join(' | '),(ch.tel||[]).join(' | '),(ch.emails||[]).join(' | '),s.linkedin||'',s.facebook||'',s.instagram||'',s.x||s.twitter||'',ch.total||0]);
+    });
+    var t='\ufeff'+rows.map(function(r){return r.map(csvEsc).join(',')}).join('\r\n');
+    try{var u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));var a=document.createElement('a');a.href=u;a.download='buyers-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a)},500);toast('بيتنزل...')}catch(e){toast('استخدم زرار النسخ')}
+  }
+  function drawBuyers(){
+    var res=BQ.res||{},g=res.good||[],list=buyerPick(),n=g.length,target=20;
+    var waAll=[];list.forEach(function(c){((c.ch||{}).wa||[]).forEach(function(x){var d=String(x).replace(/[^\d]/g,'');if(d&&waAll.indexOf(d)<0)waAll.push(d)})});
+    var h='<div class="card"><h3>النتيجة: '+n+' مشتري محتمل'+(n<target?' من هدف '+target:'')+'</h3>';
+    h+='<div class="mut">الكلمة: '+esc(res.kw)+' • السوق: '+esc(res.where||'كل العالم')+' • اتفحص '+res.tried+' شركة من '+res.cands+' • '+(res.srvms?('الوقت '+Math.round(res.srvms/1000)+' ث • '):'')+'المصادر: '+esc((res.srcs||[]).map(function(k){return k==='clearbit'?'Clearbit':(k==='wikidata'?'Wikidata':k)}).join(' + ')||'—')+'</div>';
+    if(n<target)h+='<div class="mut" style="margin-top:6px;color:#f0b556">وصلت لـ '+n+' من '+target+'. '+(res.tried-n)+' شركة من اللي اتفحصت مفيش عندها قناة منشورة، و'+(res.cands-res.tried)+' لسه ما اتفحصتش.</div>';
+    h+='</div>';
+    if(!n){$('#lOut').innerHTML=h+'<div class="card"><div class="mut">مفيش شركة عندها قناة تواصل منشورة في النتايج. جرّب كلمة أوسع أو اسم المجال لوحده.</div></div>';LEADS=[];return}
+    h+='<div class="card"><div class="row" style="flex-wrap:wrap;gap:6px">';
+    [['','الكل'],['wa','فيه واتساب'],['mail','فيه إيميل'],['tel','فيه تليفون']].forEach(function(p){
+      h+='<button class="chip'+(BQ.flt===p[0]?' on':'')+'" data-bf="'+p[0]+'">'+p[1]+'</button>';
+    });
+    h+='</div><div class="row" style="margin-top:8px;gap:6px;align-items:center;flex-wrap:wrap"><select id="bSort" style="width:auto;flex:1;min-width:150px;padding:8px 10px;font-size:13px">'
+      +'<option value="ch"'+(BQ.sort==='ch'?' selected':'')+'>الأكتر قنوات الأول</option>'
+      +'<option value="wa"'+(BQ.sort==='wa'?' selected':'')+'>واتساب الأول</option>'
+      +'<option value="name"'+(BQ.sort==='name'?' selected':'')+'>بالاسم</option></select>'
+      +'<button class="copy" id="bCopyWa">نسخ '+waAll.length+' رقم واتساب</button>'
+      +'<button class="copy" id="bCsv">CSV</button></div>'
+      +'<div class="mut" style="margin-top:6px">معروض '+list.length+' من '+n+'. اضغط أي أيقونة تفتح التطبيق نفسه (واتساب، اتصال، إيميل، انستجرام...).</div></div>';
+    h+=list.map(function(c,i){return buyerCard(c,i)}).join('');
+    $('#lOut').innerHTML=h;
+    LEADS=list.map(function(c){var ch=c.ch||{},s=ch.social||{};
+      return {title:c.name||'',host:c.host,url:c.url,email:(ch.emails||[])[0]||'',tel:(ch.tel||[])[0]||'',wa:(ch.wa||[])[0]||'',linkedin:s.linkedin||'',facebook:s.facebook||'',instagram:s.instagram||'',x:s.x||'',_c:ch};
+    });
+    $$('#lOut [data-bf]').forEach(function(b){b.onclick=function(){BQ.flt=b.dataset.bf;drawBuyers()}});
+    var sel=$('#bSort');if(sel)sel.onchange=function(){BQ.sort=sel.value;drawBuyers()};
+    var cw=$('#bCopyWa');if(cw)cw.onclick=function(){if(!waAll.length){toast('مفيش أرقام واتساب في النتيجة');return}copy(waAll.map(function(d){return '+'+d}).join(', '))};
+    var cs=$('#bCsv');if(cs)cs.onclick=function(){buyerCsv(list)};
+    $$('#lOut [data-msg]').forEach(function(btn){btn.onclick=function(){var l=LEADS[+btn.dataset.msg];$('#dom3').value=res.dom;$$('nav button')[4].click();genMsg(l)}});
+    $$('#lOut [data-copyc]').forEach(function(btn){btn.onclick=function(){
+      var c=list[+btn.dataset.copyc];if(!c)return;
+      var ch=c.ch||{},s=ch.social||{},out=[c.name||c.host||'',c.url||''];
+      (ch.wa||[]).forEach(function(x){out.push('واتساب: '+x)});
+      (ch.tel||[]).forEach(function(x){out.push('تليفون: '+x)});
+      (ch.emails||[]).forEach(function(x){out.push('إيميل: '+x)});
+      ['linkedin','facebook','instagram','x','youtube','tiktok','telegram'].forEach(function(k){if(s[k])out.push(k+': '+s[k])});
+      copy(out.join('\n'));
+    }});
+  }
+  function renderBuyers(res){BQ.res=res;BQ.flt='';drawBuyers()}
   $('#goLeads').onclick=function(){
     var d=$('#dom2').value.trim();if(!d){toast('اكتب الدومين');return}
     var kw=String(d).replace(/^https?:\/\//,'').replace(/^www\./,'').split('.')[0].replace(/[^a-z0-9-]/gi,'');
