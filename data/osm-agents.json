@@ -1,1 +1,1 @@
-{"source":"OpenStreetMap contributors","url":"https://www.openstreetmap.org","licence":"ODbL 1.0","rows":0,"status":"ok","error":"Expecting value: line 1 column 1 (char 0)","items":[]}
+{"source":"OpenStreetMap contributors","url":"https://www.openstreetmap.org","licence":"ODbL 1.0","rows":1,"status":"ok","error":"Expecting value: line 1 column 1 (char 0)","items":[{"n":"شركة عقار جروب للتطوير العقاري","g":null,"gov":null,"a":"شارع طه حسين","p":"01101160053","w":"http://Aqargroup.org","lat":30.3725952,"lon":30.5003266,"osm":"node/9947566534"}]}
