@@ -132,7 +132,9 @@ function jFilter(){const c=$('#jc').value,q=$('#jq').value.trim().toLowerCase();
 let shown=120,onlyApplied=false,devOnly=false,newOnly=false;
 function jList(){const l=jFilter().filter(r=>(!onlyApplied||appliedSet().has(r.url))&&(!devOnly||isDev(r.title))&&(!newOnly||isNewJob(r)));
  const ts=r=>{const t=Date.parse(r.posted||'');return isNaN(t)?0:t};
- return [...l].sort((a,b)=>ts(b)-ts(a));}
+ const gulf=$('#jsort')&&$('#jsort').value==='gulf';
+ const gk=r=>jReg(r)==='الخليج'?0:1;
+ return [...l].sort((a,b)=>(gulf?(gk(a)-gk(b)):0)||(ts(b)-ts(a)));}
 let dedupe=false;
 function collapseDup(list){
  const by=new Map();
@@ -162,10 +164,10 @@ function rJobs(){
  $('#js').textContent='حسب المصدر: '+(srcs.slice(0,6).map(([k,v])=>k+' '+v).join(' · '))+(srcs.length>6?' · وباقي '+(srcs.length-6)+' مصدر':'' )+'. المصادر: بوابات التوظيف الرسمية للشركات (Ashby, Greenhouse, Lever, SmartRecruiters, Workable) + Jobicy وRemotive وHimalayas وRemoteOK وArbeitnow وWeWorkRemotely. التحديث أوتوماتيك كل ساعة.';
  $('#jg2').textContent=fmtStamp(JG);
  shown=120;drawJobs();
- try{localStorage.setItem('jf',JSON.stringify({c:$('#jc').value,q:$('#jq').value,a:onlyApplied,d:devOnly,n:newOnly,dd:dedupe}))}catch(e){}
+ try{localStorage.setItem('jf',JSON.stringify({c:$('#jc').value,q:$('#jq').value,s:$('#jsort').value,a:onlyApplied,d:devOnly,n:newOnly,dd:dedupe}))}catch(e){}
 }
 (function(){const box=document.querySelector('#jobs .chips');if(box&&!box.querySelector('[data-q="@dedupe"]')){const b=document.createElement('button');b.className='chip';b.dataset.q='@dedupe';b.textContent='دمج المتكرر';box.appendChild(b);}})();
-(function(){try{const f=JSON.parse(localStorage.getItem('jf')||'{}');const c=$('#jc'),q=$('#jq');if(f.c!=null)c.value=f.c;if(f.q!=null)q.value=f.q;onlyApplied=!!f.a;devOnly=!!f.d;newOnly=!!f.n;dedupe=!!f.dd;const mark=(k,on)=>{const b=document.querySelector('#jobs .chips .chip[data-q="'+k+'"]');if(b)b.classList.toggle('on',on)};mark('@applied',onlyApplied);mark('@dev',devOnly);mark('@new',newOnly);mark('@dedupe',dedupe);}catch(e){}})();
+(function(){try{const f=JSON.parse(localStorage.getItem('jf')||'{}');const c=$('#jc'),q=$('#jq');if(f.c!=null)c.value=f.c;if(f.q!=null)q.value=f.q;if(f.s!=null&&$('#jsort'))$('#jsort').value=f.s;onlyApplied=!!f.a;devOnly=!!f.d;newOnly=!!f.n;dedupe=!!f.dd;const mark=(k,on)=>{const b=document.querySelector('#jobs .chips .chip[data-q="'+k+'"]');if(b)b.classList.toggle('on',on)};mark('@applied',onlyApplied);mark('@dev',devOnly);mark('@new',newOnly);mark('@dedupe',dedupe);}catch(e){}})();
 document.querySelectorAll('#jobs .chips .chip').forEach(b=>b.onclick=()=>{const q=b.dataset.q||'';if(q.charAt(0)==='@'){if(q==='@applied'){onlyApplied=!onlyApplied;b.classList.toggle('on',onlyApplied)}else if(q==='@dev'){devOnly=!devOnly;b.classList.toggle('on',devOnly)}else if(q==='@new'){newOnly=!newOnly;b.classList.toggle('on',newOnly)}else if(q==='@dedupe'){dedupe=!dedupe;b.classList.toggle('on',dedupe)}else if(q==='@social'){$('#jq').value='@social';}rJobs();return}$('#jq').value=q;rJobs()});
 document.addEventListener('click',e=>{const m=e.target.closest('#jmore');if(m){shown+=120;drawJobs();return}
  const ap=e.target.closest('[data-app]');if(ap){const r=window.__L[+ap.dataset.app];if(r){toggleApplied(r.url);drawJobs()}return}
@@ -359,7 +361,7 @@ document.addEventListener('click',e=>{
 Promise.all([fetch('data/business.json').then(r=>r.json()),fetch('data/wanted.json').then(r=>r.json())]).then(([b,w])=>{B=b.rows;W=w.rows;WG=w.generated;
  const opts='<option value="">كل الدول</option>'+Object.entries(CN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('#bc').innerHTML=opts;$('#sc').innerHTML=opts;
  $('#fl').innerHTML=[...new Set(B.map(r=>r.field))].map(f=>`<option value="${esc(f)}">`).join('');
- ['jc','jq'].forEach(i=>$('#'+i).oninput=deb(rJobs));['wc','wq'].forEach(i=>$('#'+i).oninput=deb(rWanted));['bc','bf','bg','bs'].forEach(i=>$('#'+i).oninput=deb(rBiz));['sq','sc'].forEach(i=>$('#'+i).oninput=deb(()=>{ALL=false;rSearch()}));$('#sall').onclick=()=>{ALL=true;$('#sq').value='';rSearch()};
+ ['jc','jq'].forEach(i=>$('#'+i).oninput=deb(rJobs));$('#jsort').onchange=()=>rJobs();['wc','wq'].forEach(i=>$('#'+i).oninput=deb(rWanted));['bc','bf','bg','bs'].forEach(i=>$('#'+i).oninput=deb(rBiz));['sq','sc'].forEach(i=>$('#'+i).oninput=deb(()=>{ALL=false;rSearch()}));$('#sall').onclick=()=>{ALL=true;$('#sq').value='';rSearch()};
  $('#socq').oninput=deb(socRender);
  rWanted();rBiz();
  const last=(()=>{try{return localStorage.getItem('tab')}catch(e){}})();if(last&&last!=='jobs')showTab(last);

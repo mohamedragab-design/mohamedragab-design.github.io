@@ -237,12 +237,23 @@ function extract(html: string, host: string) {
     if (tel.length >= 4) break;
   }
   const wa: string[] = [];
-  const wr = /(?:wa\.me\/|whatsapp\.com\/send\?phone=|api\.whatsapp\.com\/send\?phone=)(\d{8,15})/g;
-  while ((m = wr.exec(html))) {
-    const d = m[1];
-    if (junkPhone(d)) continue;
-    if (wa.indexOf(d) < 0) wa.push(d);
-    if (wa.length >= 3) break;
+  const pushWa = (raw: string) => {
+    const d = String(raw || "").replace(/[^\d]/g, "").replace(/^00/, "");
+    if (junkPhone(d)) return;
+    if (wa.indexOf(d) < 0 && wa.length < 3) wa.push(d);
+  };
+  // أي شكل من أشكال لينكات واتساب المنشورة
+  const wr = /(?:wa\.me\/(?:%2B|\+)?|(?:api|web|www)?\.?whatsapp\.com\/send\/?\?(?:[^"'<>\s]*?&)?phone=|whatsapp:\/\/send\?phone=)(\d{8,16})/gi;
+  while ((m = wr.exec(html))) pushWa(m[1]);
+  // أرقام مكتوبة في خصائص واتساب/تليفون مخصصة
+  const ar2 = /data-(?:wa|whatsapp|phone|tel)[a-z-]*\s*=\s*["']([+\d\s\-()]{8,20})["']/gi;
+  while ((m = ar2.exec(html))) pushWa(m[1]);
+  // JSON-LD telephone
+  const jr = /"telephone"\s*:\s*"([+\d\s\-()]{8,20})"/gi;
+  const ldPhones: string[] = [];
+  while ((m = jr.exec(html))) {
+    const d = m[1].replace(/[^\d]/g, "");
+    if (!junkPhone(d)) ldPhones.push(d);
   }
   // numbers written in international format only (+ then 9-14 digits)
   const ir = /(?:^|[^\d+])\+(\d{1,3}[\s\-.]?\d{5,12})(?!\d)/g;
@@ -261,22 +272,53 @@ function extract(html: string, host: string) {
     const k = /linkedin/i.test(url) ? "linkedin" : /facebook/i.test(url) ? "facebook" : /instagram/i.test(url) ? "instagram" : /(twitter|x)\.com/i.test(url) ? "x" : /tiktok/i.test(url) ? "tiktok" : "youtube";
     if (!social[k]) social[k] = url;
   }
-  return { emails, tel, wa, social };
+  // أرقام موبايل دولية مش منشور لها لينك واتساب: نعرضها كـ"جرّب واتساب"
+  const waGuess: string[] = [];
+  const mobileLike = (raw: string) => {
+    let d = String(raw || "").replace(/[^\d]/g, "");
+    if (d.indexOf("00") === 0) d = d.slice(2);
+    if (junkPhone(d)) return "";
+    if (d.length > 15) return "";
+    // أرقام مجانية/أرضية أمريكية مش واتساب
+    if (/^1(800|833|844|855|866|877|888)/.test(d)) return "";
+    if (/^0/.test(d)) return ""; // أرقام محلية من غير كود دولة
+    const nat = d.replace(/^(20|966|971|974|965|973|968|962|961|964|967|963|970|249|218|216|213|212|254|233|251|27|255|256|90|91|92|880|62|60|65|63|66|84|86|81|82|94|44|49|33|34|39|31|32|46|47|45|48|351|353|41|43|30|7|380|1|52|55|54|57|56|51|61|64)/, "");
+    // أرقام موبايل الخليج ومصر بتبدأ بـ 5، وأرقام موبايل كتير بتبدأ 6/7/9
+    if (!/^[5-9]/.test(nat)) return "";
+    if (nat.length < 8 || nat.length > 11) return "";
+    return d;
+  };
+  const addGuess = (raw: string) => {
+    const d = mobileLike(raw);
+    if (!d) return;
+    if (wa.indexOf(d) < 0 && waGuess.indexOf(d) < 0 && waGuess.length < 3) waGuess.push(d);
+  };
+  tel.forEach(addGuess);
+  ldPhones.forEach(addGuess);
+  const tm = /<meta[^>]+property=["']og:site_name["'][^>]+content=["']([^"']{2,80})["']/i.exec(html) ||
+    /<title[^>]*>([\s\S]{2,160}?)<\/title>/i.exec(html);
+  const title = tm ? tm[1].replace(/\s+/g, " ").trim() : "";
+  return { emails, tel, wa, waGuess, social, title };
 }
 
 async function siteChannels(url: string, host: string, deadline: number) {
-  const out = { emails: [] as string[], tel: [] as string[], wa: [] as string[], social: {} as Record<string, string>, ok: false };
-  const paths = ["", "/contact", "/contact-us", "/about"];
+  const out = { emails: [] as string[], tel: [] as string[], wa: [] as string[], waGuess: [] as string[], social: {} as Record<string, string>, title: "", ok: false };
+  const base = url.replace(/\/$/, "");
+  const paths = ["", "/contact", "/contact-us", "/about", "/ar/contact", "/en/contact"];
+  let firstHtml = "";
   for (const p of paths) {
-    if (Date.now() > deadline && out.emails.length + out.tel.length + out.wa.length > 0) break;
+    if (Date.now() > deadline) break;
     try {
-      const r = await timed(url.replace(/\/$/, "") + p, 7000);
+      const r = await timed(url.replace(/\/$/, "") + p, 5000);
       if (!r.ok) continue;
       const ct = r.headers.get("content-type") || "";
       if (ct.indexOf("html") < 0 && ct.indexOf("text") < 0) continue;
       const html = (await r.text()).slice(0, 400000);
       out.ok = true;
+      if (!firstHtml) firstHtml = html;
       const e = extract(html, host);
+      if (!out.title && e.title) out.title = e.title;
+      e.waGuess.forEach((x) => { if (out.waGuess.length < 3 && out.waGuess.indexOf(x) < 0) out.waGuess.push(x); });
       e.emails.forEach((x) => { if (out.emails.length < 4 && out.emails.indexOf(x) < 0) out.emails.push(x); });
       e.tel.forEach((x) => { if (out.tel.length < 4 && out.tel.indexOf(x) < 0) out.tel.push(x); });
       e.wa.forEach((x) => { if (out.wa.length < 3 && out.wa.indexOf(x) < 0) out.wa.push(x); });
@@ -284,7 +326,53 @@ async function siteChannels(url: string, host: string, deadline: number) {
       if (out.emails.length && (out.tel.length || out.wa.length || Object.keys(out.social).length)) break;
     } catch (_e) { /* next path */ }
   }
+  // لو لسه مفيش واتساب: نجرّب لينكات "اتصل بنا" الحقيقية اللي في الصفحة الرئيسية
+  if (!out.wa.length && firstHtml && Date.now() < deadline) {
+    const links = absUrls(firstHtml, base).filter((u) =>
+      /(contact|kontakt|contacto|اتصل|تواصل|about|من-نحن)/i.test(u) &&
+      hostOf(u) === host && u !== base && u !== base + "/"
+    ).slice(0, 3);
+    for (const u of links) {
+      if (Date.now() > deadline) break;
+      try {
+        const r2 = await timed(u, 6000);
+        if (!r2.ok) continue;
+        const h2 = (await r2.text()).slice(0, 400000);
+        const e2 = extract(h2, host);
+        e2.wa.forEach((x) => { if (out.wa.length < 3 && out.wa.indexOf(x) < 0) out.wa.push(x); });
+        e2.waGuess.forEach((x) => { if (out.waGuess.length < 3 && out.waGuess.indexOf(x) < 0) out.waGuess.push(x); });
+        e2.tel.forEach((x) => { if (out.tel.length < 4 && out.tel.indexOf(x) < 0) out.tel.push(x); });
+        if (!out.title && e2.title) out.title = e2.title;
+        if (out.wa.length) break;
+      } catch (_e) { /* next link */ }
+    }
+  }
   return out;
+}
+
+// اسم شركة حقيقي: عنوان الموقع، وإلا اسم Clearbit لو مش كلمة عامة، وإلا الدومين
+function realName(title: string, cbName: string, host: string) {
+  const clean = (x: string) => String(x || "").replace(/\s+/g, " ").trim();
+  const strip = (x: string) =>
+    clean(x)
+      .replace(/\s*[|\-–—:•»]\s*(home|homepage|official site|official website|welcome|الرئيسية|الصفحة الرئيسية)\s*$/i, "")
+      .split(/\s*[|•»]\s*/)[0]
+      .replace(/\s*[-–—]\s*[^-–—]{0,40}$/, "")
+      .trim();
+  const generic = (x: string) => {
+    const w = x.toLowerCase().replace(/[^a-z\u0600-\u06FF ]/g, "").trim();
+    if (!w || w.length < 3) return true;
+    if (WORDS.indexOf(w) > -1) return true;
+    if (["home", "welcome", "index", "official", "site", "website", "untitled"].indexOf(w) > -1) return true;
+    return false;
+  };
+  const t = strip(title);
+  if (t && !generic(t) && t.length <= 70) return t;
+  const c = clean(cbName);
+  if (c && !generic(c)) return c.replace(/\b\w/g, (m) => m.toUpperCase());
+  if (t && t.length <= 70) return t;
+  const h = host.split(".")[0].replace(/[-_]/g, " ");
+  return h.replace(/\b\w/g, (m) => m.toUpperCase());
 }
 
 async function clearbit(q: string): Promise<{ url: string; name: string }[]> {
@@ -455,15 +543,16 @@ Deno.serve(async (req) => {
       const c = queue.shift()!;
       checked++;
       const ch = await siteChannels(c.url, c.host, fetchDeadline);
-      const total = ch.emails.length + ch.tel.length + ch.wa.length + Object.keys(ch.social).length;
+      const total = ch.emails.length + ch.tel.length + ch.wa.length + ch.waGuess.length + Object.keys(ch.social).length;
       if (total > 0) {
         buyers.push({
-          name: (c as any).name ? (c as any).name.replace(/\b\w/g, (m) => m.toUpperCase()) : c.host,
+          name: realName(ch.title, (c as any).name, c.host),
           host: c.host,
           url: c.url,
           emails: ch.emails,
           tel: ch.tel,
           wa: ch.wa,
+          wa_guess: ch.waGuess,
           social: ch.social,
           channels: total,
           score: c.score,

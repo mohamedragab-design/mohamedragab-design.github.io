@@ -795,7 +795,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='3.7';
+  var PAGE_VER='3.8';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
@@ -806,6 +806,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   function start(){
     showVer();
     $('#gate').style.display='none';$('#app').style.display='block';
+    try{var cq=JSON.parse(localStorage.getItem('dt_bq')||'null');if(cq&&cq.res&&cq.res.good&&cq.res.good.length){BQ.res=cq.res;BQ.flt='';drawBuyers();}}catch(e){}
     var saved=localStorage.getItem('dt_last');if(saved){try{$('#dom').value=JSON.parse(saved).domain||'';$('#dom2').value=$('#dom').value;$('#dom3').value=$('#dom').value}catch(e){}}
     renderSaved();
   }
@@ -1172,6 +1173,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     h+='<div class="u">'+esc(c.url)+'</div>';
     var bar='';
     (ch.wa||[]).forEach(function(x){var n=String(x).replace(/[^\d]/g,'');if(n)bar+=ib('https://wa.me/'+n,'💬','واتساب','#1f9d55')});
+    (ch.wa_guess||[]).forEach(function(x){var n=String(x).replace(/[^\d]/g,'');if(n)bar+=ib('https://wa.me/'+n,'💬','واتساب؟','#127a45')});
     (ch.tel||[]).forEach(function(t){var n=String(t).replace(/[^\d+]/g,'');if(n)bar+=ib('tel:'+n,'☎','اتصال','#2a6f97')});
     (ch.emails||[]).forEach(function(e){bar+=ib('mailto:'+e,'✉','إيميل','#8a6d1d')});
     if(s.linkedin)bar+=ib(s.linkedin,'in','لينكدإن','#0a66c2');
@@ -1194,7 +1196,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     var f=BQ.flt;
     var list=g.filter(function(c){
       var ch=c.ch||{};
-      if(f==='wa')return (ch.wa||[]).length>0;
+      if(f==='wa')return (ch.wa||[]).length>0||(ch.wa_guess||[]).length>0;
       if(f==='mail')return (ch.emails||[]).length>0;
       if(f==='tel')return (ch.tel||[]).length>0;
       return true;
@@ -1217,7 +1219,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   }
   function drawBuyers(){
     var res=BQ.res||{},g=res.good||[],list=buyerPick(),n=g.length,target=20;
-    var waAll=[];list.forEach(function(c){((c.ch||{}).wa||[]).forEach(function(x){var d=String(x).replace(/[^\d]/g,'');if(d&&waAll.indexOf(d)<0)waAll.push(d)})});
+    var waAll=[];list.forEach(function(c){((c.ch||{}).wa||[]).concat((c.ch||{}).wa_guess||[]).forEach(function(x){var d=String(x).replace(/[^\d]/g,'');if(d&&waAll.indexOf(d)<0)waAll.push(d)})});
     var h='<div class="card"><h3>النتيجة: '+n+' مشتري محتمل'+(n<target?' من هدف '+target:'')+'</h3>';
     h+='<div class="mut">الكلمة: '+esc(res.kw)+' • السوق: '+esc(res.where||'كل العالم')+' • اتفحص '+res.tried+' شركة من '+res.cands+' • '+(res.srvms?('الوقت '+Math.round(res.srvms/1000)+' ث • '):'')+'المصادر: '+esc((res.srcs||[]).map(function(k){return k==='clearbit'?'Clearbit':(k==='wikidata'?'Wikidata':k)}).join(' + ')||'—')+'</div>';
     if(n<target)h+='<div class="mut" style="margin-top:6px;color:#f0b556">وصلت لـ '+n+' من '+target+'. '+(res.tried-n)+' شركة من اللي اتفحصت مفيش عندها قناة منشورة، و'+(res.cands-res.tried)+' لسه ما اتفحصتش.</div>';
@@ -1243,6 +1245,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     var sel=$('#bSort');if(sel)sel.onchange=function(){BQ.sort=sel.value;drawBuyers()};
     var cw=$('#bCopyWa');if(cw)cw.onclick=function(){if(!waAll.length){toast('مفيش أرقام واتساب في النتيجة');return}copy(waAll.map(function(d){return '+'+d}).join(', '))};
     var cs=$('#bCsv');if(cs)cs.onclick=function(){buyerCsv(list)};
+    try{localStorage.setItem('dt_bq',JSON.stringify({res:res,at:Date.now()}))}catch(e){}
     $$('#lOut [data-msg]').forEach(function(btn){btn.onclick=function(){var l=LEADS[+btn.dataset.msg];$('#dom3').value=res.dom;$$('nav button')[4].click();genMsg(l)}});
     $$('#lOut [data-copyc]').forEach(function(btn){btn.onclick=function(){
       var c=list[+btn.dataset.copyc];if(!c)return;
