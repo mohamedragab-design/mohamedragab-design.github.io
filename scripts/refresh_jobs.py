@@ -83,12 +83,34 @@ def fix_country(city, country):
     return code.upper() if code in CITY_CC_SET else country
 
 
+# Company names some sources hand over with the words glued together
+# ('AccorHotel', 'DeliveryHero'). Only split a trailing word we know, and only
+# when the name has no spaces at all, so real brands (ResMed, NoGigiddy) stay as they are.
+COMPANY_TAIL_WORDS = ('Group', 'Hotel', 'Hotels', 'Inc', 'Interactive', 'Astro', 'Hero',
+                      'Bull', 'Solutions', 'Ventures', 'Partners', 'Resorts', 'Industries',
+                      'Consulting', 'Logistics', 'Aviation', 'Insurance', 'Realty', 'Properties',
+                      'Careers', 'Motors', 'Foods', 'Retail', 'Design', 'Media', 'Agency',
+                      'Studio', 'Sports', 'Travel', 'Fashion', 'Beauty')
+
+
+def clean_company(name):
+    n = (name or '').strip()
+    if not n or ' ' in n:
+        return name
+    for w in COMPANY_TAIL_WORDS:
+        if n.endswith(w) and len(n) > len(w) + 2 and n[-len(w) - 1].islower():
+            return n[:-len(w)] + ' ' + w
+    return name
+
+
 def key(url):
     return (url or '').split('?')[0].rstrip('/')
 
 
 def compact(r):
     out = {k: r[k] for k in ('company', 'title', 'country', 'city', 'url', 'posted', 'source') if r.get(k)}
+    if out.get('company'):
+        out['company'] = clean_company(out['company'])
     if out.get('city'):
         cc = fix_country(out['city'], out.get('country'))
         if cc:
