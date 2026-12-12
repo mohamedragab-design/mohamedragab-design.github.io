@@ -795,7 +795,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='3.8';
+  var PAGE_VER='4.0';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
@@ -1091,80 +1091,230 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       });
     }).catch(function(){return []});
   }
-  function buyerSearch(kw,dom){
-    var seen={},map={},order=[];
-    function add(list,term){
-      (list||[]).forEach(function(c){
-        var h=regDom(hostOf(c.host||c.url));
-        if(!h||h.indexOf('.')<0)return;
-        if(!map[h]){ map[h]=c; c.host=h; c.url=c.url||('https://'+h); c.terms={}; c.srcn={}; order.push(h); }
-        if(term) map[h].terms[term]=1;
-        if(c.src) map[h].srcn[c.src]=1;
+  /* ===== v4.0 buyer engine: real geography + sector, WhatsApp first ===== */
+  var UI_LANG=(function(){try{return localStorage.getItem('dt_ui_lang')||'ar'}catch(e){return 'ar'}})();
+  function t(ar,en){ return (UI_LANG==='en'&&en)?en:ar }
+  var QIDS={EG:'Q79',SA:'Q851',AE:'Q878',QA:'Q846',KW:'Q817',BH:'Q398',OM:'Q842',JO:'Q810',LB:'Q822',IQ:'Q796',YE:'Q805',SY:'Q858',PS:'Q219060',SD:'Q1049',LY:'Q1016',TN:'Q948',DZ:'Q262',MA:'Q1028',NG:'Q1033',KE:'Q717',GH:'Q117',ET:'Q115',ZA:'Q258',TZ:'Q924',UG:'Q1036',TR:'Q43',IN:'Q668',PK:'Q843',BD:'Q902',ID:'Q252',MY:'Q833',SG:'Q334',PH:'Q928',TH:'Q869',VN:'Q881',CN:'Q148',JP:'Q17',KR:'Q884',LK:'Q854',GB:'Q145',DE:'Q183',FR:'Q142',ES:'Q29',IT:'Q38',NL:'Q55',BE:'Q31',SE:'Q34',NO:'Q20',DK:'Q35',PL:'Q36',PT:'Q45',IE:'Q27',CH:'Q39',AT:'Q40',GR:'Q41',RU:'Q159',UA:'Q212',US:'Q30',CA:'Q16',MX:'Q96',BR:'Q155',AR:'Q414',CO:'Q739',CL:'Q298',PE:'Q419',AU:'Q408',NZ:'Q664'};
+  var REGION={africa:['EG','NG','KE','GH','ET','ZA','TZ','UG','MA','DZ','TN'],europe:['GB','DE','FR','ES','IT','NL','BE','SE','NO','DK','PL','PT','IE','CH','AT','GR'],asia:['IN','PK','BD','ID','MY','SG','PH','TH','VN','CN','JP','KR','LK','SA','AE','QA','KW','BH','OM','JO','LB','IQ'],'middle east':['SA','AE','QA','KW','BH','OM','JO','LB','IQ','EG'],'south america':['BR','AR','CO','CL','PE'],'north america':['US','CA','MX'],americas:['US','CA','MX','BR','AR','CO','CL','PE']};
+  var CNAME={};
+  Object.keys(CCNAME).forEach(function(k){ CNAME[CCNAME[k].toLowerCase()]=k });
+  ['usa:US','u.s.:US','america:US','uk:GB','britain:GB','england:GB','uae:AE','emirates:AE','ksa:SA','saudi:SA'].forEach(function(p){ var a=p.split(':'); if(QIDS[a[1]])CNAME[a[0]]=a[1] });
+  var SECT={
+    energy:['energy','oil','gas','power','solar','electric','petroleum','fuel','renewable','wind','hydro','petro','drilling','utility'],
+    jobs:['job','career','recruit','employment','staffing','hiring','talent','vacanc'],
+    travel:['travel','tour','trip','holiday','flight','hotel','resort','visa','tourism'],
+    tech:['tech','software','digital','cloud','data','cyber','app','web','hosting','server'],
+    finance:['finance','capital','invest','bank','fund','money','payment','fintech','insur','credit','loan','exchange'],
+    health:['health','medical','clinic','hospital','pharma','dental','care'],
+    education:['school','academy','learn','edu','training','university','course','institute'],
+    realestate:['real','estate','property','properties','rent','apartment','home','house','land','build','construction','contract','architect'],
+    marketing:['market','advert','ads','seo','brand','media','agency','content','social','design','studio'],
+    shop:['shop','store','commerce','retail','sale','trade','wholesale'],
+    logistics:['logistic','shipping','cargo','transport','freight','delivery','courier','supply','clearing'],
+    food:['food','restaurant','cafe','bakery','kitchen','catering','meat','fish','milk','juice','coffee'],
+    fashion:['fashion','beauty','salon','spa','cosmetic','clothes','shoes','wear','tailor'],
+    auto:['auto','car','motor','vehicle','tyre','tire','parts'],
+    mining:['mining','gold','mineral','cement','steel','metal','quarry'],
+    legal:['legal','law','attorney','lawyer','consult','audit','account'],
+    media:['news','radio','tv','magazine','press','publish','film','video','photo','music','event'],
+    agriculture:['agro','farm','agric','crop','poultry','livestock','seed','fertil']
+  };
+  var CATNAME={energy:'Energy companies',jobs:'Recruitment companies',tech:'Technology companies',finance:'Financial services companies',health:'Health care companies',education:'Education companies',realestate:'Real estate companies',marketing:'Marketing companies',shop:'Retail companies',logistics:'Logistics companies',food:'Food and drink companies',fashion:'Fashion companies',auto:'Automotive companies',mining:'Mining companies',legal:'Law firms',travel:'Travel companies',media:'Media companies',agriculture:'Agriculture companies'};
+  var NOBUY=/^(wikipedia|wikimedia|wikidata|linkedin|facebook|instagram|twitter|x|youtube|tiktok|pinterest|amazon|google|bing|yahoo|duckduckgo|mojeek|marginalia|brave|crunchbase|glassdoor|indeed|bloomberg|reuters|forbes|medium|reddit|quora|worldbank|un|who|apple|microsoft|gov)\./i;
+
+  function sectorsOf(terms){
+    var out=[];
+    terms.forEach(function(t){
+      Object.keys(SECT).forEach(function(k){
+        if(out.indexOf(k)>=0) return;
+        var hit=SECT[k].some(function(x){ return t.indexOf(x)===0||x.indexOf(t)===0 });
+        if(hit) out.push(k);
       });
-    }
+    });
+    return out;
+  }
+  function sparql(q,ms){
+    var c=new AbortController(), to=setTimeout(function(){c.abort()},ms||14000);
+    return fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{signal:c.signal,headers:{accept:'application/sparql-results+json'}})
+      .then(function(r){clearTimeout(to);return r.ok?r.json():{}})
+      .catch(function(){clearTimeout(to);return {}});
+  }
+  function wdCountry(code,sector,ms){
+    var re=SECT[sector].slice(0,6).join('|');
+    var q='SELECT ?l ?website WHERE { ?item wdt:P31 wd:Q4830453 ; wdt:P856 ?website ; wdt:P17 wd:'+QIDS[code]+' ; rdfs:label ?l . FILTER(LANG(?l)="en") FILTER(REGEX(LCASE(?l),"'+(re||'company')+'")) } LIMIT 120';
+    return sparql(q,ms||10000).then(function(j){
+      var out=[];
+      ((j.results&&j.results.bindings)||[]).forEach(function(b){
+        var url=b.website&&b.website.value; if(!url) return;
+        out.push({name:(b.l&&b.l.value)||'',url:url,host:hostOf(url),code:code,sectors:[sector],src:'wikidata'});
+      });
+      return out;
+    });
+  }
+  function wikiMembers(cat){
+    var u='https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle='+encodeURIComponent(cat)+'&cmlimit=120&format=json&origin=*';
+    return fetch(u).then(function(r){return r.json()}).then(function(j){
+      var pages=[],subs=[];
+      ((j.query&&j.query.categorymembers)||[]).forEach(function(m){
+        if(m.ns===0) pages.push(m.title);
+        else if(m.ns===14&&subs.length<4) subs.push(m.title);
+      });
+      return {pages:pages,subs:subs};
+    }).catch(function(){return {pages:[],subs:[]}});
+  }
+  function wdByTitles(titles){
+    if(!titles.length) return Promise.resolve([]);
+    var chunks=[],i;
+    for(i=0;i<titles.length;i+=45) chunks.push(titles.slice(i,i+45));
+    return Promise.all(chunks.slice(0,6).map(function(ch){
+      var u='https://www.wikidata.org/w/api.php?action=wbgetentities&sites=enwiki&titles='+encodeURIComponent(ch.join('|'))+'&props=claims|labels&languages=en&format=json&origin=*';
+      return fetch(u).then(function(r){return r.json()}).then(function(g){
+        var out=[];
+        Object.keys(g.entities||{}).forEach(function(id){
+          var e=g.entities[id]||{}, cl=e.claims||{};
+          var sn=cl.P856&&cl.P856[0]&&cl.P856[0].mainsnak&&cl.P856[0].mainsnak.datavalue&&cl.P856[0].mainsnak.datavalue.value;
+          if(!sn) return;
+          var url=(typeof sn==='string')?sn:(sn.en||sn[Object.keys(sn)[0]]);
+          if(!url) return;
+          var cq=cl.P17&&cl.P17[0]&&cl.P17[0].mainsnak&&cl.P17[0].mainsnak.datavalue&&cl.P17[0].mainsnak.datavalue.value&&cl.P17[0].mainsnak.datavalue.value.id;
+          out.push({title:ch.join('|'),name:(e.labels&&e.labels.en&&e.labels.en.value)||'',url:url,host:hostOf(url),qid:cq||'',src:'wikipedia'});
+        });
+        return out;
+      }).catch(function(){return []});
+    })).then(function(lists){ var out=[]; lists.forEach(function(l){(l||[]).forEach(function(x){out.push(x)})}); return out });
+  }
+  // شركات القطاع في البلد من تصنيفات ويكيبيديا (مع تصنيفات فرعية)
+  function wikiSectorCountry(sector,code,ms){
+    var base=(CATNAME[sector]||'Companies')+(code==='__global__'?'':' of '+(CCNAME[code]||code));
+    return wikiMembers('Category:'+base).then(function(r){
+      var jobs=[];
+      r.subs.forEach(function(s){ jobs.push(wikiMembers(s)) });
+      return Promise.all(jobs).then(function(subs){
+        var titles=r.pages.slice();
+        subs.forEach(function(s){ (s.pages||[]).forEach(function(p){ if(titles.indexOf(p)<0) titles.push(p) }) });
+        return wdByTitles(titles.slice(0,120)).then(function(list){
+          list.forEach(function(x){ x.code=(code==='__global__'?'':code); x.sectors=[sector] });
+          return list;
+        });
+      });
+    });
+  }
+  function ctCache(){ try{return JSON.parse(localStorage.getItem('dt_ct4')||'{}')}catch(e){return {}} }
+  function ctGet(h){ var c=ctCache()[h]; if(c&&Date.now()-c.at<7*864e5) return c.v; return null }
+  function ctPut(h,v){ var c=ctCache(); c[h]={at:Date.now(),v:v}; try{localStorage.setItem('dt_ct4',JSON.stringify(c))}catch(e){} }
+
+  function buyerSearch(kw,dom){
     var st=$('#lStatus');
     var base=String(dom||'').replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0];
     var label=(base.split('.')[0]||kw||'').replace(/[^a-z0-9]/gi,'').toLowerCase();
     var terms=[];
-    if(label)terms.push(label);
-    splitName(label).forEach(function(p){ if(p!==label&&terms.indexOf(p)<0)terms.push(p) });
+    if(label) terms.push(label);
+    splitName(label).forEach(function(p){ if(p!==label&&terms.indexOf(p)<0) terms.push(p) });
     var k2=String(kw||'').toLowerCase();
-    if(k2&&k2.length>2&&terms.indexOf(k2)<0)terms.push(k2);
+    if(k2&&k2.length>2&&terms.indexOf(k2)<0) terms.push(k2);
     terms=terms.slice(0,5);
-    if(!terms.length)throw new Error('مفيش كلمة صالحة للبحث');
+    if(!terms.length) throw new Error(t('مفيش كلمة صالحة للبحث','No usable keyword in that domain'));
     var cc=(($('#ccSel')||{}).value||'').toUpperCase();
     var mk=(($('#market')||{}).value||'').trim();
-    var place=CCNAME[cc]||'';
-    var extras=[];
-    if(place){extras.push(place);extras.push(place+' company');extras.push(place+' jobs')}
-    if(mk&&mk.toLowerCase()!==place.toLowerCase()){extras.push(mk);extras.push(mk+' company')}
-    var where=place||mk||'كل العالم';
+    var sectors=sectorsOf(terms);
+    var sOrder=sectors.filter(function(s){return s!=='jobs'}).concat(sectors.filter(function(s){return s==='jobs'}));
+    var codes=[], where='';
+    if(cc&&QIDS[cc]) codes=[cc];
+    terms.forEach(function(tr){
+      if(REGION[tr]) REGION[tr].forEach(function(c){ if(codes.indexOf(c)<0) codes.push(c) });
+      else if(CNAME[tr]&&QIDS[CNAME[tr]]) { if(codes.indexOf(CNAME[tr])<0) codes.unshift(CNAME[tr]) }
+    });
+    if(!codes.length) codes=[];
+    codes=codes.slice(0,6);
+    where=codes.length?codes.map(function(c){return CCNAME[c]||c}).join(' / '):(mk||t('كل العالم','worldwide'));
+    if(st) st.textContent=t('بدوّر: ','Searching: ')+terms.join(' / ')+' — '+where+' …';
+
     var BUYER_URL='https://ggfszanqfmipjusvmyta.supabase.co/functions/v1/buyer-search';
     var srv=function(){
       return fetch(BUYER_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({domain:base||label,cc:cc,market:mk,limit:20})})
         .then(function(r){ if(!r.ok) throw new Error('srv '+r.status); return r.json(); })
         .then(function(j){
           if(!j||!j.ok||!(j.buyers||[]).length) throw new Error('srv empty');
-          var good=j.buyers.map(function(b){
-            var ch={emails:b.emails||[],tel:b.tel||[],wa:b.wa||[],social:b.social||{}};
-            ch.total=ch.emails.length+ch.tel.length+ch.wa.length+Object.keys(ch.social).length;
-            return {name:b.name||b.host,host:b.host,url:b.url,ch:ch,src:'web',hits:1};
-          });
-          return {good:good,tried:j.checked||0,cands:j.candidates||good.length,kw:(j.terms||terms).join(' / '),dom:dom,where:j.market||where,srcs:(j.sources||[]).map(function(x){return x.name}).filter(function(x,i,arr){return arr.indexOf(x)===i}),srvms:j.ms};
-        });
+          return (j.buyers||[]).map(function(b){ return {name:b.name||b.host,host:b.host,url:b.url,src:'web',ch:{emails:b.emails||[],tel:b.tel||[],wa:b.wa||[],social:b.social||{}},sectors:[],code:''} });
+        }).catch(function(){ return [] });
     };
-    if(st)st.textContent='بدوّر بالكلمات: '+terms.join(' / ')+' — في '+where+' …';
-    var local=function(){ return Promise.all(terms.map(function(t){
-      return Promise.all([buyerSrcClearbit(t,extras),buyerSrcWiki(t)]).then(function(r){ add(r[0],t); add(r[1],t); }).catch(function(){});
-    })).then(function(){
-      var list=order.map(function(h){ var c=map[h]; c.hits=Object.keys(c.terms||{}).length; c.local=(cc&&h.slice(-(cc.length+1))==='.'+cc.toLowerCase())?1:0; return c; });
-      if(!list.length)throw new Error('مفيش شركات راجعة للكلمات: '+terms.join(' / ')+' من المصادر المفتوحة');
-      list.sort(function(x,y){ return (y.hits-x.hits)||(y.local-x.local) });
-      var all=list.length;
-      list=list.slice(0,140);
-      var done=0,good=[],i=0,srcUsed={};
-      if(st)st.textContent='لقيت '+list.length+' شركة من '+terms.join(' / ')+' ('+where+') — بقرا مواقعها…';
-      function worker(){
-        if(i>=list.length||good.length>=26)return Promise.resolve();
-        var c=list[i++];
-        return api({action:'contacts',website:c.url},35000).then(function(ct){
-          var ch=buyerChannels(ct,c.host);
-          done++;
-          Object.keys(c.srcn||{}).forEach(function(k){srcUsed[k]=1});
-          if(ch.total>0){c.ch=ch;good.push(c)}
-          if(st)st.textContent='بقرا المواقع: '+done+' من '+list.length+' • لقيت قنوات تواصل لـ '+good.length+' شركة';
-          if(good.length>=26)return;
-          return worker();
-        }).catch(function(){done++;return worker()});
+
+    var t0=Date.now();
+    var primary=sOrder[0]||'';
+    var jobs=[srv()];
+    if(primary){
+      if(codes.length){
+        codes.forEach(function(c){ jobs.push(wikiSectorCountry(primary,c,10000)) });
+        jobs.push(wdCountry(codes[0],primary,11000));
+      } else {
+        jobs.push(wikiSectorCountry(primary,'__global__',10000));
       }
-      var ws=[];for(var w=0;w<6;w++)ws.push(worker());
+    }
+    return Promise.all(jobs).then(function(res){
+      var pool=[], seen={};
+      function push(c){
+        if(!c) return;
+        var raw=c.url||('https://'+c.host);
+        var h=regDom(hostOf(raw)||String(c.host||'').toLowerCase().replace(/^www\./,''));
+        if(!h||h.indexOf('.')<0) return;
+        if(NOBUY.test(h)) return;
+        if(seen[h]) return;
+        seen[h]=1; c.host=h; c.url=c.url||('https://'+h); pool.push(c);
+      }
+      res.forEach(function(l){ (l||[]).forEach(push) });
+
+      function nameSectors(c){
+        var txt=(String(c.name||'')+' '+c.host).toLowerCase(), out=(c.sectors||[]).slice();
+        sectors.forEach(function(s){ if(out.indexOf(s)<0&&SECT[s].some(function(x){return txt.indexOf(x)>=0})) out.push(s) });
+        return out;
+      }
+      function geoOk(c){
+        if(!codes.length) return false;
+        if(c.code&&codes.indexOf(c.code)>=0) return true;
+        var h=String(c.host).toLowerCase();
+        return codes.some(function(cd){ return h.slice(-3)==='.'+cd.toLowerCase() });
+      }
+      var scored=[];
+      pool.forEach(function(c){
+        var s=nameSectors(c), g=geoOk(c);
+        var nt=terms.some(function(x){ return x.length>3&&String(c.name||'').toLowerCase().indexOf(x)>=0 });
+        if(!s.length&&!g) return;
+        if(codes.length&&!g&&!nt) return;      // محتاجين السوق المستهدف أو اسم فيه كلمة الدومين
+        if(sectors.length&&!s.length&&!nt) return;
+        c.sectors=s; c.geo=g; c.nameTerm=nt;
+        c.score=(s.length?2:0)+(g?2:0)+(nt?1:0)+(c.src==='wikipedia'?1:0);
+        scored.push(c);
+      });
+      scored.sort(function(a,b){ return (b.score-a.score)||(b.sectors.length-a.sectors.length) });
+      if(st) st.textContent=t('لقيت ','Found ')+scored.length+t(' شركة مناسبة — بجيب قنوات التواصل…',' matching companies — collecting contact channels…');
+      var cands=scored.slice(0,56), done=0, good=[], i=0;
+      function work(){
+        if(i>=cands.length||good.length>=26) return Promise.resolve();
+        var c=cands[i++];
+        var cached=ctGet(c.host);
+        var p=cached?Promise.resolve(cached):api({action:'contacts',website:c.url},35000).then(function(ct){
+          var ch=buyerChannels(ct,c.host); ctPut(c.host,ch); return ch;
+        }).catch(function(){ return null });
+        return p.then(function(ch){
+          done++;
+          if(ch&&ch.total>0){ c.ch=ch; good.push(c) }
+          if(st) st.textContent=t('بقرا المواقع: ','Reading sites: ')+done+' / '+cands.length+' • '+t('لقيت قنوات لـ ','channels found for ')+good.length;
+          if(good.length>=26) return;
+          return work();
+        });
+      }
+      var ws=[]; for(var w=0;w<8;w++) ws.push(work());
       return Promise.all(ws).then(function(){
-        good.sort(function(x,y){ return ((y.hits-x.hits)||(y.local-x.local)||(y.ch.total-x.ch.total)) });
-        return {good:good,tried:done,cands:all,kw:terms.join(' / '),dom:dom,where:where,srcs:Object.keys(srcUsed)};
+        good.sort(function(x,y){
+          var A=x.ch||{},B=y.ch||{};
+          var aw=((A.wa||[]).length)+((A.wa_guess||[]).length), bw=((B.wa||[]).length)+((B.wa_guess||[]).length);
+          if(aw!==bw) return bw-aw;
+          if((B.total||0)!==(A.total||0)) return (B.total||0)-(A.total||0);
+          return (y.score||0)-(x.score||0);
+        });
+        return {good:good,tried:done,cands:scored.length,kw:terms.join(' / '),dom:dom,where:where,srcs:['wikidata','wikipedia','web'],sectors:sectors,srvms:Date.now()-t0};
       });
     });
-    };
-    return srv().catch(local);
   }
   function buyerCard(c,i){
     var ch=c.ch||{},s=ch.social||{};
@@ -1185,12 +1335,16 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     if(s.telegram)bar+=ib(s.telegram,'✈','تيليجرام','#229ed9');
     if(c.url)bar+=ib(c.url,'🌐','الموقع','#3b4a6b');
     h+=bar?('<div class="ibar">'+bar+'</div>'):'<div class="mut" style="margin-top:6px">مفيش قنوات ظاهرة</div>';
-    h+='<div class="mut" style="font-size:11px;margin-top:6px">المصدر: '+esc(c.src==='wikidata'?'Wikidata':(c.src==='clearbit'?'Clearbit':'بحث'))+' • قنوات متحققة: '+(ch.total||0)+'</div>';
+    var why=[];
+    if((c.sectors||[]).length)why.push(t('نفس المجال: ','sector: ')+c.sectors.slice(0,2).join(' / '));
+    if(c.geo)why.push(t('في السوق: ','market: ')+(CCNAME[c.code]||'✓'));
+    if(why.length)h+='<div class="tag ok" style="margin-top:6px">'+esc(why.join(' • '))+'</div>';
+    h+='<div class="mut" style="font-size:11px;margin-top:6px">'+t('المصدر: ','source: ')+esc(c.src==='wikidata'?'Wikidata':(c.src==='wikipedia'?'Wikipedia':'web search'))+' • '+t('قنوات متحققة: ','verified channels: ')+(ch.total||0)+'</div>';
     h+='<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="copy" data-msg="'+i+'">رسالة</button><button class="copy" data-copyc="'+i+'">نسخ كل القنوات</button></div>';
     h+='</div>';
     return h;
   }
-  var BQ={res:null,flt:'',sort:'ch'};
+  var BQ={res:null,flt:'',sort:'wa'};
   function buyerPick(){
     var g=(BQ.res&&BQ.res.good)||[];
     var f=BQ.flt;
@@ -1220,7 +1374,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   function drawBuyers(){
     var res=BQ.res||{},g=res.good||[],list=buyerPick(),n=g.length,target=20;
     var waAll=[];list.forEach(function(c){((c.ch||{}).wa||[]).concat((c.ch||{}).wa_guess||[]).forEach(function(x){var d=String(x).replace(/[^\d]/g,'');if(d&&waAll.indexOf(d)<0)waAll.push(d)})});
-    var h='<div class="card"><h3>النتيجة: '+n+' مشتري محتمل'+(n<target?' من هدف '+target:'')+'</h3>';
+    var h='<div class="card"><h3>'+t('النتيجة: ','Results: ')+n+t(' مشتري محتمل',' likely buyers')+(n<target?t(' من هدف ',' of target ')+target:'')+'</h3>';
     h+='<div class="mut">الكلمة: '+esc(res.kw)+' • السوق: '+esc(res.where||'كل العالم')+' • اتفحص '+res.tried+' شركة من '+res.cands+' • '+(res.srvms?('الوقت '+Math.round(res.srvms/1000)+' ث • '):'')+'المصادر: '+esc((res.srcs||[]).map(function(k){return k==='clearbit'?'Clearbit':(k==='wikidata'?'Wikidata':k)}).join(' + ')||'—')+'</div>';
     if(n<target)h+='<div class="mut" style="margin-top:6px;color:#f0b556">وصلت لـ '+n+' من '+target+'. '+(res.tried-n)+' شركة من اللي اتفحصت مفيش عندها قناة منشورة، و'+(res.cands-res.tried)+' لسه ما اتفحصتش.</div>';
     h+='</div>';
