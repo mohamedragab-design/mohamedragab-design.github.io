@@ -103,12 +103,39 @@ def clean_company(name):
     return name
 
 
+LOCATION_LIST_WORDS = ('متعدد المدن', 'متعدد الدول')
+
+
+def tidy_city(city):
+    """Some boards hand over a whole location list as the city
+    ('Bulgaria,Czechia,Estonia,...' or 'Abu Dhabi, UAE; Kuala Lumpur, Malaysia'),
+    and others 'City, State, Country'. Keep the city when there is one, and say
+    plainly when a posting covers several places.
+    """
+    c = (city or '').strip()
+    if not c:
+        return city
+    if ';' in c or '|' in c:
+        return 'متعدد المدن'
+    parts = [p.strip() for p in c.split(',') if p.strip()]
+    if len(parts) >= 4:
+        return 'متعدد الدول'
+    if len(parts) in (2, 3):
+        return parts[0]
+    return c
+
+
 def key(url):
     return (url or '').split('?')[0].rstrip('/')
 
 
 def compact(r):
     out = {k: r[k] for k in ('company', 'title', 'country', 'city', 'url', 'posted', 'source') if r.get(k)}
+    for k in ('title', 'company'):
+        if out.get(k):
+            out[k] = ' '.join(out[k].split())
+    if out.get('city'):
+        out['city'] = tidy_city(out['city'])
     if out.get('company'):
         out['company'] = clean_company(out['company'])
     if out.get('city'):
