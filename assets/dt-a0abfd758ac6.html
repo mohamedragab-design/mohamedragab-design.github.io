@@ -371,6 +371,14 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <!-- تحليل -->
   <section class="sec on" id="s-analyze">
     <div class="seg subseg" data-seg="analyze"><button data-sub="analyze" class="on">تحليل الدومين</button><button data-sub="sheet">الشيت</button></div>
+    <div class="card" id="buyCard" style="border-color:rgba(214,178,94,.5)">
+      <h3><span class="hdot"></span>قبل ما تشتري دومين</h3>
+      <div class="mut" style="margin-bottom:8px">اكتب الدومين اللي ناوي تشتريه. التطبيق بيجيب كل حاجة عنه من مصادرها (التوفر، التسجيل، العمر، الأرشيف، الامتدادات، الأسعار)، وبيحسب مين ممكن يشتريه وكام مشتري محتمل — بالطريقة الموضحة تحت النتيجة.</div>
+      <input type="text" id="buyDom" placeholder="example.com" inputmode="url" autocapitalize="none" spellcheck="false">
+      <button class="btn" id="buyGo">قيّم الدومين قبل الشراء</button>
+      <div class="mut" id="buyStatus" style="margin-top:8px"></div>
+    </div>
+    <div id="buyOut"></div>
     <div class="card">
       <label>اسم الدومين</label>
       <input type="text" id="dom" placeholder="example.com" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false">
@@ -795,7 +803,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='4.0';
+  var PAGE_VER='4.1';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
@@ -1091,6 +1099,115 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       });
     }).catch(function(){return []});
   }
+  /* ===== v4.1: قبل ما تشتري دومين ===== */
+  function pct(a,b){ return b?Math.round(a/b*100):0 }
+  function runPreBuy(){
+    var d=($('#buyDom').value||'').trim();
+    if(!d){ toast('اكتب الدومين'); return }
+    var kw=String(d).replace(/^https?:\/\//,'').replace(/^www\./,'').split('.')[0].replace(/[^a-z0-9-]/gi,'');
+    if(!kw){ toast('اكتب كلمة إنجليزية'); return }
+    var b=$('#buyGo'); b.disabled=true; b.innerHTML='<span class="spin"></span> بيقيّم...';
+    $('#buyOut').innerHTML='';
+    var st=$('#buyStatus');
+    st.textContent='بجيب بيانات الدومين من RDAP والأرشيف والـDNS، وبندوّر على مشترين في نفس الوقت… (دقيقة تقريباً)';
+    Promise.all([
+      api({action:'analyze',domain:d},120000).catch(function(e){ return {__err:String(e&&e.message||e)} }),
+      buyerSearch(kw,d).catch(function(e){ return {__err:String(e&&e.message||e)} }),
+      loadPrices().catch(function(){ return null })
+    ]).then(function(r){
+      st.textContent='';
+      renderPreBuy(d,r[0],r[1]);
+    }).then(function(){ b.disabled=false; b.textContent='قيّم الدومين قبل الشراء' });
+  }
+  function renderPreBuy(dom,rep,res){
+    var h='';
+    var err=(rep&&rep.__err)||(res&&res.__err);
+    if(!rep||rep.__err){
+      h+='<div class="card"><h3>بيانات الدومين ما وصلتش</h3><div class="mut">'+esc((rep&&rep.__err)||'مفيش رد من خدمة التحليل')+'</div></div>';
+    } else {
+      var n=rep.name||{}, rd=rep.rdap||{}, wb=rep.wayback||{}, sc=rep.score||{};
+      h+='<div class="card"><h3>١) حقائق الدومين</h3>';
+      h+='<div class="kv"><b>الدومين</b><span dir="ltr">'+esc(rep.domain||dom)+'</span></div>';
+      if(rd.registered===false) h+='<div class="kv"><b>الحالة</b><span class="tag ok">متاح للتسجيل</span></div>';
+      else {
+        h+='<div class="kv"><b>الحالة</b><span class="tag warn">مسجّل</span></div>';
+        h+='<div class="kv"><b>تاريخ التسجيل</b><span>'+fmtDate(rd.created)+'</span></div>';
+        h+='<div class="kv"><b>العمر</b><span>'+(rep.ageYears==null?'—':rep.ageYears+' سنة')+'</span></div>';
+        h+='<div class="kv"><b>الانتهاء</b><span>'+fmtDate(rd.expires)+'</span></div>';
+        h+='<div class="kv"><b>المسجّل</b><span dir="ltr">'+esc(rd.registrar||'—')+'</span></div>';
+      }
+      h+='<div class="kv"><b>عدد الحروف</b><span>'+esc(n.chars)+' • شرطات '+esc(n.hyphens)+' • أرقام '+esc(n.digits)+'</span></div>';
+      if(wb.has) h+='<div class="kv"><b>الأرشيف</b><span>'+esc(String(wb.first||'').slice(0,4))+' → '+esc(String(wb.last||'').slice(0,4))+' ('+esc(wb.snapshots)+' لقطة)</span></div>';
+      else h+='<div class="kv"><b>الأرشيف</b><span class="tag warn">مفيش لقطات — غالباً ماعليهوش موقع قبل كده</span></div>';
+      if(wb.spam&&wb.spam.length) h+='<div class="kv"><b>كلمات مشبوهة في الأرشيف</b><span class="tag bad">'+esc(wb.spam.join(', '))+'</span></div>';
+      if(wb.niche&&wb.niche.length) h+='<div class="kv"><b>كان متخصص في</b><span>'+esc(wb.niche.join(', '))+'</span></div>';
+      if(sc.total!=null) h+='<div class="kv"><b>درجة الاسم</b><span>'+esc(sc.total)+' / '+esc(sc.max)+'</span></div>';
+      h+='<div class="mut" style="margin-top:8px">مصادر الحقائق: RDAP (السجل الرسمي)، DNS، أرشيف الويب، شهادات SSL، أسعار Porkbun المعلنة. مفيش تخمين في الأرقام دي.</div></div>';
+    }
+    if(!res||res.__err){
+      h+='<div class="card"><h3>٢) المشترين</h3><div class="mut">بحث المشترين ما كملش: '+esc((res&&res.__err)||'خطأ')+'</div></div>';
+    } else {
+      var pool=res.cands||0, checked=res.tried||0, withCh=(res.good||[]).length, direct=res.direct||0;
+      var ratio=checked?withCh/checked:0;
+      var est=Math.round(pool*ratio);
+      h+='<div class="card"><h3>٢) مين ممكن يشتريه</h3>';
+      h+='<div class="kv"><b>شركات في نفس المجال والسوق</b><span>'+pool+'</span></div>';
+      h+='<div class="kv"><b>اتفحص منهم</b><span>'+checked+'</span></div>';
+      h+='<div class="kv"><b>منها بقناة تواصل منشورة</b><span>'+withCh+' ('+pct(withCh,checked)+'% من اللي اتفحص)</span></div>';
+      h+='<div class="kv"><b>تقدير المشترين اللي ينفع تتواصل معاهم</b><span class="tag ok">~'+est+'</span></div>';
+      h+='<div class="kv"><b>أقرب مشترين (اسمهم فيه كلمة من الدومين)</b><span class="tag ok">'+direct+'</span></div>';
+      h+='<div class="mut" style="margin-top:8px">المجال: '+esc((res.sectors||[]).join(' / ')||'—')+' • السوق: '+esc(res.where||'—')+'</div>';
+      h+='</div>';
+      // formula box
+      h+='<div class="card"><h3>إزاي حسبنا الرقم ده</h3>';
+      h+='<div class="mut">• «شركات في نفس المجال والسوق» = عدد الشركات اللي لقيناها فعلاً في القطاع ده جوه السوق المستهدف (من ويكي‑داتا وتصنيفات ويكيبيديا) بعد استبعاد الجهات الحكومية والبنوك وأي حاجة مش شركة.</div>';
+      h+='<div class="mut">• «بقناة تواصل» = عدد اللي فتحنا مواقعهم ولقينا فيها رقم/إيميل/واتساب/سوشيال منشور. ده رقم مقاس، مش تقدير.</div>';
+      h+='<div class="mut">• «تقدير المشترين اللي ينفع تتواصل معاهم» = (عدد شركات المجال) × (نسبة اللي عندها قناة من اللي اتفحص) = '+pool+' × '+pct(withCh,checked)+'% = ~'+est+'.</div>';
+      h+='<div class="mut">• «أقرب مشترين» = عدد الشركات اللي اسمها أو دومينها فيه كلمة من كلمات الدومين نفسه — دول اللي عندهم سبب مباشر يخلّيهم يدفعوا (اسم قريب من براندهم أو سوقهم).</div>';
+      h+='<div class="mut" style="margin-top:8px;color:#f0b556">الافتراض الوحيد في الرقم الكبير هو إن نسبة اللي عندها قناة في اللي اتفحص بتنطبق على الباقي. لو عايز رقم أدق، زوّد عدد الشركات اللي بتتفحص.</div></div>';
+      var top=(res.good||[]).filter(function(c){ return c.nameTerm }).concat((res.good||[]).filter(function(c){ return !c.nameTerm })).slice(0,8);
+      if(top.length){
+        h+='<div class="card"><h3>أقرب مشترين — اتواصل معاهم</h3>';
+        top.forEach(function(c){
+          var ch=c.ch||{}, s=ch.social||{}, wa=(ch.wa||[])[0]||(ch.wa_guess||[])[0]||'';
+          h+='<div class="lead"><div class="lhd"><div class="t">'+esc(c.name||c.host)+'</div><span class="sc hi">'+(ch.total||0)+'</span></div>';
+          h+='<div class="u">'+esc(c.url)+'</div>';
+          if(c.nameTerm) h+='<div class="tag ok" style="margin-top:6px">اسمه قريب من الدومين</div>';
+          var bar='';
+          if(wa) bar+=ib('https://wa.me/'+String(wa).replace(/[^\d]/g,''),'💬','واتساب','#1f9d55');
+          (ch.tel||[]).slice(0,2).forEach(function(x){ var nn=String(x).replace(/[^\d+]/g,''); if(nn) bar+=ib('tel:'+nn,'☎','اتصال','#2a6f97') });
+          (ch.emails||[]).slice(0,2).forEach(function(e){ bar+=ib('mailto:'+e,'✉','إيميل','#8a6d1d') });
+          if(s.linkedin) bar+=ib(s.linkedin,'in','لينكدإن','#0a66c2');
+          if(s.facebook) bar+=ib(s.facebook,'f','فيسبوك','#1877f2');
+          if(s.instagram) bar+=ib(s.instagram,'📷','انستجرام','#c13584');
+          if(c.url) bar+=ib(c.url,'🌐','الموقع','#3b4a6b');
+          h+='<div class="ibar">'+bar+'</div></div>';
+        });
+        h+='<div class="mut">دول من نتيجة بحث حقيقية، مش أمثلة.</div></div>';
+      }
+    }
+    // value estimate
+    var base=null;
+    try{ if(PRICE&&PRICE.tlds&&rep&&rep.name&&rep.name.tld){ var t=PRICE.tlds[String(rep.name.tld).toLowerCase()]; if(t) base=parseFloat(t.reg) } }catch(e){}
+    h+='<div class="card"><h3>٣) القيمة التقديرية</h3>';
+    if(base){
+      var mult=1.5, why=['سعر تسجيل الامتداد $'+base];
+      if(rep.name.chars<=8){ mult+=1; why.push('اسم قصير (+1)') }
+      if(!rep.name.hyphens&&!rep.name.digits){ mult+=0.5; why.push('بدون شرطات أو أرقام (+0.5)') }
+      if(rep.ageYears>3){ mult+=1; why.push('عمر أكتر من ٣ سنين (+1)') }
+      if(res&&res.direct>0){ mult+=1; why.push('فيه مشترين اسمهم قريب منه (+1)') }
+      var lo=Math.round(base*mult), hi=Math.round(lo*1.8);
+      h+='<div class="kv"><b>النطاق التقديري</b><span>$'+lo+' – $'+hi+'</span></div>';
+      h+='<div class="mut">'+esc(why.join(' • '))+'</div>';
+      h+='<div class="mut" style="margin-top:8px;color:#f0b556">ده تقدير آلي من قواعد معلنة (سعر التسجيل × معاملات الاسم والعمر والمشترين)، مش تقييم سوق ولا عرض شراء. السعر الحقيقي بيتحدد لما مشتري يدفع.</div>';
+    } else {
+      h+='<div class="mut">مش عارفين سعر تسجيل الامتداد دلوقتي، فمش بنحسب رقم. جرّب تاني بعد شوية.</div>';
+    }
+    h+='</div>';
+    $('#buyOut').innerHTML=h;
+  }
+  var _bg=$('#buyGo'); if(_bg) _bg.onclick=runPreBuy;
+
   /* ===== v4.0 buyer engine: real geography + sector, WhatsApp first ===== */
   var UI_LANG=(function(){try{return localStorage.getItem('dt_ui_lang')||'ar'}catch(e){return 'ar'}})();
   function t(ar,en){ return (UI_LANG==='en'&&en)?en:ar }
@@ -1225,7 +1342,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       else if(CNAME[tr]&&QIDS[CNAME[tr]]) { if(codes.indexOf(CNAME[tr])<0) codes.unshift(CNAME[tr]) }
     });
     if(!codes.length) codes=[];
-    codes=codes.slice(0,6);
+    codes=codes.slice(0,10);
     where=codes.length?codes.map(function(c){return CCNAME[c]||c}).join(' / '):(mk||t('كل العالم','worldwide'));
     if(st) st.textContent=t('بدوّر: ','Searching: ')+terms.join(' / ')+' — '+where+' …';
 
@@ -1244,8 +1361,10 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     var jobs=[srv()];
     if(primary){
       if(codes.length){
-        codes.forEach(function(c){ jobs.push(wikiSectorCountry(primary,c,10000)) });
+        var secs=[primary]; if(sOrder[1]&&sOrder[1]!==primary) secs.push(sOrder[1]);
+        secs.forEach(function(sc){ codes.forEach(function(c){ jobs.push(wikiSectorCountry(sc,c,10000)) }) });
         jobs.push(wdCountry(codes[0],primary,11000));
+        if(codes[1]) jobs.push(wdCountry(codes[1],primary,11000));
       } else {
         jobs.push(wikiSectorCountry(primary,'__global__',10000));
       }
@@ -1287,9 +1406,9 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       });
       scored.sort(function(a,b){ return (b.score-a.score)||(b.sectors.length-a.sectors.length) });
       if(st) st.textContent=t('لقيت ','Found ')+scored.length+t(' شركة مناسبة — بجيب قنوات التواصل…',' matching companies — collecting contact channels…');
-      var cands=scored.slice(0,56), done=0, good=[], i=0;
+      var cands=scored.slice(0,80), done=0, good=[], i=0;
       function work(){
-        if(i>=cands.length||good.length>=26) return Promise.resolve();
+        if(i>=cands.length||good.length>=40) return Promise.resolve();
         var c=cands[i++];
         var cached=ctGet(c.host);
         var p=cached?Promise.resolve(cached):api({action:'contacts',website:c.url},35000).then(function(ct){
@@ -1299,11 +1418,11 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
           done++;
           if(ch&&ch.total>0){ c.ch=ch; good.push(c) }
           if(st) st.textContent=t('بقرا المواقع: ','Reading sites: ')+done+' / '+cands.length+' • '+t('لقيت قنوات لـ ','channels found for ')+good.length;
-          if(good.length>=26) return;
+          if(good.length>=40) return;
           return work();
         });
       }
-      var ws=[]; for(var w=0;w<8;w++) ws.push(work());
+      var ws=[]; for(var w=0;w<10;w++) ws.push(work());
       return Promise.all(ws).then(function(){
         good.sort(function(x,y){
           var A=x.ch||{},B=y.ch||{};
@@ -1312,7 +1431,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
           if((B.total||0)!==(A.total||0)) return (B.total||0)-(A.total||0);
           return (y.score||0)-(x.score||0);
         });
-        return {good:good,tried:done,cands:scored.length,kw:terms.join(' / '),dom:dom,where:where,srcs:['wikidata','wikipedia','web'],sectors:sectors,srvms:Date.now()-t0};
+        var direct=good.filter(function(c){ return c.nameTerm }).length;
+        return {good:good,tried:done,cands:scored.length,direct:direct,kw:terms.join(' / '),dom:dom,where:where,srcs:['wikidata','wikipedia','web'],sectors:sectors,srvms:Date.now()-t0};
       });
     });
   }
