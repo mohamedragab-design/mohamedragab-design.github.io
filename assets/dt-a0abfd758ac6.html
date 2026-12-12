@@ -802,7 +802,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='4.2';
+  var PAGE_VER='4.3';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
@@ -1164,14 +1164,18 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       h+='<div class="mut">• «تقدير المشترين اللي ينفع تتواصل معاهم» = (عدد شركات المجال) × (نسبة اللي عندها قناة من اللي اتفحص) = '+pool+' × '+pct(withCh,checked)+'% = ~'+est+'.</div>';
       h+='<div class="mut">• «أقرب مشترين» = عدد الشركات اللي اسمها أو دومينها فيه كلمة من كلمات الدومين نفسه — دول اللي عندهم سبب مباشر يخلّيهم يدفعوا (اسم قريب من براندهم أو سوقهم).</div>';
       h+='<div class="mut" style="margin-top:8px;color:#f0b556">الافتراض الوحيد في الرقم الكبير هو إن نسبة اللي عندها قناة في اللي اتفحص بتنطبق على الباقي. لو عايز رقم أدق، زوّد عدد الشركات اللي بتتفحص.</div></div>';
-      var top=(res.good||[]).filter(function(c){ return c.nameTerm }).concat((res.good||[]).filter(function(c){ return !c.nameTerm })).slice(0,8);
+      var rank=function(c){ return (c.geo?2:0)+(c.nameTerm?2:0)+((c.ch&&c.ch.total)?1:0) };
+      var top=(res.good||[]).slice().sort(function(a,b){ return rank(b)-rank(a) }).slice(0,8);
       if(top.length){
         h+='<div class="card"><h3>أقرب مشترين — اتواصل معاهم</h3>';
         top.forEach(function(c){
           var ch=c.ch||{}, s=ch.social||{}, wa=(ch.wa||[])[0]||(ch.wa_guess||[])[0]||'';
           h+='<div class="lead"><div class="lhd"><div class="t">'+esc(c.name||c.host)+'</div><span class="sc hi">'+(ch.total||0)+'</span></div>';
           h+='<div class="u">'+esc(c.url)+'</div>';
-          if(c.nameTerm) h+='<div class="tag ok" style="margin-top:6px">اسمه قريب من الدومين</div>';
+          var tg=[];
+          if(c.geo) tg.push('في السوق: '+(CCNAME[c.code]||'✓'));
+          if(c.nameTerm) tg.push('اسمه قريب من الدومين');
+          if(tg.length) h+='<div class="tag ok" style="margin-top:6px">'+esc(tg.join(' • '))+'</div>';
           var bar='';
           if(wa) bar+=ib('https://wa.me/'+String(wa).replace(/[^\d]/g,''),'💬','واتساب','#1f9d55');
           (ch.tel||[]).slice(0,2).forEach(function(x){ var nn=String(x).replace(/[^\d+]/g,''); if(nn) bar+=ib('tel:'+nn,'☎','اتصال','#2a6f97') });
@@ -3472,5 +3476,3 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 </body>
 </html>
-
-<!-- build 20261212T090722Z -->
