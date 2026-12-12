@@ -752,14 +752,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   function loadPrices(){
     var c=priceCache();
     if(c){PRICE=c;return Promise.resolve(c)}
-    return fetch('https://api.porkbun.com/api/json/v3/pricing/get',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})
-      .then(function(r){return r.json()})
+    return fetch('prices.json?t='+Date.now()).then(function(r){return r.json()})
       .then(function(j){
-        var p=(j&&j.pricing)||{};var tlds={};
-        Object.keys(p).forEach(function(k){var v=p[k]||{};if(v.registration)tlds[String(k).replace(/^\./,'').toLowerCase()]={reg:String(v.registration),renew:String(v.renewal||'')}});
-        var out={at:Date.now(),date:new Date().toISOString().slice(0,10),src:'Porkbun (سعر منشور)',tlds:tlds};
+        if(!j||!j.tlds) throw new Error('no prices');
+        var out={at:Date.now(),date:j.date||new Date().toISOString().slice(0,10),src:j.src||'Porkbun (سعر منشور)',tlds:j.tlds};
         localStorage.setItem('dt_prices',JSON.stringify(out));PRICE=out;return out;
-      }).catch(function(){return null});
+      })
+      .catch(function(){return null});
   }
   var $=function(s){return document.querySelector(s)};
   var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
@@ -803,7 +802,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='4.1';
+  var PAGE_VER='4.2';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
