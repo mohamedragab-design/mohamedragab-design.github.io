@@ -802,7 +802,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='4.5';
+  var PAGE_VER='4.6';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
@@ -1199,7 +1199,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     }
     // value estimate
     var base=null;
-    try{ if(PRICE&&PRICE.tlds&&rep&&rep.name&&rep.name.tld){ var t=PRICE.tlds[String(rep.name.tld).toLowerCase()]; if(t) base=parseFloat(t.reg) } }catch(e){}
+    try{ if(PRICE&&PRICE.tlds&&rep&&rep.name&&rep.name.tld){ var tp=PRICE.tlds[String(rep.name.tld).toLowerCase()]; if(tp) base=parseFloat(tp.reg) } }catch(e){}
     h+='<div class="card"><h3>٣) القيمة التقديرية</h3>';
     if(base){
       var mult=1.5, why=['سعر تسجيل الامتداد $'+base];
