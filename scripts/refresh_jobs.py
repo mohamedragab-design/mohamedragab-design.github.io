@@ -176,9 +176,13 @@ def main():
     for r in fresh:
         k = key(r.get('url'))
         if not k or k in seen:
-            # fill in a posting date we missed the first time round
-            if k and r.get('posted') and not (existing.get(k) or {}).get('posted'):
-                existing[k]['posted'] = r['posted']
+            # fill in a posting date we missed the first time round.
+            # NOTE: a duplicate URL inside the same fresh batch is already in
+            # `seen` but not in `existing` (existing is built from the stored
+            # rows only) - guard against that or the whole run crashes.
+            cur = existing.get(k)
+            if cur is not None and r.get('posted') and not cur.get('posted'):
+                cur['posted'] = r['posted']
                 backfilled += 1
             continue
         if not wanted(r):
