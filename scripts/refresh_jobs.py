@@ -169,11 +169,17 @@ def main():
     fresh += S.all_aggregators(pages_himalayas=60)
 
     seen = {key(r.get('url')) for r in old}
+    existing = {key(r.get('url')): r for r in old}
     added = 0
+    backfilled = 0
     rows = list(old)
     for r in fresh:
         k = key(r.get('url'))
         if not k or k in seen:
+            # fill in a posting date we missed the first time round
+            if k and r.get('posted') and not (existing.get(k) or {}).get('posted'):
+                existing[k]['posted'] = r['posted']
+                backfilled += 1
             continue
         if not wanted(r):
             continue
@@ -209,7 +215,7 @@ def main():
     by = {}
     for r in db['rows']:
         by[r['source']] = by.get(r['source'], 0) + 1
-    print('new rows %d, total %d, flagged old %d, sources %d' % (added, len(db['rows']), flagged, len(by)))
+    print('new rows %d, dates backfilled %d, total %d, flagged old %d, sources %d' % (added, backfilled, len(db['rows']), flagged, len(by)))
     print('top sources: %s' % ', '.join('%s %d' % kv for kv in sorted(by.items(), key=lambda x: -x[1])[:8]))
 
 
