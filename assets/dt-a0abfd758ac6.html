@@ -802,7 +802,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='4.3';
+  var PAGE_VER='4.4';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
@@ -1202,6 +1202,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       var lo=Math.round(base*mult), hi=Math.round(lo*1.8);
       h+='<div class="kv"><b>النطاق التقديري</b><span>$'+lo+' – $'+hi+'</span></div>';
       h+='<div class="mut">'+esc(why.join(' • '))+'</div>';
+      if(PRICE&&PRICE.date) h+='<div class="mut">'+t('أسعار الامتدادات محدّثة يوم ','TLD prices updated ')+esc(PRICE.date)+t(' (قائمة Porkbun المنشورة).',' (published Porkbun list).')+'</div>';
       h+='<div class="mut" style="margin-top:8px;color:#f0b556">ده تقدير آلي من قواعد معلنة (سعر التسجيل × معاملات الاسم والعمر والمشترين)، مش تقييم سوق ولا عرض شراء. السعر الحقيقي بيتحدد لما مشتري يدفع.</div>';
     } else {
       h+='<div class="mut">مش عارفين سعر تسجيل الامتداد دلوقتي، فمش بنحسب رقم. جرّب تاني بعد شوية.</div>';
