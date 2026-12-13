@@ -68,7 +68,9 @@ def iso_date(v):
         return ''
     if isinstance(v, (int, float)):
         try:
-            return datetime.fromtimestamp(v, timezone.utc).strftime('%Y-%m-%d')
+            # Lever and some boards send milliseconds; a seconds value is never this large.
+            secs = v / 1000.0 if v > 1e11 else v
+            return datetime.fromtimestamp(secs, timezone.utc).strftime('%Y-%m-%d')
         except Exception:
             return ''
     s = str(v)
