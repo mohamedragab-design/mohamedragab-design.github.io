@@ -802,7 +802,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='4.4';
+  var PAGE_VER='4.5';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
@@ -1109,20 +1109,26 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     $('#buyOut').innerHTML='';
     var st=$('#buyStatus');
     st.textContent='بجيب بيانات الدومين من RDAP والأرشيف والـDNS، وبندوّر على مشترين في نفس الوقت… (دقيقة تقريباً)';
-    Promise.all([
-      api({action:'analyze',domain:d},120000).catch(function(e){ return {__err:String(e&&e.message||e)} }),
-      buyerSearch(kw,d).catch(function(e){ return {__err:String(e&&e.message||e)} }),
-      loadPrices().catch(function(){ return null })
-    ]).then(function(r){
-      st.textContent='';
-      renderPreBuy(d,r[0],r[1]);
-    }).then(function(){ b.disabled=false; b.textContent='قيّم الدومين قبل الشراء' });
+    var ST={rep:null,res:null,done:0};
+    function draw(){
+      st.textContent=(ST.rep?'':'بجيب بيانات الدومين… ')+(ST.res?'':'وبدوّر على مشترين…');
+      renderPreBuy(d,ST.rep,ST.res);
+      if(ST.rep&&ST.res){ st.textContent=''; b.disabled=false; b.textContent='قيّم الدومين قبل الشراء' }
+    }
+    api({action:'analyze',domain:d},120000).catch(function(e){ return {__err:String(e&&e.message||e)} })
+      .then(function(r){ ST.rep=r||{__err:'مفيش رد'}; draw() });
+    loadPrices().catch(function(){ return null });
+    buyerSearch(kw,d).catch(function(e){ return {__err:String(e&&e.message||e)} })
+      .then(function(r){ ST.res=r||{__err:'مفيش رد'}; draw() });
+    draw();
   }
   function renderPreBuy(dom,rep,res){
     var h='';
     var err=(rep&&rep.__err)||(res&&res.__err);
-    if(!rep||rep.__err){
-      h+='<div class="card"><h3>بيانات الدومين ما وصلتش</h3><div class="mut">'+esc((rep&&rep.__err)||'مفيش رد من خدمة التحليل')+'</div></div>';
+    if(!rep){
+      h+='<div class="card"><h3>١) حقائق الدومين</h3><div class="mut"><span class="spin" style="border-top-color:#d6b25e"></span> بجيب التسجيل من RDAP والأرشيف والـDNS…</div></div>';
+    } else if(rep.__err){
+      h+='<div class="card"><h3>بيانات الدومين ما وصلتش</h3><div class="mut">'+esc(rep.__err||'مفيش رد من خدمة التحليل')+'</div></div>';
     } else {
       var n=rep.name||{}, rd=rep.rdap||{}, wb=rep.wayback||{}, sc=rep.score||{};
       h+='<div class="card"><h3>١) حقائق الدومين</h3>';
@@ -1143,8 +1149,10 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       if(sc.total!=null) h+='<div class="kv"><b>درجة الاسم</b><span>'+esc(sc.total)+' / '+esc(sc.max)+'</span></div>';
       h+='<div class="mut" style="margin-top:8px">مصادر الحقائق: RDAP (السجل الرسمي)، DNS، أرشيف الويب، شهادات SSL، أسعار Porkbun المعلنة. مفيش تخمين في الأرقام دي.</div></div>';
     }
-    if(!res||res.__err){
-      h+='<div class="card"><h3>٢) المشترين</h3><div class="mut">بحث المشترين ما كملش: '+esc((res&&res.__err)||'خطأ')+'</div></div>';
+    if(!res){
+      h+='<div class="card"><h3>٢) مين ممكن يشتريه</h3><div class="mut"><span class="spin" style="border-top-color:#d6b25e"></span> بدوّر على شركات المجال في السوق وبفتح مواقعها أجيب قنوات التواصل…</div></div>';
+    } else if(res.__err){
+      h+='<div class="card"><h3>٢) المشترين</h3><div class="mut">بحث المشترين ما كملش: '+esc(res.__err||'خطأ')+'</div></div>';
     } else {
       var pool=res.cands||0, checked=res.tried||0, withCh=(res.good||[]).length, direct=res.direct||0;
       var ratio=checked?withCh/checked:0;
@@ -1410,12 +1418,12 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       });
       scored.sort(function(a,b){ return (b.score-a.score)||(b.sectors.length-a.sectors.length) });
       if(st) st.textContent=t('لقيت ','Found ')+scored.length+t(' شركة مناسبة — بجيب قنوات التواصل…',' matching companies — collecting contact channels…');
-      var cands=scored.slice(0,80), done=0, good=[], i=0;
+      var cands=scored.slice(0,80), done=0, good=[], i=0, hardEnd=Date.now()+75000;
       function work(){
-        if(i>=cands.length||good.length>=40) return Promise.resolve();
+        if(i>=cands.length||good.length>=40||Date.now()>hardEnd) return Promise.resolve();
         var c=cands[i++];
         var cached=ctGet(c.host);
-        var p=cached?Promise.resolve(cached):api({action:'contacts',website:c.url},35000).then(function(ct){
+        var p=cached?Promise.resolve(cached):api({action:'contacts',website:c.url},20000).then(function(ct){
           var ch=buyerChannels(ct,c.host); ctPut(c.host,ch); return ch;
         }).catch(function(){ return null });
         return p.then(function(ch){
