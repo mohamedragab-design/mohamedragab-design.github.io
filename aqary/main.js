@@ -71,7 +71,8 @@ function realCard(u){const tag=u.pp==='monthly'?t('month'):'';return `<button cl
 function renderReal(){const box=$('#real');if(!box)return;const all=realFiltered();
  if(!all.length){box.innerHTML='';return}
  const shown=all.slice(0,REALN);
- box.innerHTML=`<div class="platwrap"><div class="plathead"><b>${L==='ar'?'إعلانات حقيقية':'Real listings'}</b><span>${L==='ar'?'حسب المصدر: أجّر':'Source: Ajar'} — ${all.length}</span></div>
+ const rentOnly=S.f.purpose!=='rent'?`<p class="sub" style="margin:6px 0 0">${L==='ar'?'كل الإعلانات الحقيقية عندنا إيجار حاليًا. للبيع استخدم زر «دوّر في كل المواقع».':'All our real listings are rentals for now. For sale, use “Search every site”.'}</p>`:'';
+ box.innerHTML=`<div class="platwrap"><div class="plathead"><b>${L==='ar'?'إعلانات حقيقية':'Real listings'}</b><span>${L==='ar'?'حسب المصدر: أجّر':'Source: Ajar'} — ${all.length}</span></div>${rentOnly}
  <div class="cards">${shown.map(realCard).join('')}</div>
  <div class="realrow"><button class="btn ghost" onclick="loadReal(true)">${L==='ar'?'تحديث الآن':'Refresh'}</button>${all.length>REALN?`<button class="btn ghost" onclick="REALN+=12;renderReal()">${t('more')}</button>`:''}</div></div>`}
 function platHTML(){const cc=S.scope==='eg'?'eg':(S.f.country||'eg');const list=PORTS[cc]||[];if(!list.length)return '';
@@ -275,4 +276,4 @@ async function favPage(){
  const ids=FAV();if(!ids.length){$('#fv').innerHTML=`<div class="empty"><b>${t('fav_empty')}</b><br>${t('fav_hint')}</div>`;return}
  let rows=[];try{rows=await rest('/rest/v1/aq_listings?select=*&id=in.('+ids.join(',')+')')}catch(e){}
  $('#fv').innerHTML=rows.length?`<div class="cards">${rows.map(cardHTML).join('')}</div>`:`<div class="empty">${t('fav_empty')}</div>`;
-}
+  }
