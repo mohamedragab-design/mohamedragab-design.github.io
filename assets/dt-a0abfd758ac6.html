@@ -803,7 +803,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='5.4';
+  var PAGE_VER='5.5';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
@@ -846,7 +846,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     b.onclick=function(){$$('[data-lang]').forEach(function(x){x.classList.remove('on')});b.classList.add('on');LANG=b.dataset.lang;if(LASTMSG)renderMsg()}
   });
 
-  function fmtDate(s){if(!s)return '—';var d=new Date(s);if(isNaN(d))return String(s).slice(0,10);return d.toLocaleDateString('ar-EG',{year:'numeric',month:'short',day:'numeric'})}
+  function fmtDate(s){if(!s)return '—';var d=new Date(s);if(isNaN(d))return String(s).slice(0,10);return d.toLocaleDateString(UI_LANG==='en'?'en-GB':'ar-EG',{year:'numeric',month:'short',day:'numeric'})}
 
   function renderAnalysis(rep){
     REPORT=rep;
@@ -1142,7 +1142,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       else {
         h+='<div class="kv"><b>'+t('الحالة','Status')+'</b><span class="tag warn">'+t('مسجّل','Registered')+'</span></div>';
         h+='<div class="kv"><b>'+t('تاريخ التسجيل','Registered on')+'</b><span>'+fmtDate(rd.created)+'</span></div>';
-        h+='<div class="kv"><b>'+t('العمر','Age')+'</b><span>'+(rep.ageYears==null?'—':rep.ageYears+t(' سنة',' years'))+'</span></div>';
+        h+='<div class="kv"><b>'+t('العمر','Age')+'</b><span>'+(rep.ageYears==null?'—':rep.ageYears+t(' سنة',rep.ageYears===1?' year':' years'))+'</span></div>';
         h+='<div class="kv"><b>'+t('الانتهاء','Expires')+'</b><span>'+fmtDate(rd.expires)+'</span></div>';
         h+='<div class="kv"><b>'+t('المسجّل','Registrar')+'</b><span dir="ltr">'+esc(rd.registrar||'—')+'</span></div>';
       }
