@@ -135,11 +135,23 @@ function jList(){const l=jFilter().filter(r=>(!onlyApplied||appliedSet().has(r.u
  const gulf=$('#jsort')&&$('#jsort').value==='gulf';
  const gk=r=>jReg(r)==='الخليج'?0:1;
  return [...l].sort((a,b)=>(gulf?(gk(a)-gk(b)):0)||(ts(b)-ts(a)));}
-let dedupe=false;
+let dedupe=true;
 function collapseDup(list){
  const by=new Map();
+ // key = company + title + country. same job in two countries = two real jobs,
+ // so they must not collapse into one card. when the country is missing or
+ // unknown we fall back to the city, and with no city at all we key by url so
+ // nothing is ever merged on a guess.
+ const dk=r=>{
+  const base=(String(r.company||'').trim().toLowerCase())+'|'+(String(r.title||'').trim().toLowerCase());
+  const cc=(String(r.country||'').trim().toLowerCase());
+  if(cc&&cc!=='other'&&cc!=='unknown')return base+'|'+cc;
+  const city=(String(r.city||'').trim().toLowerCase());
+  if(city&&city!=='none')return base+'|?'+city;
+  return base+'|#'+(String(r.url||'').trim().toLowerCase());
+ };
  list.forEach(r=>{
-  const k=(String(r.company||'').trim().toLowerCase())+'|'+(String(r.title||'').trim().toLowerCase());
+  const k=dk(r);
   const g=by.get(k);
   if(!g){ r.__n=1; r.__cities=r.city?[r.city]:[]; by.set(k,r); }
   else { g.__n++; if(r.city&&g.__cities.indexOf(r.city)<0&&g.__cities.length<4) g.__cities.push(r.city); }
@@ -167,7 +179,7 @@ function rJobs(){
  try{localStorage.setItem('jf',JSON.stringify({c:$('#jc').value,q:$('#jq').value,s:$('#jsort').value,a:onlyApplied,d:devOnly,n:newOnly,dd:dedupe}))}catch(e){}
 }
 (function(){const box=document.querySelector('#jobs .chips');if(box&&!box.querySelector('[data-q="@dedupe"]')){const b=document.createElement('button');b.className='chip';b.dataset.q='@dedupe';b.textContent='دمج المتكرر';box.appendChild(b);}})();
-(function(){try{const f=JSON.parse(localStorage.getItem('jf')||'{}');const c=$('#jc'),q=$('#jq');if(f.c!=null)c.value=f.c;if(f.q!=null)q.value=f.q;if(f.s!=null&&$('#jsort'))$('#jsort').value=f.s;onlyApplied=!!f.a;devOnly=!!f.d;newOnly=!!f.n;dedupe=!!f.dd;const mark=(k,on)=>{const b=document.querySelector('#jobs .chips .chip[data-q="'+k+'"]');if(b)b.classList.toggle('on',on)};mark('@applied',onlyApplied);mark('@dev',devOnly);mark('@new',newOnly);mark('@dedupe',dedupe);}catch(e){}})();
+(function(){try{const f=JSON.parse(localStorage.getItem('jf')||'{}');const c=$('#jc'),q=$('#jq');if(f.c!=null)c.value=f.c;if(f.q!=null)q.value=f.q;if(f.s!=null&&$('#jsort'))$('#jsort').value=f.s;onlyApplied=!!f.a;devOnly=!!f.d;newOnly=!!f.n;dedupe=(f.dd==null?true:!!f.dd);const mark=(k,on)=>{const b=document.querySelector('#jobs .chips .chip[data-q="'+k+'"]');if(b)b.classList.toggle('on',on)};mark('@applied',onlyApplied);mark('@dev',devOnly);mark('@new',newOnly);mark('@dedupe',dedupe);}catch(e){}})();
 document.querySelectorAll('#jobs .chips .chip').forEach(b=>b.onclick=()=>{const q=b.dataset.q||'';if(q.charAt(0)==='@'){if(q==='@applied'){onlyApplied=!onlyApplied;b.classList.toggle('on',onlyApplied)}else if(q==='@dev'){devOnly=!devOnly;b.classList.toggle('on',devOnly)}else if(q==='@new'){newOnly=!newOnly;b.classList.toggle('on',newOnly)}else if(q==='@dedupe'){dedupe=!dedupe;b.classList.toggle('on',dedupe)}else if(q==='@social'){$('#jq').value='@social';}rJobs();return}$('#jq').value=q;rJobs()});
 document.addEventListener('click',e=>{const m=e.target.closest('#jmore');if(m){shown+=120;drawJobs();return}
  const ap=e.target.closest('[data-app]');if(ap){const r=window.__L[+ap.dataset.app];if(r){toggleApplied(r.url);drawJobs()}return}
