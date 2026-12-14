@@ -803,7 +803,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='5.3';
+  var PAGE_VER='5.4';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
@@ -1128,65 +1128,65 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   }
   function renderPreBuy(dom,rep,res){
     var h='';
-    var err=(rep&&rep.__err)||(res&&res.__err);
+    var H1=t('١) حقائق الدومين','1) Domain facts');
+    var H2=t('٢) مين ممكن يشتريه','2) Who might buy it');
     if(!rep){
-      h+='<div class="card"><h3>١) حقائق الدومين</h3><div class="mut"><span class="spin" style="border-top-color:#d6b25e"></span> بجيب التسجيل من RDAP والأرشيف والـDNS…</div></div>';
+      h+='<div class="card"><h3>'+H1+'</h3><div class="mut"><span class="spin" style="border-top-color:#d6b25e"></span> '+t('بجيب التسجيل من RDAP والأرشيف والـDNS…','Pulling registration from RDAP, the archive and DNS…')+'</div></div>';
     } else if(rep.__err){
-      h+='<div class="card"><h3>بيانات الدومين ما وصلتش</h3><div class="mut">'+esc(rep.__err||'مفيش رد من خدمة التحليل')+'</div></div>';
+      h+='<div class="card"><h3>'+t('بيانات الدومين ما وصلتش','Domain data did not arrive')+'</h3><div class="mut">'+esc(rep.__err||t('مفيش رد من خدمة التحليل','No response from the analysis service'))+'</div></div>';
     } else {
       var n=rep.name||{}, rd=rep.rdap||{}, wb=rep.wayback||{}, sc=rep.score||{};
-      h+='<div class="card"><h3>١) حقائق الدومين</h3>';
-      h+='<div class="kv"><b>الدومين</b><span dir="ltr">'+esc(rep.domain||dom)+'</span></div>';
-      if(rd.registered===false) h+='<div class="kv"><b>الحالة</b><span class="tag ok">متاح للتسجيل</span></div>';
+      h+='<div class="card"><h3>'+H1+'</h3>';
+      h+='<div class="kv"><b>'+t('الدومين','Domain')+'</b><span dir="ltr">'+esc(rep.domain||dom)+'</span></div>';
+      if(rd.registered===false) h+='<div class="kv"><b>'+t('الحالة','Status')+'</b><span class="tag ok">'+t('متاح للتسجيل','Available to register')+'</span></div>';
       else {
-        h+='<div class="kv"><b>الحالة</b><span class="tag warn">مسجّل</span></div>';
-        h+='<div class="kv"><b>تاريخ التسجيل</b><span>'+fmtDate(rd.created)+'</span></div>';
-        h+='<div class="kv"><b>العمر</b><span>'+(rep.ageYears==null?'—':rep.ageYears+' سنة')+'</span></div>';
-        h+='<div class="kv"><b>الانتهاء</b><span>'+fmtDate(rd.expires)+'</span></div>';
-        h+='<div class="kv"><b>المسجّل</b><span dir="ltr">'+esc(rd.registrar||'—')+'</span></div>';
+        h+='<div class="kv"><b>'+t('الحالة','Status')+'</b><span class="tag warn">'+t('مسجّل','Registered')+'</span></div>';
+        h+='<div class="kv"><b>'+t('تاريخ التسجيل','Registered on')+'</b><span>'+fmtDate(rd.created)+'</span></div>';
+        h+='<div class="kv"><b>'+t('العمر','Age')+'</b><span>'+(rep.ageYears==null?'—':rep.ageYears+t(' سنة',' years'))+'</span></div>';
+        h+='<div class="kv"><b>'+t('الانتهاء','Expires')+'</b><span>'+fmtDate(rd.expires)+'</span></div>';
+        h+='<div class="kv"><b>'+t('المسجّل','Registrar')+'</b><span dir="ltr">'+esc(rd.registrar||'—')+'</span></div>';
       }
-      h+='<div class="kv"><b>عدد الحروف</b><span>'+esc(n.chars)+' • شرطات '+esc(n.hyphens)+' • أرقام '+esc(n.digits)+'</span></div>';
-      if(wb.has) h+='<div class="kv"><b>الأرشيف</b><span>'+esc(String(wb.first||'').slice(0,4))+' → '+esc(String(wb.last||'').slice(0,4))+' ('+esc(wb.snapshots)+' لقطة)</span></div>';
-      else h+='<div class="kv"><b>الأرشيف</b><span class="tag warn">مفيش لقطات — غالباً ماعليهوش موقع قبل كده</span></div>';
-      if(wb.spam&&wb.spam.length) h+='<div class="kv"><b>كلمات مشبوهة في الأرشيف</b><span class="tag bad">'+esc(wb.spam.join(', '))+'</span></div>';
-      if(wb.niche&&wb.niche.length) h+='<div class="kv"><b>كان متخصص في</b><span>'+esc(wb.niche.join(', '))+'</span></div>';
-      if(sc.total!=null) h+='<div class="kv"><b>درجة الاسم</b><span>'+esc(sc.total)+' / '+esc(sc.max)+'</span></div>';
-      h+='<div class="mut" style="margin-top:8px">مصادر الحقائق: RDAP (السجل الرسمي)، DNS، أرشيف الويب، شهادات SSL، أسعار Porkbun المعلنة. مفيش تخمين في الأرقام دي.</div></div>';
+      h+='<div class="kv"><b>'+t('عدد الحروف','Characters')+'</b><span>'+esc(n.chars)+' • '+t('شرطات','hyphens')+' '+esc(n.hyphens)+' • '+t('أرقام','digits')+' '+esc(n.digits)+'</span></div>';
+      if(wb.has) h+='<div class="kv"><b>'+t('الأرشيف','Archive')+'</b><span>'+esc(String(wb.first||'').slice(0,4))+' → '+esc(String(wb.last||'').slice(0,4))+' ('+esc(wb.snapshots)+' '+t('لقطة','snapshots')+')</span></div>';
+      else h+='<div class="kv"><b>'+t('الأرشيف','Archive')+'</b><span class="tag warn">'+t('مفيش لقطات — غالباً ماعليهوش موقع قبل كده','No snapshots — it probably never had a site')+'</span></div>';
+      if(wb.spam&&wb.spam.length) h+='<div class="kv"><b>'+t('كلمات مشبوهة في الأرشيف','Suspicious words in the archive')+'</b><span class="tag bad">'+esc(wb.spam.join(', '))+'</span></div>';
+      if(wb.niche&&wb.niche.length) h+='<div class="kv"><b>'+t('كان متخصص في','Used to focus on')+'</b><span>'+esc(wb.niche.join(', '))+'</span></div>';
+      if(sc.total!=null) h+='<div class="kv"><b>'+t('درجة الاسم','Name score')+'</b><span>'+esc(sc.total)+' / '+esc(sc.max)+'</span></div>';
+      h+='<div class="mut" style="margin-top:8px">'+t('مصادر الحقائق: RDAP (السجل الرسمي)، DNS، أرشيف الويب، شهادات SSL، أسعار Porkbun المعلنة. مفيش تخمين في الأرقام دي.','Fact sources: RDAP (the official registry), DNS, the web archive, SSL certificates, and published Porkbun prices. None of these numbers is a guess.')+'</div></div>';
     }
     if(!res){
-      h+='<div class="card"><h3>٢) مين ممكن يشتريه</h3><div class="mut"><span class="spin" style="border-top-color:#d6b25e"></span> بدوّر على شركات المجال في السوق وبفتح مواقعها أجيب قنوات التواصل…</div></div>';
+      h+='<div class="card"><h3>'+H2+'</h3><div class="mut"><span class="spin" style="border-top-color:#d6b25e"></span> '+t('بدوّر على شركات المجال في السوق وبفتح مواقعها أجيب قنوات التواصل…','Finding companies in this field and market, then opening their sites for contact channels…')+'</div></div>';
     } else if(res.__err){
-      h+='<div class="card"><h3>٢) المشترين</h3><div class="mut">بحث المشترين ما كملش: '+esc(res.__err||'خطأ')+'</div></div>';
+      h+='<div class="card"><h3>'+t('٢) المشترين','2) Buyers')+'</h3><div class="mut">'+t('بحث المشترين ما كملش: ','Buyer search did not finish: ')+esc(res.__err||t('خطأ','error'))+'</div></div>';
     } else {
       var pool=res.cands||0, checked=res.tried||0, withCh=(res.good||[]).length, direct=res.direct||0;
       var ratio=checked?withCh/checked:0;
       var est=Math.round(pool*ratio);
-      h+='<div class="card"><h3>٢) مين ممكن يشتريه</h3>';
-      h+='<div class="kv"><b>شركات في نفس المجال والسوق</b><span>'+pool+'</span></div>';
-      h+='<div class="kv"><b>اتفحص منهم</b><span>'+checked+'</span></div>';
-      h+='<div class="kv"><b>منها بقناة تواصل منشورة</b><span>'+withCh+' ('+pct(withCh,checked)+'% من اللي اتفحص)</span></div>';
-      h+='<div class="kv"><b>تقدير المشترين اللي ينفع تتواصل معاهم</b><span class="tag ok">~'+est+'</span></div>';
-      h+='<div class="kv"><b>أقرب مشترين (اسمهم فيه كلمة من الدومين)</b><span class="tag ok">'+direct+'</span></div>';
-      h+='<div class="mut" style="margin-top:8px">المجال: '+esc((res.sectors||[]).join(' / ')||'—')+' • السوق: '+esc(res.where||'—')+'</div>';
+      h+='<div class="card"><h3>'+H2+'</h3>';
+      h+='<div class="kv"><b>'+t('شركات في نفس المجال والسوق','Companies in the same field and market')+'</b><span>'+pool+'</span></div>';
+      h+='<div class="kv"><b>'+t('اتفحص منهم','Checked')+'</b><span>'+checked+'</span></div>';
+      h+='<div class="kv"><b>'+t('منها بقناة تواصل منشورة','With a published contact channel')+'</b><span>'+withCh+' ('+pct(withCh,checked)+'% '+t('من اللي اتفحص','of those checked')+')</span></div>';
+      h+='<div class="kv"><b>'+t('تقدير المشترين اللي ينفع تتواصل معاهم','Estimated reachable buyers')+'</b><span class="tag ok">~'+est+'</span></div>';
+      h+='<div class="kv"><b>'+t('أقرب مشترين (اسمهم فيه كلمة من الدومين)','Closest buyers (name carries a domain word)')+'</b><span class="tag ok">'+direct+'</span></div>';
+      h+='<div class="mut" style="margin-top:8px">'+t('المجال: ','Field: ')+esc((res.sectors||[]).join(' / ')||'—')+t(' • السوق: ',' • Market: ')+esc(res.where||'—')+'</div>';
       h+='</div>';
-      // formula box
-      h+='<div class="card"><h3>إزاي حسبنا الرقم ده</h3>';
-      h+='<div class="mut">• «شركات في نفس المجال والسوق» = عدد الشركات اللي لقيناها فعلاً في القطاع ده جوه السوق المستهدف (من ويكي‑داتا وتصنيفات ويكيبيديا) بعد استبعاد الجهات الحكومية والبنوك وأي حاجة مش شركة.</div>';
-      h+='<div class="mut">• «بقناة تواصل» = عدد اللي فتحنا مواقعهم ولقينا فيها رقم/إيميل/واتساب/سوشيال منشور. ده رقم مقاس، مش تقدير.</div>';
-      h+='<div class="mut">• «تقدير المشترين اللي ينفع تتواصل معاهم» = (عدد شركات المجال) × (نسبة اللي عندها قناة من اللي اتفحص) = '+pool+' × '+pct(withCh,checked)+'% = ~'+est+'.</div>';
-      h+='<div class="mut">• «أقرب مشترين» = عدد الشركات اللي اسمها أو دومينها فيه كلمة من كلمات الدومين نفسه — دول اللي عندهم سبب مباشر يخلّيهم يدفعوا (اسم قريب من براندهم أو سوقهم).</div>';
-      h+='<div class="mut" style="margin-top:8px;color:#f0b556">الافتراض الوحيد في الرقم الكبير هو إن نسبة اللي عندها قناة في اللي اتفحص بتنطبق على الباقي. لو عايز رقم أدق، زوّد عدد الشركات اللي بتتفحص.</div></div>';
+      h+='<div class="card"><h3>'+t('إزاي حسبنا الرقم ده','How we calculated this number')+'</h3>';
+      h+='<div class="mut">'+t('• «شركات في نفس المجال والسوق» = عدد الشركات اللي لقيناها فعلاً في القطاع ده جوه السوق المستهدف (من ويكي‑داتا وتصنيفات ويكيبيديا) بعد استبعاد الجهات الحكومية والبنوك وأي حاجة مش شركة.','• "Companies in the same field and market" = the companies we actually found in this sector inside the target market (from Wikidata and Wikipedia categories), after excluding government bodies, banks and anything that is not a company.')+'</div>';
+      h+='<div class="mut">'+t('• «بقناة تواصل» = عدد اللي فتحنا مواقعهم ولقينا فيها رقم/إيميل/واتساب/سوشيال منشور. ده رقم مقاس، مش تقدير.','• "With a contact channel" = the ones whose sites we opened and found a published phone, email, WhatsApp or social link on. That is a measured number, not an estimate.')+'</div>';
+      h+='<div class="mut">'+t('• «تقدير المشترين اللي ينفع تتواصل معاهم» = (عدد شركات المجال) × (نسبة اللي عندها قناة من اللي اتفحص) = ','• "Estimated reachable buyers" = (companies in the field) × (share with a channel among those checked) = ')+pool+' × '+pct(withCh,checked)+'% = ~'+est+'.</div>';
+      h+='<div class="mut">'+t('• «أقرب مشترين» = عدد الشركات اللي اسمها أو دومينها فيه كلمة من كلمات الدومين نفسه — دول اللي عندهم سبب مباشر يخلّيهم يدفعوا (اسم قريب من براندهم أو سوقهم).','• "Closest buyers" = companies whose name or domain contains a word from the domain itself — they have a direct reason to pay (a name close to their brand or market).')+'</div>';
+      h+='<div class="mut" style="margin-top:8px;color:#f0b556">'+t('الافتراض الوحيد في الرقم الكبير هو إن نسبة اللي عندها قناة في اللي اتفحص بتنطبق على الباقي. لو عايز رقم أدق، زوّد عدد الشركات اللي بتتفحص.','The only assumption behind the big number is that the share with a channel among those checked applies to the rest. For a tighter number, check more companies.')+'</div></div>';
       var rank=function(c){ return (c.geo?2:0)+(c.nameTerm?2:0)+((c.ch&&c.ch.total)?1:0) };
       var top=(res.good||[]).slice().sort(function(a,b){ return rank(b)-rank(a) }).slice(0,8);
       if(top.length){
-        h+='<div class="card"><h3>أقرب مشترين — اتواصل معاهم</h3>';
+        h+='<div class="card"><h3>'+t('أقرب مشترين — اتواصل معاهم','Closest buyers — reach out')+'</h3>';
         top.forEach(function(c){
           var ch=c.ch||{}, s=ch.social||{}, wa=(ch.wa||[])[0]||(ch.wa_guess||[])[0]||'';
           h+='<div class="lead"><div class="lhd"><div class="t">'+esc(c.name||c.host)+'</div><span class="sc hi">'+(ch.total||0)+'</span></div>';
           h+='<div class="u">'+esc(c.url)+'</div>';
           var tg=[];
-          if(c.geo) tg.push('في السوق: '+(CCNAME[c.code]||'✓'));
-          if(c.nameTerm) tg.push('اسمه قريب من الدومين');
+          if(c.geo) tg.push(t('في السوق: ','Market: ')+(CCNAME[c.code]||'✓'));
+          if(c.nameTerm) tg.push(t('اسمه قريب من الدومين','Name close to the domain'));
           if(tg.length) h+='<div class="tag ok" style="margin-top:6px">'+esc(tg.join(' • '))+'</div>';
           var bar='';
           if(wa) bar+=ib('https://wa.me/'+String(wa).replace(/[^\d]/g,''),'💬','واتساب','#1f9d55');
@@ -1198,26 +1198,25 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
           if(c.url) bar+=ib(c.url,'🌐','الموقع','#3b4a6b');
           h+='<div class="ibar">'+bar+'</div></div>';
         });
-        h+='<div class="mut">دول من نتيجة بحث حقيقية، مش أمثلة.</div></div>';
+        h+='<div class="mut">'+t('دول من نتيجة بحث حقيقية، مش أمثلة.','These come from a real search, not examples.')+'</div></div>';
       }
     }
-    // value estimate
     var base=null;
     try{ if(PRICE&&PRICE.tlds&&rep&&rep.name&&rep.name.tld){ var tp=PRICE.tlds[String(rep.name.tld).toLowerCase()]; if(tp) base=parseFloat(tp.reg) } }catch(e){}
-    h+='<div class="card"><h3>٣) القيمة التقديرية</h3>';
+    h+='<div class="card"><h3>'+t('٣) القيمة التقديرية','3) Value estimate')+'</h3>';
     if(base){
-      var mult=1.5, why=['سعر تسجيل الامتداد $'+base];
-      if(rep.name.chars<=8){ mult+=1; why.push('اسم قصير (+1)') }
-      if(!rep.name.hyphens&&!rep.name.digits){ mult+=0.5; why.push('بدون شرطات أو أرقام (+0.5)') }
-      if(rep.ageYears>3){ mult+=1; why.push('عمر أكتر من ٣ سنين (+1)') }
-      if(res&&res.direct>0){ mult+=1; why.push('فيه مشترين اسمهم قريب منه (+1)') }
+      var mult=1.5, why=[t('سعر تسجيل الامتداد $','TLD registration price $')+base];
+      if(rep.name.chars<=8){ mult+=1; why.push(t('اسم قصير (+1)','short name (+1)')) }
+      if(!rep.name.hyphens&&!rep.name.digits){ mult+=0.5; why.push(t('بدون شرطات أو أرقام (+0.5)','no hyphens or digits (+0.5)')) }
+      if(rep.ageYears>3){ mult+=1; why.push(t('عمر أكتر من ٣ سنين (+1)','older than 3 years (+1)')) }
+      if(res&&res.direct>0){ mult+=1; why.push(t('فيه مشترين اسمهم قريب منه (+1)','buyers with a matching name (+1)')) }
       var lo=Math.round(base*mult), hi=Math.round(lo*1.8);
-      h+='<div class="kv"><b>النطاق التقديري</b><span>$'+lo+' – $'+hi+'</span></div>';
+      h+='<div class="kv"><b>'+t('النطاق التقديري','Estimated range')+'</b><span>$'+lo+' – $'+hi+'</span></div>';
       h+='<div class="mut">'+esc(why.join(' • '))+'</div>';
       if(PRICE&&PRICE.date) h+='<div class="mut">'+t('أسعار الامتدادات محدّثة يوم ','TLD prices updated ')+esc(PRICE.date)+t(' (قائمة Porkbun المنشورة).',' (published Porkbun list).')+'</div>';
-      h+='<div class="mut" style="margin-top:8px;color:#f0b556">ده تقدير آلي من قواعد معلنة (سعر التسجيل × معاملات الاسم والعمر والمشترين)، مش تقييم سوق ولا عرض شراء. السعر الحقيقي بيتحدد لما مشتري يدفع.</div>';
+      h+='<div class="mut" style="margin-top:8px;color:#f0b556">'+t('ده تقدير آلي من قواعد معلنة (سعر التسجيل × معاملات الاسم والعمر والمشترين)، مش تقييم سوق ولا عرض شراء. السعر الحقيقي بيتحدد لما مشتري يدفع.','This is an automated estimate from published rules (registration price × name, age and buyer factors). It is not a market valuation or an offer; the real price is set when a buyer pays.')+'</div>';
     } else {
-      h+='<div class="mut">مش عارفين سعر تسجيل الامتداد دلوقتي، فمش بنحسب رقم. جرّب تاني بعد شوية.</div>';
+      h+='<div class="mut">'+t('مش عارفين سعر تسجيل الامتداد دلوقتي، فمش بنحسب رقم. جرّب تاني بعد شوية.','We do not have this TLD price right now, so we are not computing a number. Try again shortly.')+'</div>';
     }
     h+='</div>';
     $('#buyOut').innerHTML=h;
