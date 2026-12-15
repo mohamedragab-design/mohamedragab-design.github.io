@@ -803,7 +803,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='5.6';
+  var PAGE_VER='5.7';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
@@ -1444,7 +1444,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         var s=nameSectors(c), g=geoOk(c);
         var nt=terms.some(function(x){ return x.length>3&&String(c.name||'').toLowerCase().indexOf(x)>=0 });
         if(!s.length&&!g) return;
-        if(codes.length&&!g&&!nt) return;      // محتاجين السوق المستهدف أو اسم فيه كلمة الدومين
+        if(codes.length&&!g) return;           // السوق المستهدف شرط: مفيش شركات من بره السوق
         if(sectors.length&&!s.length&&!nt) return;
         c.sectors=s; c.geo=g; c.nameTerm=nt;
         c.score=(s.length?2:0)+(g?2:0)+(nt?1:0)+(c.src==='wikipedia'?1:0);
