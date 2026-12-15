@@ -803,7 +803,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='5.7';
+  var PAGE_VER='5.8';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
@@ -2796,6 +2796,7 @@ setInterval(chk,90000);document.addEventListener('visibilitychange',function(){i
 /* ===== v40: speed, real account, coupons, verified follow, polish ===== */
 (function(){
 'use strict';
+var t=function(a,b){ try{ return (localStorage.getItem('dt_ui_lang')==='en'&&b)?b:a }catch(e){ return a } };
 var API='https://ggfszanqfmipjusvmyta.supabase.co/functions/v1/domain-tool';
 var $=function(s){return document.querySelector(s)};
 var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
