@@ -255,10 +255,21 @@ async function agList(){
  const note=rows.length?('<p class="sub" style="margin:0 0 10px">'+(L==='ar'?rows.length+' مكتب في الدليل — البيانات من خرائط OpenStreetMap، والتغطية في مصر لسه صغيرة وبتزيد':rows.length+' offices listed — data from OpenStreetMap; Egypt coverage is still thin and growing')+'</p>'):'';
  el.innerHTML=rows.length?note+rows.map(a=>`<div class="agrow"><b>${esc(a.name)}</b>${a.address?`<span class="loc">${esc(a.address)}</span>`:''}<div class="agacts">${a.phone?`<a class="btn sm ghost" href="tel:${esc(a.phone)}">${t('call')} ${esc(a.phone)}</a>`:''}${a.website?`<a class="btn sm ghost" href="${esc(a.website)}" target="_blank" rel="noopener">${t('site')}</a>`:''}${a.osm?`<a class="btn sm ghost" href="https://www.openstreetmap.org/${esc(a.osm)}" target="_blank" rel="noopener">${t('map')}</a>`:''}</div></div>`).join(''):`<div class="empty">${t('nomore')}</div>`;
 }
+let PJQ='',PJROWS=[];
+function projDev(s){s=String(s||'').replace(/\s+/g,' ').trim().replace(/\s+(يقع|تقع|في|بمنطقة)$/,'');return s.length>48?s.slice(0,47)+'…':s}
+function projList(){
+ const q=PJQ.trim().toLowerCase();
+ const list=q?PJROWS.filter(p=>[p.name,p.developer,p.city].filter(Boolean).join(' ').toLowerCase().includes(q)):PJROWS;
+ const cnt=L==='ar'?`${list.length} من ${PJROWS.length}`:`${list.length} of ${PJROWS.length}`;
+ $('#pj').innerHTML=list.length?`<div class="plathead"><b>${L==='ar'?'مشاريع معروضة':'Listed projects'}</b><span>${cnt} · ${L==='ar'?'حسب المصدر: فيستورا':'Source: Vistora'}</span></div>`+list.map(p=>{
+   const d=projDev(p.developer);
+   const meta=[esc(p.city||''),p.price_from?t('price_from')+' '+fmt(p.price_from,p.currency):'',p.handover?(t('handover')+': '+esc(p.handover)):''].filter(Boolean).join(' · ')||t('proj_more');
+   return `<div class="prow">${p.image?`<img class="pimg" src="${esc(p.image)}" alt="" loading="lazy" onerror="this.remove()">`:''}<div class="prtxt"><b>${esc(p.name)}</b><span>${meta}</span>${d?`<span>${t('developer')}: ${esc(d)}</span>`:''}<span class="csrc">${sz('globe',12)} <b>${esc(p.source||'Vistora')}</b> · ${t('ext')}</span></div>${p.url?`<button class="btn sm ghost prbtn" onclick="openExt('${esc(p.url)}','Vistora')">${L==='ar'?'افتح':'Open'}</button>`:''}</div>`}).join(''):`<div class="empty"><b>${t('proj_empty')}</b><br>${t('proj_hint')}</div>`;
+}
 async function projPage(){
- $('#app').innerHTML=header(1)+`<main><h2 class="t">${t('sec_pr')}</h2><div id="pj"><div class="empty">${t('loading')}</div></div></main>`;
- let rows=[];try{rows=await rest('/rest/v1/aq_projects?select=*&order=created_at.desc&limit=200')}catch(e){}
- $('#pj').innerHTML=rows.length?`<div class="plathead"><b>${L==='ar'?'مشاريع معروضة':'Listed projects'}</b><span>${L==='ar'?'حسب المصدر: فيستورا':'Source: Vistora'} — ${rows.length}</span></div>`+rows.map(p=>`<div class="prow">${p.image?`<img class="pimg" src="${esc(p.image)}" alt="" loading="lazy" onerror="this.remove()">`:''}<div class="prtxt"><b>${esc(p.name)}</b><span>${[esc(p.city||''),p.price_from?t('price_from')+' '+fmt(p.price_from,p.currency):''].filter(Boolean).join(' · ')||t('proj_more')}</span><span class="csrc">${sz('globe',12)} <b>${esc(p.source||'Vistora')}</b> · ${t('ext')}</span></div>${p.url?`<button class="btn sm ghost prbtn" onclick="openExt('${esc(p.url)}','Vistora')">${L==='ar'?'افتح':'Open'}</button>`:''}</div>`).join(''):`<div class="empty"><b>${t('proj_empty')}</b><br>${t('proj_hint')}</div>`;
+ $('#app').innerHTML=header(1)+`<main><h2 class="t">${t('sec_pr')}</h2><p class="sub">${L==='ar'?'مشاريع من مطوّرين، متحدثة تلقائيًا من المصادر الخارجية.':'Projects from developers, refreshed automatically from external sources.'}</p><input id="pjq" placeholder="${L==='ar'?'دوّر باسم المشروع أو المطوّر':'Search project or developer'}" value="${esc(PJQ)}" oninput="PJQ=this.value;projList()"><div id="pj"><div class="empty">${t('loading')}</div></div></main>`;
+ try{PJROWS=await rest('/rest/v1/aq_projects?select=id,name,developer,city,price_from,currency,handover,url,source,image&order=created_at.desc&limit=1000')}catch(e){PJROWS=[]}
+ projList();
 }
 function calcPage(){
  const price=S.cfg.commission_seller_pct?2650000:2650000;
@@ -277,4 +288,4 @@ async function favPage(){
  const ids=FAV();if(!ids.length){$('#fv').innerHTML=`<div class="empty"><b>${t('fav_empty')}</b><br>${t('fav_hint')}</div>`;return}
  let rows=[];try{rows=await rest('/rest/v1/aq_listings?select=*&id=in.('+ids.join(',')+')')}catch(e){}
  $('#fv').innerHTML=rows.length?`<div class="cards">${rows.map(cardHTML).join('')}</div>`:`<div class="empty">${t('fav_empty')}</div>`;
-  }
+}
