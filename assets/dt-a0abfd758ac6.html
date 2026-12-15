@@ -803,7 +803,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='5.5';
+  var PAGE_VER='5.6';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
@@ -1470,6 +1470,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       }
       var ws=[]; for(var w=0;w<10;w++) ws.push(work());
       return Promise.all(ws).then(function(){
+        // لو النتيجة أقل من الهدف: جولة تانية على اللي لسه ما اتفحصش
+        if(good.length<20&&i<cands.length){
+          hardEnd=Date.now()+60000;
+          var ws2=[]; for(var w2=0;w2<10;w2++) ws2.push(work());
+          return Promise.all(ws2);
+        }
+      }).then(function(){
         good.sort(function(x,y){
           var A=x.ch||{},B=y.ch||{};
           var aw=((A.wa||[]).length)+((A.wa_guess||[]).length), bw=((B.wa||[]).length)+((B.wa_guess||[]).length);
