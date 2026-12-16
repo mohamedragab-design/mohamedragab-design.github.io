@@ -803,7 +803,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='5.8';
+  var PAGE_VER='5.9';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
@@ -1190,8 +1190,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
           if(tg.length) h+='<div class="tag ok" style="margin-top:6px">'+esc(tg.join(' • '))+'</div>';
           var bar='';
           if(wa) bar+=ib('https://wa.me/'+String(wa).replace(/[^\d]/g,''),'💬','واتساب','#1f9d55');
-          (ch.tel||[]).slice(0,2).forEach(function(x){ var nn=String(x).replace(/[^\d+]/g,''); if(nn) bar+=ib('tel:'+nn,'☎','اتصال','#2a6f97') });
-          (ch.emails||[]).slice(0,2).forEach(function(e){ bar+=ib('mailto:'+e,'✉','إيميل','#8a6d1d') });
+          uniqCh(ch.tel).slice(0,2).forEach(function(x){ var nn=String(x).replace(/[^\d+]/g,''); if(nn) bar+=ib('tel:'+nn,'☎','اتصال','#2a6f97',nn) });
+          uniqCh(ch.emails).slice(0,2).forEach(function(e){ bar+=ib('mailto:'+e,'✉','إيميل','#8a6d1d',e) });
           if(s.linkedin) bar+=ib(s.linkedin,'in','لينكدإن','#0a66c2');
           if(s.facebook) bar+=ib(s.facebook,'f','فيسبوك','#1877f2');
           if(s.instagram) bar+=ib(s.instagram,'📷','انستجرام','#c13584');
@@ -1495,10 +1495,10 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     h+='<div class="lhd"><div class="t">'+esc(c.name||c.host)+'</div><span class="sc hi">'+(ch.total||0)+'</span></div>';
     h+='<div class="u">'+esc(c.url)+'</div>';
     var bar='';
-    (ch.wa||[]).forEach(function(x){var n=String(x).replace(/[^\d]/g,'');if(n)bar+=ib('https://wa.me/'+n,'💬','واتساب','#1f9d55')});
-    (ch.wa_guess||[]).forEach(function(x){var n=String(x).replace(/[^\d]/g,'');if(n)bar+=ib('https://wa.me/'+n,'💬','واتساب؟','#127a45')});
-    (ch.tel||[]).forEach(function(t){var n=String(t).replace(/[^\d+]/g,'');if(n)bar+=ib('tel:'+n,'☎','اتصال','#2a6f97')});
-    (ch.emails||[]).forEach(function(e){bar+=ib('mailto:'+e,'✉','إيميل','#8a6d1d')});
+    uniqCh(ch.wa).forEach(function(x){var n=String(x).replace(/[^\d]/g,'');if(n)bar+=ib('https://wa.me/'+n,'💬','واتساب','#1f9d55',n)});
+    uniqCh(ch.wa_guess).forEach(function(x){var n=String(x).replace(/[^\d]/g,'');if(n)bar+=ib('https://wa.me/'+n,'💬','واتساب؟','#127a45',n)});
+    uniqCh(ch.tel).forEach(function(t){var n=String(t).replace(/[^\d+]/g,'');if(n)bar+=ib('tel:'+n,'☎','اتصال','#2a6f97',n)});
+    uniqCh(ch.emails).forEach(function(e){bar+=ib('mailto:'+e,'✉','إيميل','#8a6d1d',e)});
     if(s.linkedin)bar+=ib(s.linkedin,'in','لينكدإن','#0a66c2');
     if(s.facebook)bar+=ib(s.facebook,'f','فيسبوك','#1877f2');
     if(s.instagram)bar+=ib(s.instagram,'📷','انستجرام','#c13584');
@@ -1539,7 +1539,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   function buyerCsv(list){
     var rows=[['الشركة','الموقع','واتساب','تليفون','إيميل','لينكدإن','فيسبوك','انستجرام','X','عدد القنوات']];
     list.forEach(function(c){var ch=c.ch||{},s=ch.social||{};
-      rows.push([c.name||c.host||'',c.url||'',(ch.wa||[]).join(' | '),(ch.tel||[]).join(' | '),(ch.emails||[]).join(' | '),s.linkedin||'',s.facebook||'',s.instagram||'',s.x||s.twitter||'',ch.total||0]);
+      rows.push([c.name||c.host||'',c.url||'',uniqCh(ch.wa).join(' | '),uniqCh(ch.tel).join(' | '),uniqCh(ch.emails).join(' | '),s.linkedin||'',s.facebook||'',s.instagram||'',s.x||s.twitter||'',ch.total||0]);
     });
     var t='\ufeff'+rows.map(function(r){return r.map(csvEsc).join(',')}).join('\r\n');
     try{var u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));var a=document.createElement('a');a.href=u;a.download='buyers-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a)},500);toast('بيتنزل...')}catch(e){toast('استخدم زرار النسخ')}
@@ -1577,9 +1577,9 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     $$('#lOut [data-copyc]').forEach(function(btn){btn.onclick=function(){
       var c=list[+btn.dataset.copyc];if(!c)return;
       var ch=c.ch||{},s=ch.social||{},out=[c.name||c.host||'',c.url||''];
-      (ch.wa||[]).forEach(function(x){out.push('واتساب: '+x)});
-      (ch.tel||[]).forEach(function(x){out.push('تليفون: '+x)});
-      (ch.emails||[]).forEach(function(x){out.push('إيميل: '+x)});
+      uniqCh(ch.wa).forEach(function(x){out.push('واتساب: '+x)});
+      uniqCh(ch.tel).forEach(function(x){out.push('تليفون: '+x)});
+      uniqCh(ch.emails).forEach(function(x){out.push('إيميل: '+x)});
       ['linkedin','facebook','instagram','x','youtube','tiktok','telegram'].forEach(function(k){if(s[k])out.push(k+': '+s[k])});
       copy(out.join('\n'));
     }});
@@ -1863,7 +1863,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     return DIAL[cc]?DIAL[cc]+d:d;
   }
   var IBLBL={'واتساب':'WhatsApp','واتساب؟':'WhatsApp?','اتصال':'Call','إيميل':'Email','لينكدإن':'LinkedIn','فيسبوك':'Facebook','انستجرام':'Instagram','يوتيوب':'YouTube','تيك توك':'TikTok','تيليجرام':'Telegram','الموقع':'Website','رسالة':'Message','نسخ كل القنوات':'Copy all channels','نسخ':'Copy'};
-  function ib(href,ic,lbl,col){ if(UI_LANG==='en'&&IBLBL[lbl]) lbl=IBLBL[lbl]; return '<a class="ibtn" href="'+esc(href)+'" target="_blank" rel="noopener" title="'+lbl+'" style="background:'+col+'"><span>'+ic+'</span><small>'+lbl+'</small></a>'}
+  function uniqCh(a){var o={},r=[];(a||[]).forEach(function(x){var k=String(x==null?'':x).trim().toLowerCase();if(k&&!o[k]){o[k]=1;r.push(x)}});return r}
+  function ib(href,ic,lbl,col,ttl){ if(UI_LANG==='en'&&IBLBL[lbl]) lbl=IBLBL[lbl]; return '<a class="ibtn" href="'+esc(href)+'" target="_blank" rel="noopener" title="'+esc(ttl||lbl)+'" style="background:'+col+'"><span>'+ic+'</span><small>'+lbl+'</small></a>'}
   function iconBar(c,cc,noDfltWa){
     var b='';
     var w=c.wa||c.whatsapp,wn=waNum(noDfltWa?w:(w||c.phone),cc);
