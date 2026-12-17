@@ -746,8 +746,9 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 (function(){
   var API='https://ggfszanqfmipjusvmyta.supabase.co/functions/v1/domain-tool';
   var PW='', REPORT=null, LEADS=[], LASTMSG='', LANG='ar', PRICE=null;
+  function todayISO(){var d=new Date(),m=d.getMonth()+1;return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(d.getDate()<10?'0':'')+d.getDate()}
   function priceCache(){
-    try{var c=JSON.parse(localStorage.getItem('dt_prices')||'null');if(c&&c.tlds&&Date.now()-c.at<86400000)return c}catch(e){}
+    try{var c=JSON.parse(localStorage.getItem('dt_prices')||'null');if(c&&c.tlds&&c.date===todayISO()&&Date.now()-c.at<86400000)return c}catch(e){}
     return null
   }
   function loadPrices(){
@@ -756,10 +757,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     return fetch('prices.json?t='+Date.now()).then(function(r){return r.json()})
       .then(function(j){
         if(!j||!j.tlds) throw new Error('no prices');
-        var out={at:Date.now(),date:j.date||new Date().toISOString().slice(0,10),src:j.src||'Porkbun (سعر منشور)',tlds:j.tlds};
+        var out={at:Date.now(),date:j.date||todayISO(),src:j.src||'Porkbun (سعر منشور)',tlds:j.tlds};
         localStorage.setItem('dt_prices',JSON.stringify(out));PRICE=out;return out;
       })
-      .catch(function(){return null});
+      .catch(function(){
+        try{var old=JSON.parse(localStorage.getItem('dt_prices')||'null');if(old&&old.tlds){PRICE=old;return old}}catch(e){}
+        return null
+      });
   }
   var $=function(s){return document.querySelector(s)};
   var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
@@ -803,7 +807,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='5.9';
+  var PAGE_VER='6.0';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
