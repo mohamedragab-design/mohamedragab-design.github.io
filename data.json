@@ -64,6 +64,38 @@
   },
   "projects": [
     {
+      "id": "fg-general-supplies",
+      "num": "23",
+      "en": "FG GENERAL SUPPLIES",
+      "ar": "إف جي للتوريدات العمومية — أربع كونسبتات لوجو وثلاثة أغلفة بانرات",
+      "sector": {
+        "en": "General supplies trading — logo concepts and banner covers",
+        "ar": "توريدات عمومية: كونسبتات لوجو وأغلفة بانرات"
+      },
+      "desc": {
+        "en": "A logo and cover system for FG, a general supplies trading company serving kitchens, hardware and adhesive materials. Four logo concepts push the same two letters: an impossible cube in chrome, black and red; a magnetic lift of glass and neon; a shipping container in steel and teal; and folded paper with a crane lifting a container. The chosen direction then carries into three banner covers, each built on a real working scene, a warehouse aisle, a delivery dock and a construction site, with the supply lines laid out as icon rows: kitchen accessories, adhesive materials, hardware and supplies.",
+        "ar": "نظام لوجو وأغلفة لشركة إف جي للتوريدات العمومية اللي بتورد لمطابخ ومحلات حدايد ومواد لاصقة. أربع كونسبتات بنفس الحرفين: مكعب مستحيل بالكروم والأسود والأحمر، رفع مغناطيسي بزجاج ونيون، حاوية بحديد وتيل، وأوريجامي بونش شايل حاوية. الاتجاه المختار اتنقل بعدها لثلاثة أغلفة بانرات، كل واحد مبني على مشهد شغل حقيقي: ممر مخزن، رصيف تحميل، وموقع بناء، مع خطوط التوريد في صف أيقونات: اكسسوارات المطابخ، المواد اللاصقة، أدوات ومستلزمات."
+      },
+      "tags": [
+        "Branding",
+        "Logo Design",
+        "Banner Design"
+      ],
+      "accent": "#d81f2a",
+      "bg": "#0b0e13",
+      "ink": "#f4efe6",
+      "images": [
+        "assets/images/fg-01.jpg",
+        "assets/images/fg-02.jpg",
+        "assets/images/fg-03.jpg",
+        "assets/images/fg-04.jpg",
+        "assets/images/fg-05.jpg",
+        "assets/images/fg-06.jpg",
+        "assets/images/fg-07.jpg"
+      ],
+      "videos": []
+    },
+    {
       "id": "nexum-tyer",
       "num": "22",
       "en": "NEXUM TYER",
