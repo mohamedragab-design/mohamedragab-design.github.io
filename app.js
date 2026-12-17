@@ -3,17 +3,17 @@
 (function () {
   'use strict';
   var T = {
-    en: { view: 'See the work', hire: 'Hire me', work: 'Selected work', workSub: 'Eighteen featured brands, each in its own colors.', allWork: 'All projects on Behance', allSub: 'Every project from my Behance profile, newest first. Tap one to open it.', more: 'Show more', about: 'About me', open: 'Open on Behance', page: 'View the full project',
+    en: { view: 'See the work', hire: 'Hire me', work: 'Selected work', workSub: 'Twenty-two featured brands, each in its own colors.', allWork: 'All projects on Behance', allSub: 'Every project from my Behance profile, newest first. Tap one to open it.', more: 'Show more', about: 'About me', open: 'Open on Behance', page: 'View the full project',
       reel: 'Video samples', reelSub: 'Brand reveals and short films. Tap a clip to play it.', reelBtn: 'Open the full folder',
       reviews: 'What clients wrote', reviewsSub: 'Real comments from my client reviews post on Facebook, word for word.', reviewsBtn: 'Read them on Facebook',
       contactBtn: 'Message me on Behance', contact: 'Let us build yours.', contactText: 'Tell me about your brand. Logos, identity, social designs, ad films and edits.',
       stats: ['Projects completed', 'Years in marketing design', 'Video samples', 'Client reviews'], lang: 'عربي', menu: ['Work', 'ZAIN ARENA', 'Videos', 'Reviews', 'Contact'], by: 'Scroll', zainBtn: 'Visit the app website', zainPlay: 'Get it on Google Play', close: 'Close' },
-    ar: { view: 'شوف الشغل', hire: 'اطلبني', work: 'أعمال مختارة', workSub: '١٨ علامة مميزة، كل واحدة بألوانها.', allWork: 'كل مشاريعي على بيهانس', allSub: 'كل المشاريع اللي على بروفايلي في بيهانس، من الأحدث. اضغط على أي مشروع لفتحه.', more: 'اعرض أكتر', about: 'نبذة عني', open: 'افتح على بيهانس', page: 'صفحة المشروع كاملة',
+    ar: { view: 'شوف الشغل', hire: 'اطلبني', work: 'أعمال مختارة', workSub: '٢٢ علامة مميزة، كل واحدة بألوانها.', allWork: 'كل مشاريعي على بيهانس', allSub: 'كل المشاريع اللي على بروفايلي في بيهانس، من الأحدث. اضغط على أي مشروع لفتحه.', more: 'اعرض أكتر', about: 'نبذة عني', open: 'افتح على بيهانس', page: 'صفحة المشروع كاملة',
       reel: 'نماذج فيديو', reelSub: 'كشف علامات وأفلام قصيرة. اضغط على أي فيديو لتشغيله.', reelBtn: 'افتح الفولدر كامل',
       reviews: 'كلام العملاء', reviewsSub: 'تعليقات حقيقية من بوست ريفيوهات العملاء على فيسبوك، بنصها.', reviewsBtn: 'اقراها على فيسبوك',
       contactBtn: 'كلمني على بيهانس', contact: 'خلينا نبني شغلك.', contactText: 'احكيلي عن علامتك. شعارات، هوية، تصميمات سوشيال، إعلانات ومونتاج.',
       stats: ['مشروع منفذ', 'سنين في تصميم التسويق', 'نموذج فيديو', 'تقييم عميل'], lang: 'EN', menu: ['الشغل', 'ZAIN ARENA', 'الفيديو', 'الآراء', 'تواصل'], by: 'انزل', zainBtn: 'افتح موقع التطبيق', zainPlay: 'حمّل التطبيق من جوجل بلاي', close: 'إغلاق' },
-    es: { view: 'Ver el trabajo', hire: 'Contrátame', work: 'Trabajos seleccionados', workSub: 'Dieciocho marcas, cada una con sus colores.', allWork: 'Todos los proyectos en Behance', allSub: 'Todos los proyectos de mi perfil de Behance, los más nuevos primero.', more: 'Ver más', about: 'Sobre mí', open: 'Abrir en Behance', page: 'Ver el proyecto completo',
+    es: { view: 'Ver el trabajo', hire: 'Contrátame', work: 'Trabajos seleccionados', workSub: 'Veintidós marcas, cada una con sus colores.', allWork: 'Todos los proyectos en Behance', allSub: 'Todos los proyectos de mi perfil de Behance, los más nuevos primero.', more: 'Ver más', about: 'Sobre mí', open: 'Abrir en Behance', page: 'Ver el proyecto completo',
       reel: 'Muestras de vídeo', reelSub: 'Presentaciones de marca y piezas cortas.', reelBtn: 'Abrir la carpeta completa',
       reviews: 'Lo que dicen los clientes', reviewsSub: 'Comentarios reales de clientes en Facebook.', reviewsBtn: 'Leerlos en Facebook',
       contactBtn: 'Escríbeme en Behance', contact: 'Construyamos la tuya.', contactText: 'Cuéntame sobre tu marca. Logotipos, identidad, diseño para redes, anuncios y edición.',
