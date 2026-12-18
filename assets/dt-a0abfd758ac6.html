@@ -807,7 +807,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='6.0';
+  var PAGE_VER='6.1';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
@@ -1166,6 +1166,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       var pool=res.cands||0, checked=res.tried||0, withCh=(res.good||[]).length, direct=res.direct||0;
       var ratio=checked?withCh/checked:0;
       var est=Math.round(pool*ratio);
+      if(!(res.sectors||[]).length && pool===0){
+        h+='<div class="card"><h3>'+H2+'</h3>';
+        h+='<div class="mut">'+t('مقدرناش نحدد مجال الدومين من اسمه، فالتطبيق ملقاش مجال يبحث بيه عن شركات. الصفر هنا معناه «مفيش بحث اتعمل»، مش «مفيش مشترين».','We could not work out the domain field from its name, so the app had no field to search companies in. Zero here means "no search ran", not "no buyers".')+'</div>';
+        h+='<div class="mut" style="margin-top:8px">'+t('روح لتاب المشترين واكتب المجال بكلمة واضحة مع السوق (مثال: solar energy + Nigeria) وهتطلع شركات بقنوات تواصل منشورة.','Open the Buyers tab and type a clear field with the market (e.g. solar energy + Nigeria) to get companies with published contact channels.')+'</div>';
+        h+="<div class='row' style='margin-top:10px'><button class='btn sm' onclick=\"document.querySelector('nav button[data-tab=leads]').click()\">"+t('افتح تاب المشترين','Open the Buyers tab')+"</button></div>";
+        h+='</div>';
+      } else {
       h+='<div class="card"><h3>'+H2+'</h3>';
       h+='<div class="kv"><b>'+t('شركات في نفس المجال والسوق','Companies in the same field and market')+'</b><span>'+pool+'</span></div>';
       h+='<div class="kv"><b>'+t('اتفحص منهم','Checked')+'</b><span>'+checked+'</span></div>';
@@ -1180,6 +1187,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       h+='<div class="mut">'+t('• «تقدير المشترين اللي ينفع تتواصل معاهم» = (عدد شركات المجال) × (نسبة اللي عندها قناة من اللي اتفحص) = ','• "Estimated reachable buyers" = (companies in the field) × (share with a channel among those checked) = ')+pool+' × '+pct(withCh,checked)+'% = ~'+est+'.</div>';
       h+='<div class="mut">'+t('• «أقرب مشترين» = عدد الشركات اللي اسمها أو دومينها فيه كلمة من كلمات الدومين نفسه — دول اللي عندهم سبب مباشر يخلّيهم يدفعوا (اسم قريب من براندهم أو سوقهم).','• "Closest buyers" = companies whose name or domain contains a word from the domain itself — they have a direct reason to pay (a name close to their brand or market).')+'</div>';
       h+='<div class="mut" style="margin-top:8px;color:#f0b556">'+t('الافتراض الوحيد في الرقم الكبير هو إن نسبة اللي عندها قناة في اللي اتفحص بتنطبق على الباقي. لو عايز رقم أدق، زوّد عدد الشركات اللي بتتفحص.','The only assumption behind the big number is that the share with a channel among those checked applies to the rest. For a tighter number, check more companies.')+'</div></div>';
+      }
       var rank=function(c){ return (c.geo?2:0)+(c.nameTerm?2:0)+((c.ch&&c.ch.total)?1:0) };
       var top=(res.good||[]).slice().sort(function(a,b){ return rank(b)-rank(a) }).slice(0,8);
       if(top.length){
