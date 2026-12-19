@@ -256,15 +256,18 @@ async function marketPage(){
   (srcs.length?`<div class="srcbox">${srcs.map(x=>`<div><b>${esc(x.name)}</b> — ${esc(x.status)}${x.note?' · '+esc(String(x.note).slice(0,80)):''}</div>`).join('')}<div class="extnote">${t('ext')}</div></div>`:'');
 }
 const AGG=[['cairo','القاهرة','Cairo'],['giza','الجيزة','Giza'],['alexandria','الإسكندرية','Alexandria'],['qalyubia','القليوبية','Qalyubia'],['sharqia','الشرقية','Sharqia'],['dakahlia','الدقهلية','Dakahlia'],['gharbia','الغربية','Gharbia'],['monufia','المنوفية','Monufia'],['beheira','البحيرة','Beheira'],['kafrelsheikh','كفر الشيخ','Kafr El Sheikh'],['damietta','دمياط','Damietta'],['portsaid','بورسعيد','Port Said'],['suez','السويس','Suez'],['ismailia','الإسماعيلية','Ismailia'],['faiyum','الفيوم','Fayoum'],['benisuef','بني سويف','Beni Suef'],['minya','المنيا','Minya'],['asyut','أسيوط','Asyut'],['sohag','سوهاج','Sohag'],['qena','قنا','Qena'],['luxor','الأقصر','Luxor'],['aswan','أسوان','Aswan'],['redsea','البحر الأحمر','Red Sea'],['matrouh','مطروح','Matrouh'],['newvalley','الوادي الجديد','New Valley'],['northsinai','شمال سيناء','North Sinai'],['southsinai','جنوب سيناء','South Sinai']];
-let AGC='',AGQ='';
+let AGC='',AGQ='',AGROWS=[];
 async function agencyPage(){
  $('#app').innerHTML=header(1)+`<main><h2 class="t">${t('sec_ag')}</h2><p class="sub">${t('sec_ag_p')}</p><input id="agq" placeholder="${L==='ar'?'دوّر باسم المكتب':'Search by name'}" value="${esc(AGQ)}" oninput="AGQ=this.value;agList()"><div class="chips" id="agc"></div><div id="agl"><div class="empty">${t('loading')}</div></div></main>`;
- $('#agc').innerHTML=`<button class="chip ${!AGC?'on':''}" onclick="AGC='';agencyPage()">${t('allgov')}</button>`+GOV.map(g=>`<button class="chip ${AGC===g[0]?'on':''}" onclick="AGC='${g[0]}';agencyPage()">${L==='ar'?g[1]:g[2]}</button>`).join('');
+ try{AGROWS=await rest('/rest/v1/aq_agencies?select=*&order=name&limit=200')}catch(e){AGROWS=[]}
+ const counts={};AGROWS.forEach(a=>{const g=a.gov||'';counts[g]=(counts[g]||0)+1});
+ const labOf=g=>{const r=GOV.find(x=>x[0]===g);return r?(L==='ar'?r[1]:r[2]):g};
+ $('#agc').innerHTML=`<button class="chip ${!AGC?'on':''}" onclick="AGC='';agencyPage()">${t('allgov')} (${AGROWS.length})</button>`+Object.keys(counts).filter(Boolean).sort((a,b)=>counts[b]-counts[a]).map(g=>`<button class="chip ${AGC===g?'on':''}" onclick="AGC='${g}';agencyPage()">${esc(labOf(g))} (${counts[g]})</button>`).join('');
  agList();
 }
-async function agList(){
- let rows=[];const q=''+(AGC?'&gov=eq.'+AGC:'')+(AGQ?'&name=ilike.*'+encodeURIComponent(AGQ)+'*':'');
- try{rows=await rest('/rest/v1/aq_agencies?select=*&order=name&limit=60'+q)}catch(e){}
+function agList(){
+ const q=normAr((AGQ||'').trim());
+ const rows=AGROWS.filter(a=>(!AGC||a.gov===AGC)&&(!q||normAr((a.name||'')+' '+(a.address||'')).indexOf(q)>=0));
  const el=$('#agl');if(!el)return;
  const note=rows.length?('<p class="sub" style="margin:0 0 10px">'+(L==='ar'?rows.length+' مكتب في الدليل — البيانات من خرائط OpenStreetMap، والتغطية في مصر لسه صغيرة وبتزيد':rows.length+' offices listed — data from OpenStreetMap; Egypt coverage is still thin and growing')+'</p>'):'';
  el.innerHTML=rows.length?note+rows.map(a=>`<div class="agrow"><b>${esc(a.name)}</b>${a.address?`<span class="loc">${esc(a.address)}</span>`:''}<div class="agacts">${a.phone?`<a class="btn sm ghost" href="tel:${esc(a.phone)}">${t('call')} ${esc(a.phone)}</a>`:''}${a.website?`<a class="btn sm ghost" href="${esc(a.website)}" target="_blank" rel="noopener">${t('site')}</a>`:''}${a.osm?`<a class="btn sm ghost" href="https://www.openstreetmap.org/${esc(a.osm)}" target="_blank" rel="noopener">${t('map')}</a>`:''}</div></div>`).join(''):`<div class="empty">${t('nomore')}</div>`;
