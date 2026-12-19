@@ -807,7 +807,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='6.1';
+  var PAGE_VER='6.2';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
@@ -1509,8 +1509,8 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     var bar='';
     uniqCh(ch.wa).forEach(function(x){var n=String(x).replace(/[^\d]/g,'');if(n)bar+=ib('https://wa.me/'+n,'💬','واتساب','#1f9d55',n)});
     uniqCh(ch.wa_guess).forEach(function(x){var n=String(x).replace(/[^\d]/g,'');if(n)bar+=ib('https://wa.me/'+n,'💬','واتساب؟','#127a45',n)});
-    uniqCh(ch.tel).forEach(function(t){var n=String(t).replace(/[^\d+]/g,'');if(n)bar+=ib('tel:'+n,'☎','اتصال','#2a6f97',n)});
-    uniqCh(ch.emails).forEach(function(e){bar+=ib('mailto:'+e,'✉','إيميل','#8a6d1d',e)});
+    uniqCh(ch.tel).slice(0,2).forEach(function(t){var n=String(t).replace(/[^\d+]/g,'');if(n)bar+=ib('tel:'+n,'☎','اتصال','#2a6f97',n)});
+    uniqCh(ch.emails).slice(0,2).forEach(function(e){bar+=ib('mailto:'+e,'✉','إيميل','#8a6d1d',e)});
     if(s.linkedin)bar+=ib(s.linkedin,'in','لينكدإن','#0a66c2');
     if(s.facebook)bar+=ib(s.facebook,'f','فيسبوك','#1877f2');
     if(s.instagram)bar+=ib(s.instagram,'📷','انستجرام','#c13584');
