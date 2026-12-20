@@ -807,7 +807,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
         $('#loginBtn').textContent='دخول';
       });
   }
-  var PAGE_VER='6.2';
+  var PAGE_VER='6.3';
   function showVer(){
     var el=document.getElementById('verLine'); if(!el) return;
     var m=/DomainToolApp\/([0-9.]+)/.exec(navigator.userAgent||'');
@@ -1271,6 +1271,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   /* ===== v4.0 buyer engine: real geography + sector, WhatsApp first ===== */
   var QIDS={EG:'Q79',SA:'Q851',AE:'Q878',QA:'Q846',KW:'Q817',BH:'Q398',OM:'Q842',JO:'Q810',LB:'Q822',IQ:'Q796',YE:'Q805',SY:'Q858',PS:'Q219060',SD:'Q1049',LY:'Q1016',TN:'Q948',DZ:'Q262',MA:'Q1028',NG:'Q1033',KE:'Q717',GH:'Q117',ET:'Q115',ZA:'Q258',TZ:'Q924',UG:'Q1036',TR:'Q43',IN:'Q668',PK:'Q843',BD:'Q902',ID:'Q252',MY:'Q833',SG:'Q334',PH:'Q928',TH:'Q869',VN:'Q881',CN:'Q148',JP:'Q17',KR:'Q884',LK:'Q854',GB:'Q145',DE:'Q183',FR:'Q142',ES:'Q29',IT:'Q38',NL:'Q55',BE:'Q31',SE:'Q34',NO:'Q20',DK:'Q35',PL:'Q36',PT:'Q45',IE:'Q27',CH:'Q39',AT:'Q40',GR:'Q41',RU:'Q159',UA:'Q212',US:'Q30',CA:'Q16',MX:'Q96',BR:'Q155',AR:'Q414',CO:'Q739',CL:'Q298',PE:'Q419',AU:'Q408',NZ:'Q664'};
   var REGION={africa:['EG','NG','KE','GH','ET','ZA','TZ','UG','MA','DZ','TN'],europe:['GB','DE','FR','ES','IT','NL','BE','SE','NO','DK','PL','PT','IE','CH','AT','GR'],asia:['IN','PK','BD','ID','MY','SG','PH','TH','VN','CN','JP','KR','LK','SA','AE','QA','KW','BH','OM','JO','LB','IQ'],'middle east':['SA','AE','QA','KW','BH','OM','JO','LB','IQ','EG'],'south america':['BR','AR','CO','CL','PE'],'north america':['US','CA','MX'],americas:['US','CA','MX','BR','AR','CO','CL','PE']};
+  var CITY={riyadh:'SA',jeddah:'SA',dammam:'SA',makkah:'SA',medina:'SA',cairo:'EG',alexandria:'EG',giza:'EG',dubai:'AE',abudhabi:'AE',sharjah:'AE',doha:'QA',kuwait:'KW',manama:'BH',muscat:'OM',amman:'JO',beirut:'LB',baghdad:'IQ',khartoum:'SD',tunis:'TN',algiers:'DZ',casablanca:'MA',rabat:'MA',marrakech:'MA',lagos:'NG',abuja:'NG',nairobi:'KE',accra:'GH',addis:'ET',johannesburg:'ZA',capetown:'ZA',pretoria:'ZA',daressalaam:'TZ',kampala:'UG',istanbul:'TR',ankara:'TR',mumbai:'IN',karachi:'PK',lahore:'PK',dhaka:'BD',jakarta:'ID',kualalumpur:'MY',manila:'PH',bangkok:'TH'};
   var CNAME={};
   Object.keys(CCNAME).forEach(function(k){ CNAME[CCNAME[k].toLowerCase()]=k });
   ['usa:US','u.s.:US','america:US','uk:GB','britain:GB','england:GB','uae:AE','emirates:AE','ksa:SA','saudi:SA'].forEach(function(p){ var a=p.split(':'); if(QIDS[a[1]])CNAME[a[0]]=a[1] });
@@ -1399,6 +1400,9 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
       if(REGION[tr]) REGION[tr].forEach(function(c){ if(codes.indexOf(c)<0) codes.push(c) });
       else if(CNAME[tr]&&QIDS[CNAME[tr]]) { if(codes.indexOf(CNAME[tr])<0) codes.unshift(CNAME[tr]) }
     });
+    if(!codes.length){
+      Object.keys(CITY).some(function(c){ if(k2.indexOf(c)===0){ codes.unshift(CITY[c]); return true } return false });
+    }
     if(!codes.length) codes=[];
     codes=codes.slice(0,10);
     where=codes.length?codes.map(function(c){return CCNAME[c]||c}).join(' / '):(mk||t('كل العالم','worldwide'));
