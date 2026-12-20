@@ -75,9 +75,11 @@ function realFiltered(){const g=S.scope==='eg'?normAr((GOV.find(x=>x[0]===S.f.go
  return a}
 function realCard(u){const tag=u.pp==='monthly'?t('month'):'';return `<button class="card" onclick="openExt('${u.u}','أجّر')"><div class="ph"><img src="${u.im||''}" alt="" loading="lazy" onerror="this.style.display='none'"></div><span class="tag rent">${L==='ar'?'إيجار':'rent'}</span><div class="cb"><div class="rprice">${fmt(u.p,u.cu)}${tag?' <small>'+tag+'</small>':''}</div><div class="ct">${esc(u.t)}</div><div class="loc">${sz('pin',14)} ${esc(u.ar||'')}${u.sp?' · '+u.sp+' '+t('m2'):''}${u.rm?' · '+u.rm+' '+t('beds'):''}</div><div class="csrc">${sz('globe',13)} <b>أجّر</b> · ${t('ext')}</div></div></button>`}
 function renderReal(){const box=$('#real');if(!box)return;const all=realFiltered();
+ let maxUp='';((REAL&&REAL.units)||[]).forEach(u=>{const v=String(u.up||'');if(v>maxUp)maxUp=v});
+ let upTxt='';if(maxUp){try{upTxt=new Date(maxUp).toLocaleString(L==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){upTxt=maxUp.slice(0,16)}}
  if(!all.length&&!REALQ){box.innerHTML='';return}
  const rentOnly=S.f.purpose!=='rent'?`<p class="sub" style="margin:6px 0 0">${L==='ar'?'كل الإعلانات الحقيقية عندنا إيجار حاليًا. للبيع استخدم زر «دوّر في كل المواقع».':'All our real listings are rentals for now. For sale, use “Search every site”.'}</p>`:'';
- box.innerHTML=`<div class="platwrap"><div class="plathead"><b>${L==='ar'?'إعلانات حقيقية':'Real listings'}</b><span>${L==='ar'?'حسب المصدر: أجّر':'Source: Ajar'} — <span id="realcount">${all.length}</span></span></div>${rentOnly}
+ box.innerHTML=`<div class="platwrap"><div class="plathead"><b>${L==='ar'?'إعلانات حقيقية':'Real listings'}</b><span>${L==='ar'?'حسب المصدر: أجّر':'Source: Ajar'} — <span id="realcount">${all.length}</span>${upTxt?' · '+t('lastup')+': '+esc(upTxt):''}</span></div>${rentOnly}
  <input id="realq" placeholder="${L==='ar'?'دوّر في الإيجارات: مدينة أو منطقة':'Search rentals: city or area'}" value="${esc(REALQ)}" oninput="realSearch(this.value)">
  ${`<div class="chips">${[["new",L==='ar'?"الأحدث":"Newest"],["lo",L==='ar'?"الأرخص":"Cheapest"],["hi",L==='ar'?"الأغلى":"Priciest"]].map(x=>`<button class="chip ${REALORD===x[0]?'on':''}" onclick="realSort('${x[0]}')">${x[1]}</button>`).join('')}</div>`}
  <div id="realcards"></div>
