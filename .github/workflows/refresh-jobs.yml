@@ -5,6 +5,8 @@ on:
     - cron: "17 */3 * * *"
     - cron: "47 1-22/3 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions:
   contents: write
