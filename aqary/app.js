@@ -58,7 +58,9 @@ async function fetchList(reset){if(S.busy)return;S.busy=true;if(reset){S.page=0;
 let REAL=null,REALN=12,REALQ='',REALORD='new';
 async function loadReal(reload){const box=$('#real');if(!box)return;
  if(!REAL||reload){box.innerHTML='<div class="empty">'+t('loading')+'</div>';
-  try{const rows=await rest('/rest/v1/aq_units?select=id,title,type,area,gov,city,price,currency,period,space,rooms,baths,image,url,updated_at&order=updated_at.desc&limit=1000');
+  try{const SEL='select=id,title,type,area,gov,city,price,currency,period,space,rooms,baths,image,url,updated_at&order=updated_at.desc&limit=1000';
+   let rows=[],off=0;
+   for(let p=0;p<6;p++){const page=await rest('/rest/v1/aq_units?'+SEL+'&offset='+off);rows=rows.concat(page);if(page.length<1000)break;off+=1000}
    REAL={units:rows.map(u=>({id:u.id,t:u.title,ty:u.type,ar:u.area,gv:u.gov,ct:u.city,p:u.price,cu:u.currency,pp:u.period,sp:u.space,rm:u.rooms,ba:u.baths,im:u.image,u:u.url,up:u.updated_at})),count:rows.length}}
   catch(e){try{const r=await fetch('data/units.json'+(reload?'?v='+Date.now():''),{cache:reload?'reload':'default'});REAL=await r.json();}catch(e2){REAL={units:[]}}}}
  renderReal()}
