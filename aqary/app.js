@@ -55,7 +55,7 @@ async function fetchList(reset){if(S.busy)return;S.busy=true;if(reset){S.page=0;
  P.push('order='+({new:'featured.desc,created_at.desc',lo:'price.asc',hi:'price.desc'}[f.sort]));P.push('limit=12','offset='+S.page*12);
  try{const r=await rest('/rest/v1/aq_listings?'+P.join('&'));S.items=S.items.concat(r);S.page++;if(r.length<12)S.end=true}catch(e){toast(t('err'))}
  S.busy=false;const el=$('#list');if(el)el.innerHTML=listHTML()}
-let REAL=null,REALN=12,REALQ='',REALORD='new';
+let REAL=null,REALN=12,REALQ='',REALORD='new',REALRM='';
 async function loadReal(reload){const box=$('#real');if(!box)return;
  if(!REAL||reload){box.innerHTML='<div class="empty">'+t('loading')+'</div>';
   try{const SEL='select=id,title,type,area,gov,city,price,currency,period,space,rooms,baths,image,url,updated_at&order=updated_at.desc&limit=1000';
@@ -69,6 +69,7 @@ function realFiltered(){const g=S.scope==='eg'?normAr((GOV.find(x=>x[0]===S.f.go
  let a=(REAL&&REAL.units)||[];
  if(g)a=a.filter(u=>normAr(u.gv)===g||normAr(u.ct)===g||normAr(u.ar)===g);
  if(ty)a=a.filter(u=>normAr(u.ty).indexOf(normAr(ty))>=0);
+ if(REALRM)a=a.filter(u=>REALRM==='3+'?Number(u.rm)>=3:Number(u.rm)===Number(REALRM));
  const q=normAr(REALQ);
  if(q)a=a.filter(u=>normAr([u.t,u.ct,u.ar,u.gv,u.ty].join(' ')).indexOf(q)>=0);
  if(REALORD==='lo')a=a.slice().sort((x,y)=>(Number(x.p)||0)-(Number(y.p)||0));
@@ -84,11 +85,13 @@ function renderReal(){const box=$('#real');if(!box)return;const all=realFiltered
  box.innerHTML=`<div class="platwrap"><div class="plathead"><b>${L==='ar'?'إعلانات حقيقية':'Real listings'}</b><span>${L==='ar'?'حسب المصدر: أجّر':'Source: Ajar'} — <span id="realcount">${all.length}</span>${upTxt?' · '+t('lastup')+': '+esc(upTxt):''}${REAL&&REAL.offline?' · '+(L==='ar'?'نسخة محفوظة':'cached'):''}</span></div>${rentOnly}
  <input id="realq" placeholder="${L==='ar'?'دوّر في الإيجارات: مدينة أو منطقة':'Search rentals: city or area'}" value="${esc(REALQ)}" oninput="realSearch(this.value)">
  ${`<div class="chips">${[["new",L==='ar'?"الأحدث":"Newest"],["lo",L==='ar'?"الأرخص":"Cheapest"],["hi",L==='ar'?"الأغلى":"Priciest"]].map(x=>`<button class="chip ${REALORD===x[0]?'on':''}" onclick="realSort('${x[0]}')">${x[1]}</button>`).join('')}</div>`}
+ ${`<div class="chips">${[["",L==='ar'?"أي عدد غرف":"Any beds"],["1",L==='ar'?"غرفة":"1"],["2",L==='ar'?"غرفتين":"2"],["3+",L==='ar'?"٣ غرف أو أكتر":"3+"]].map(x=>`<button class="chip ${REALRM===x[0]?'on':''}" onclick="realRm('${x[0]}')">${x[1]}</button>`).join('')}</div>`}
  <div id="realcards"></div>
  <div class="realrow"><button class="btn ghost" onclick="loadReal(true)">${L==='ar'?'تحديث الآن':'Refresh'}</button><button class="btn ghost" id="realmore" onclick="REALN+=12;realCards()" style="display:none">${t('more')}</button></div></div>`;
  realCards()}
 function realSearch(v){REALQ=v;REALN=12;realCards()}
 function realSort(k){REALORD=k;REALN=12;renderReal()}
+function realRm(k){REALRM=k;REALN=12;renderReal()}
 function realCards(){const all=realFiltered();const c=$('#realcards');if(!c)return;
  const rc=$('#realcount');if(rc)rc.textContent=all.length;
  const more=$('#realmore');if(more)more.style.display=all.length>REALN?'':'none';
