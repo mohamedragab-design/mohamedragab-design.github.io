@@ -88,6 +88,7 @@ function renderReal(){const box=$('#real');if(!box)return;const all=realFiltered
  ${`<div class="chips">${[["new",L==='ar'?"الأحدث":"Newest"],["lo",L==='ar'?"الأرخص":"Cheapest"],["hi",L==='ar'?"الأغلى":"Priciest"]].map(x=>`<button class="chip ${REALORD===x[0]?'on':''}" onclick="realSort('${x[0]}')">${x[1]}</button>`).join('')}</div>`}
  ${`<div class="chips">${[["",L==='ar'?"أي عدد غرف":"Any beds"],["1",L==='ar'?"غرفة":"1"],["2",L==='ar'?"غرفتين":"2"],["3+",L==='ar'?"٣ غرف أو أكتر":"3+"]].map(x=>`<button class="chip ${REALRM===x[0]?'on':''}" onclick="realRm('${x[0]}')">${x[1]}</button>`).join('')}</div>`}
  ${`<div class="chips">${[["",L==='ar'?"أي مساحة":"Any area"],["s",L==='ar'?"أقل من ١٠٠ م²":"<100 m²"],["m",L==='ar'?"١٠٠–٢٠٠ م²":"100-200"],["l",L==='ar'?"٢٠٠+ م²":"200+"]].map(x=>`<button class="chip ${REALAR===x[0]?'on':''}" onclick="realAr('${x[0]}')">${x[1]}</button>`).join('')}</div>`}
+ ${`<div class="chips"><button class="chip" onclick="realClear()">${L==='ar'?"امسح الفلاتر":"Clear filters"}</button></div>`}
  <div id="realcards"></div>
  <div class="realrow"><button class="btn ghost" onclick="loadReal(true)">${L==='ar'?'تحديث الآن':'Refresh'}</button><button class="btn ghost" id="realmore" onclick="REALN+=12;realCards()" style="display:none">${t('more')}</button></div></div>`;
  realCards()}
@@ -95,6 +96,7 @@ function realSearch(v){REALQ=v;REALN=12;realCards()}
 function realSort(k){REALORD=k;REALN=12;renderReal()}
 function realRm(k){REALRM=k;REALN=12;renderReal()}
 function realAr(k){REALAR=k;REALN=12;renderReal()}
+function realClear(){REALQ='';REALRM='';REALAR='';REALORD='new';REALN=12;renderReal()}
 function realCards(){const all=realFiltered();const c=$('#realcards');if(!c)return;
  const rc=$('#realcount');if(rc)rc.textContent=all.length;
  const more=$('#realmore');if(more)more.style.display=all.length>REALN?'':'none';
