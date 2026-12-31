@@ -64,6 +64,43 @@
  },
  "projects": [
   {
+   "id": "as-brand-pool-designs",
+   "num": "24",
+   "en": "A.S.BRAND — POOL CAMPAIGN",
+   "ar": "A.S.BRAND — حملة ١١ تصميم لشركة إنشاء حمامات سباحة",
+   "sector": {
+    "en": "Pool construction — an eleven-design social media campaign",
+    "ar": "إنشاء حمامات سباحة: حملة من ١١ تصميم سوشيال ميديا"
+   },
+   "desc": {
+    "en": "An eleven-design social media campaign for A.S.BRAND, a contracting and project management company building swimming pools in First Settlement, New Cairo. Each of the first eight designs holds one idea and says it as an image: sunglasses on the beach with a pool inside the lens, a block of ice in the desert, a morning coffee cup, a key-shaped pool, an open book, a phone, a coconut and an hourglass. The last three speak the language of the work itself: CRAFTED FOR EXCELLENCE sets a tiler's hands against the finished pool, THE AQUA MASTERPIECE shoots the pool from above, and THE ART OF POOL DESIGN puts the blueprint next to the build. One system runs through all eleven: royal blue and turquoise for the water on a navy ground, the cut-out logo in the same corner, a large English headline with its Arabic line beneath, and a fixed contact strip with the phone numbers and the address. Every piece carries the same promise: a 25-year construction warranty, a limited 10% discount, a free site inspection and annual maintenance contracts with one month free.",
+    "ar": "حملة من أحد عشر تصميم سوشيال ميديا لشركة A.S.BRAND للمقاولات وإدارة المشاريع وإنشاء حمامات السباحة في التجمع الأول، نيو كايرو. أول ثمانية تصميمات كل واحدة ماسكة فكرة واحدة وبتقولها بصورة: نظارة شمس على البحر جواها حمام سباحة، قطعة تلج في نص الصحرا، فنجان قهوة الصبح، حمام على شكل مفتاح، كتاب مفتوح، موبايل، جوز هند، وساعة رملية. والثلاثة الأخيرة بتتكلم بلغة الشغل: CRAFTED FOR EXCELLENCE اللي بيحط إيد الصنايعي جنب الحمام الجاهز، THE AQUA MASTERPIECE اللي بيصوّر الحمام من فوق، و THE ART OF POOL DESIGN اللي بيقابل البلوبرنت بالتنفيذ. النظام واحد على الأحداشر: royal blue وتيركواز للمياه على أرضية كحلي، اللوجو مفرّغ في نفس الركن، عنوان إنجليزي كبير بترجمة عربية تحته، وشريط تواصل ثابت فيه الأرقام والعنوان. وكل تصميم بيحمل نفس الوعد: ضمان إنشاء ٢٥ سنة، خصم ١٠٪ لفترة محدودة، معاينة مجانية، وعقود صيانة سنوية بشهر مجاني."
+   },
+   "tags": [
+    "Social Media Design",
+    "Advertising",
+    "Art Direction"
+   ],
+   "accent": "#1c4fd8",
+   "bg": "#06182a",
+   "ink": "#f2f7fb",
+   "images": [
+    "assets/images/asbrand-pool-01.webp",
+    "assets/images/asbrand-pool-02.webp",
+    "assets/images/asbrand-pool-03.webp",
+    "assets/images/asbrand-pool-04.webp",
+    "assets/images/asbrand-pool-05.webp",
+    "assets/images/asbrand-pool-06.webp",
+    "assets/images/asbrand-pool-07.webp",
+    "assets/images/asbrand-pool-08.webp",
+    "assets/images/asbrand-pool-09.webp",
+    "assets/images/asbrand-pool-10.webp",
+    "assets/images/asbrand-pool-11.webp"
+   ],
+   "videos": [],
+   "behance": "https://www.behance.net/mohamedragab189"
+  },
+  {
    "id": "fg-general-supplies",
    "num": "23",
    "en": "FG GENERAL SUPPLIES",
