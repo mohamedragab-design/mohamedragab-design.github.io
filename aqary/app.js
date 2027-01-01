@@ -65,6 +65,7 @@ async function loadReal(reload){const box=$('#real');if(!box)return;
   catch(e){try{const r=await fetch('data/units.json'+(reload?'?v='+Date.now():''),{cache:reload?'reload':'default'});REAL=await r.json();REAL.offline=1;}catch(e2){REAL={units:[]}}}}
  renderReal()}
 const normAr=x=>String(x||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+const unitN=(n,sg,pl)=>Number(n)===1?`${n} ${sg}`:`${n} ${pl}`;
 function realFiltered(){const g=S.scope==='eg'?normAr((GOV.find(x=>x[0]===S.f.gov)||[])[1]):'';const ty=(TYPES.find(x=>x[0]===S.f.ptype)||[])[1];
  let a=(REAL&&REAL.units)||[];
  if(g)a=a.filter(u=>normAr(u.gv)===g||normAr(u.ct)===g||normAr(u.ar)===g);
@@ -78,7 +79,7 @@ function realFiltered(){const g=S.scope==='eg'?normAr((GOV.find(x=>x[0]===S.f.go
  else if(REALORD==='sp')a=a.slice().sort((x,y)=>(Number(y.sp)||0)-(Number(x.sp)||0));
  else a=a.slice().sort((x,y)=>String(y.up||'').localeCompare(String(x.up||'')));
  return a}
-function realCard(u){const tag=u.pp==='monthly'?t('month'):'';return `<button class="card" onclick="openExt('${u.u}','أجّر')"><div class="ph">${u.im?`<img src="${esc(u.im)}" alt="" loading="lazy" onerror="this.style.display='none'">`:`<span style="color:#fff;opacity:.45">${sz('land',56)}</span>`}</div><span class="tag rent">${L==='ar'?'إيجار':'rent'}</span><div class="cb"><div class="rprice">${fmt(u.p,u.cu)}${tag?' <small>'+tag+'</small>':''}</div><div class="ct">${esc(u.t)}</div><div class="loc">${sz('pin',14)} ${esc(u.ar||'')}${u.sp?' · '+u.sp+' '+t('m2'):''}${u.rm?' · '+u.rm+' '+t('beds'):''}</div><div class="csrc">${sz('globe',13)} <b>أجّر</b> · ${t('ext')}</div></div></button>`}
+function realCard(u){const tag=u.pp==='monthly'?t('month'):'';return `<button class="card" onclick="openExt('${u.u}','أجّر')"><div class="ph">${u.im?`<img src="${esc(u.im)}" alt="" loading="lazy" onerror="this.style.display='none'">`:`<span style="color:#fff;opacity:.45">${sz('land',56)}</span>`}</div><span class="tag rent">${L==='ar'?'إيجار':'rent'}</span><div class="cb"><div class="rprice">${fmt(u.p,u.cu)}${tag?' <small>'+tag+'</small>':''}</div><div class="ct">${esc(u.t)}</div><div class="loc">${sz('pin',14)} ${esc(u.ar||'')}${u.sp?' · '+u.sp+' '+t('m2'):''}${u.rm?' · '+unitN(u.rm,L==='ar'?'غرفة':t('beds'),t('beds')):''}${u.ba?' · '+unitN(u.ba,L==='ar'?'حمام':t('baths'),t('baths')):''}</div><div class="csrc">${sz('globe',13)} <b>أجّر</b>${u.ty?' · '+esc(u.ty):''} · ${t('ext')}</div></div></button>`}
 function renderReal(){const box=$('#real');if(!box)return;const all=realFiltered();
  let maxUp='';((REAL&&REAL.units)||[]).forEach(u=>{const v=String(u.up||'');if(v>maxUp)maxUp=v});
  let upTxt='';if(maxUp){try{upTxt=new Date(maxUp).toLocaleString(L==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){upTxt=maxUp.slice(0,16)}}
