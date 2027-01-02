@@ -101,8 +101,8 @@ function realAr(k){REALAR=k;REALN=12;renderReal()}
 function realClear(){REALQ='';REALRM='';REALAR='';REALORD='new';REALN=12;renderReal()}
 function realCards(){const all=realFiltered();const c=$('#realcards');if(!c)return;
  const rc=$('#realcount');if(rc)rc.textContent=all.length;
- const more=$('#realmore');if(more)more.style.display=all.length>REALN?'':'none';
- c.innerHTML=all.length?`<div class="cards">${all.slice(0,REALN).map(realCard).join('')}</div>`:`<div class="empty"><b>${L==='ar'?'مفيش إيجار مطابق للبحث':'No rentals match'}</b><br>${L==='ar'?'جرّب كلمة تانية أو امسح البحث':'Try another word or clear the search'}</div>`}
+ const more=$('#realmore');if(more){const rem=all.length-REALN;more.style.display=rem>0?'':'none';more.textContent=L==='ar'?'عرض '+Math.min(12,rem)+' كمان':'Show '+Math.min(12,rem)+' more'}
+ c.innerHTML=all.length?`<div class="cards">${all.slice(0,REALN).map(realCard).join('')}</div><div class="sub" style="text-align:center;margin-top:10px">${L==='ar'?'بتشوف '+Math.min(REALN,all.length)+' من '+all.length:'Showing '+Math.min(REALN,all.length)+' of '+all.length}</div>`:`<div class="empty"><b>${L==='ar'?'مفيش إيجار مطابق للبحث':'No rentals match'}</b><br>${L==='ar'?'جرّب كلمة تانية أو امسح البحث':'Try another word or clear the search'}</div>`}
 function platHTML(){const cc=S.scope==='eg'?'eg':(S.f.country||'eg');const list=PORTS[cc]||[];if(!list.length)return '';
  const links=portalLinks({country:S.scope==='eg'?'EG':cc,gov:S.scope==='eg'?S.f.gov:null,ptype:S.f.ptype,purpose:S.f.purpose});
  return `<div class="platwrap"><div class="plathead"><b>${L==='ar'?'من المنصات':'From the platforms'}</b><span>${L==='ar'?'المعروض عندهم — دوس تفتح المنصة':'Listed on them — tap to open'}</span></div><div class="plats">${links.map(x=>`<button class="pcard" onclick="openExt('${x.u}','${esc(x.n)}')"><b>${esc(x.n)}</b><span>${L==='ar'?'افتح المعروض':'Open listings'}</span></button>`).join('')}</div></div>`}
